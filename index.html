@@ -4,13 +4,16 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>ICHU Chat</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#008069">
+<link rel="apple-touch-icon" href="https://cdn-icons-png.flaticon.com/512/124/124034.png">
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
 body{background:#111b21;color:#fff;height:100vh;display:flex;flex-direction:column}
 .top{background:#008069;padding:12px 16px;display:flex;align-items:center;gap:12px}
 .top img{width:40px;height:40px;border-radius:50%;background:#fff;padding:2px}
 .top b{font-size:18px}.top small{color:#d1f4cc;font-size:12px}
-#msgs{flex:1;overflow:auto;padding:14px;background:#0b141a url('https://i.ibb.co/3yQ9YkK/bg.png');display:flex;flex-direction:column;gap:8px}
+#msgs{flex:1;overflow:auto;padding:14px;background:#0b141a;display:flex;flex-direction:column;gap:8px}
 .msg{max-width:78%;padding:8px 10px;border-radius:10px;background:#202c33;font-size:15px}
 .msg.me{align-self:flex-end;background:#005c4b}
 .msg b{font-size:12px;color:#53bdeb;display:block;margin-bottom:2px}
