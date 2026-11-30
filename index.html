@@ -5,7 +5,6 @@
 *{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}
 body{background:#ece5dd}
 .top{background:#075E54;color:#fff;padding:14px;font-size:20px;font-weight:bold;display:flex;justify-content:space-between;align-items:center}
-.top span{font-size:14px;font-weight:normal}
 #login{max-width:400px;margin:60px auto;background:#fff;padding:25px;border-radius:15px;text-align:center;box-shadow:0 5px 20px rgba(0,0,0,.2)}
 #login input{width:100%;padding:13px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
 #login button{width:100%;padding:13px;background:#25D366;color:#fff;border:none;border-radius:10px;font-size:17px;font-weight:bold}
@@ -13,16 +12,13 @@ body{background:#ece5dd}
 .avatar{width:48px;height:48px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
 .chat-head{background:#075E54;color:#fff;padding:10px;display:flex;align-items:center;gap:10px}
 .chat-head b{flex:1}
-/* 3 DOT - വലുതും അകലവും */
 .header-menu-btn{font-size:28px!important;width:48px!important;height:48px!important;min-width:48px!important;padding:10px!important;margin-left:12px!important;margin-right:4px!important;display:flex!important;align-items:center;justify-content:center;border-radius:50%;background:transparent;border:none;color:#fff;cursor:pointer}
-.header-menu-btn:active{background:rgba(255,255,255,.2)!important}
 #msgs{height:calc(100vh - 135px);overflow-y:auto;padding:12px;background:#ece5dd;display:flex;flex-direction:column;gap:8px}
 .bubble{max-width:80%;padding:9px 12px;border-radius:12px;font-size:15px;line-height:1.4;white-space:pre-wrap;word-break:break-word}
 .me{align-self:flex-end;background:#dcf8c6}
 .other{align-self:flex-start;background:#fff}
 .contact-card{background:#fff;border-radius:12px;padding:12px;max-width:85%;align-self:flex-start;box-shadow:0 2px 5px rgba(0,0,0,.1)}
 .contact-card button{margin-top:8px;padding:8px 12px;border:none;border-radius:8px;background:#25D366;color:#fff;margin-right:6px}
-/* INPUT - WhatsApp പോലെ 📎 ഉള്ളിൽ */
 .chat-input-area{position:relative!important;display:flex!important;align-items:center!important;gap:8px!important;padding:8px!important;background:#fff!important}
 .chat-input-area input{flex:1;border:none;outline:none;background:#f0f2f5;border-radius:25px;padding:12px 15px;font-size:15px}
 .attach-btn{font-size:24px;background:none;border:none;cursor:pointer;padding:6px}
@@ -44,6 +40,7 @@ body{background:#ece5dd}
 <div id="mainPage" class="hidden">
 <div class="top">ICHU CHAT <span id="myInfo"></span></div>
 <div id="chatList"></div>
+<div style="padding:15px;text-align:center"><button onclick="localStorage.clear();location.reload()" style="background:#fff;border:1px solid #ddd;padding:10px 15px;border-radius:10px">🔄 Reset / Logout</button></div>
 </div>
 
 <div id="chatPage" class="hidden">
@@ -65,36 +62,35 @@ body{background:#ece5dd}
 <button class="send-btn" onclick="askAI()">➤</button>
 </div></div>
 
-<!-- CONTACT PICKER - വേറൊരാളുടെ നമ്പർ അയക്കാൻ -->
 <div id="contactPicker" onclick="if(event.target==this)this.style.display='none'">
 <div><h3>ആരുടെ നമ്പർ അയക്കണം? 👤</h3><p style="color:#666;font-size:13px;margin:6px 0">ഒരാളെ തിരഞ്ഞെടുക്കൂ, അവരുടെ നമ്പർ ഈ Chat-ൽ Contact ആയി പോകും!</p>
 <div id="pickerList"></div>
 <div style="margin-top:12px;display:flex;gap:8px"><input id="newCName" placeholder="പുതിയ ആളുടെ പേര്" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"><input id="newCNum" placeholder="നമ്പർ" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"><button onclick="addContact()" style="background:#25D366;color:#fff;border:none;padding:10px;border-radius:8px">Add</button></div>
 </div></div>
-
 <input type="file" id="fileInput" class="hidden" onchange="fileChosen(this)">
 
 <script>
+function safeParse(k,def){try{let v=JSON.parse(localStorage.getItem(k)||'');if(v&&typeof v==='object')return v;return def}catch(e){return def}}
 let myName=localStorage.getItem('ichu_name')||'',myNum=localStorage.getItem('ichu_num')||'';
-let contacts=JSON.parse(localStorage.getItem('ichu_contacts')||'[{"name":"Ismail","num":"9645564501"},{"name":"ICHU AI","num":"9999999999"}]');
-let allMsgs=JSON.parse(localStorage.getItem('ichu_msgs')||'{}');
+let contacts=safeParse('ichu_contacts',[{name:"Ismail",num:"9645564501"}]);
+if(!Array.isArray(contacts)||contacts.length==0)contacts=[{name:"Ismail",num:"9645564501"}];
+contacts=contacts.filter(c=>c&&c.name&&c.name!="ICHU AI");
+let allMsgs=safeParse('ichu_msgs',{});
 let currentChat='ICHU AI';
 function saveAll(){localStorage.setItem('ichu_msgs',JSON.stringify(allMsgs));localStorage.setItem('ichu_contacts',JSON.stringify(contacts));}
 function doLogin(){myName=document.getElementById('myName').value.trim();myNum=document.getElementById('myNum').value.trim();if(!myName||!myNum)return alert('പേരും നമ്പറും കൊടുക്കൂ!');localStorage.setItem('ichu_name',myName);localStorage.setItem('ichu_num',myNum);showMain();}
 function showMain(){if(!myName)return;document.getElementById('loginPage').classList.add('hidden');document.getElementById('mainPage').classList.remove('hidden');document.getElementById('chatPage').classList.add('hidden');document.getElementById('myInfo').innerText=myName;renderList();}
-function renderList(){let h='';contacts.forEach(c=>{h+=`<div class="chat-item" onclick="openChat('${c.name}')"><div class="avatar">${c.name[0]}</div><div style="flex:1"><b>${c.name}</b><div style="color:#666;font-size:13px">${c.num} • Tap to chat</div></div><span>›</span></div>`});h+=`<div class="chat-item" onclick="openChat('ICHU AI')"><div class="avatar">🤖</div><div style="flex:1"><b>ICHU AI ✨</b><div style="color:#666;font-size:13px">എന്തും ചോദിക്കാം!</div></div><span>›</span></div>`;document.getElementById('chatList').innerHTML=h;}
-function openChat(name){currentChat=name;document.getElementById('mainPage').classList.add('hidden');document.getElementById('chatPage').classList.remove('hidden');document.getElementById('chatName').innerText=name;document.getElementById('chatAvatar').innerText=name=='ICHU AI'?'🤖':name[0];renderMsgs();}
+function renderList(){try{let h='';contacts.forEach(c=>{h+='<div class="chat-item" onclick="openChat(\''+c.name+'\')"><div class="avatar">'+c.name.charAt(0)+'</div><div style="flex:1"><b>'+c.name+'</b><div style="color:#666;font-size:13px">'+c.num+' • Tap to chat</div></div><span>›</span></div>'});h+='<div class="chat-item" onclick="openChat(\'ICHU AI\')"><div class="avatar">🤖</div><div style="flex:1"><b>ICHU AI ✨</b><div style="color:#666;font-size:13px">എന്തും ചോദിക്കാം!</div></div><span>›</span></div>';document.getElementById('chatList').innerHTML=h;}catch(e){document.getElementById('chatList').innerHTML='<div style="padding:20px;background:#fff">Error - Reset അമർത്തൂ</div>';}}
+function openChat(name){currentChat=name;document.getElementById('mainPage').classList.add('hidden');document.getElementById('chatPage').classList.remove('hidden');document.getElementById('chatName').innerText=name;document.getElementById('chatAvatar').innerText=name=='ICHU AI'?'🤖':name.charAt(0);renderMsgs();}
 function backToList(){document.getElementById('chatPage').classList.add('hidden');document.getElementById('mainPage').classList.remove('hidden');renderList();}
-function renderMsgs(){let box=document.getElementById('msgs');box.innerHTML='';(allMsgs[currentChat]||[]).forEach(m=>{if(m.type=='contact'){box.innerHTML+=`<div class="contact-card"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">${m.cname[0]}</div><div><b>${m.cname}</b><div style="color:#666">${m.cnum}</div></div></div><button onclick="alert('Calling ${m.cnum}... 📞')">📞 Call</button><button onclick="openChat('${m.cname}')">💬 Message</button></div>`}else{box.innerHTML+=`<div class="bubble ${m.me?'me':'other'}">${m.text}</div>`}});box.scrollTop=box.scrollHeight;}
-function getAIReply(q){let low=q.toLowerCase();if(low.includes('നിന്റെ പേര്')||low.includes('peru'))return "എന്റെ പേര് ICHU AI ✨ നിന്റെ പേര് എന്താ?";if(low.includes('ഹായ്')||low.includes('hai')||low.includes('hi'))return "ഹായ് "+myName+"! 😍 എന്ത് ചെയ്യുവാ?";return "കൊള്ളാം! '"+q+"' - ഇതിനെ കുറിച്ച് കൂടുതൽ പറയൂ! 😍";}
-async function askAI(){let inp=document.getElementById('chatInput');if(!inp.value)return;let q=inp.value;inp.value='';if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:q,me:true});saveAll();renderMsgs();allMsgs[currentChat].push({text:'✨ Typing...',me:false});saveAll();renderMsgs();
-try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are ICHU AI, friendly Malayalam+English assistant. Answer short friendly. Question: "+q));let a=await r.text();allMsgs[currentChat].pop();allMsgs[currentChat].push({text:a,me:false});}catch(e){allMsgs[currentChat].pop();allMsgs[currentChat].push({text:getAIReply(q),me:false});}saveAll();renderMsgs();}
+function renderMsgs(){let box=document.getElementById('msgs');box.innerHTML='';(allMsgs[currentChat]||[]).forEach(m=>{if(m.type=='contact'){box.innerHTML+='<div class="contact-card"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">'+m.cname.charAt(0)+'</div><div><b>'+m.cname+'</b><div style="color:#666">'+m.cnum+'</div></div></div><button onclick="alert(\'Calling '+m.cnum+'...\')">📞 Call</button><button onclick="openChat(\''+m.cname+'\')">💬 Message</button></div>'}else{box.innerHTML+='<div class="bubble '+(m.me?'me':'other')+'">'+m.text+'</div>'}});box.scrollTop=box.scrollHeight;}
+function getAIReply(q){let low=q.toLowerCase();if(low.includes('നിന്റെ പേര്')||low.includes('peru'))return "എന്റെ പേര് ICHU AI ✨";if(low.includes('ഹായ്')||low.includes('hai')||low.includes('hi'))return "ഹായ് "+myName+"! 😍 എന്ത് ചെയ്യുവാ?";return "കൊള്ളാം! '"+q+"' - കൂടുതൽ പറയൂ! 😍";}
+async function askAI(){let inp=document.getElementById('chatInput');if(!inp.value)return;let q=inp.value;inp.value='';if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:q,me:true});saveAll();renderMsgs();allMsgs[currentChat].push({text:'✨ Typing...',me:false});saveAll();renderMsgs();try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are ICHU AI, friendly Malayalam+English assistant. Answer short friendly. Question: "+q));let a=await r.text();allMsgs[currentChat].pop();allMsgs[currentChat].push({text:a,me:false});}catch(e){allMsgs[currentChat].pop();allMsgs[currentChat].push({text:getAIReply(q),me:false});}saveAll();renderMsgs();}
 function toggleAttach(){let p=document.getElementById('attachPopup');p.style.display=p.style.display=='flex'?'none':'flex';}
 function pickFile(t){document.getElementById('attachPopup').style.display='none';if(t=='Location'){if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:'📍 Location Shared: Kanhangad, Kerala',me:true});saveAll();renderMsgs();return;}document.getElementById('fileInput').click();}
 function fileChosen(el){if(!el.files[0])return;if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:'📎 '+el.files[0].name+' അയച്ചു!',me:true});saveAll();renderMsgs();}
-function showMenu(){alert('Settings:\n• Profile: '+myName+' - '+myNum+'\n• Privacy\n• Help\n• Logout');}
-// CONTACT SHARE - പ്രധാന ഭാഗം
-function openContactPicker(){document.getElementById('attachPopup').style.display='none';let l=document.getElementById('pickerList');l.innerHTML='';contacts.forEach(c=>{if(c.name==currentChat)return;l.innerHTML+=`<div class="picker-item" onclick="sendContact('${c.name}','${c.num}')"><span>👤 <b>${c.name}</b> - ${c.num}</span><span>Send ›</span></div>`});document.getElementById('contactPicker').style.display='flex';}
+function showMenu(){alert('Settings:\nProfile: '+myName+' - '+myNum);}
+function openContactPicker(){document.getElementById('attachPopup').style.display='none';let l=document.getElementById('pickerList');l.innerHTML='';contacts.forEach(c=>{if(c.name==currentChat)return;l.innerHTML+='<div class="picker-item" onclick="sendContact(\''+c.name+'\',\''+c.num+'\')"><span>👤 <b>'+c.name+'</b> - '+c.num+'</span><span>Send ›</span></div>'});document.getElementById('contactPicker').style.display='flex';}
 function addContact(){let n=document.getElementById('newCName').value.trim(),nu=document.getElementById('newCNum').value.trim();if(!n||!nu)return alert('പേരും നമ്പറും കൊടുക്കൂ');contacts.push({name:n,num:nu});saveAll();openContactPicker();document.getElementById('newCName').value='';document.getElementById('newCNum').value='';}
 function sendContact(name,num){document.getElementById('contactPicker').style.display='none';if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({type:'contact',cname:name,cnum:num,me:true});saveAll();renderMsgs();setTimeout(()=>{allMsgs[currentChat].push({text:'👤 '+name+'-ന്റെ നമ്പർ കിട്ടി! Thanks 😍',me:false});saveAll();renderMsgs();},800);}
 if(myName){document.getElementById('myName').value=myName;document.getElementById('myNum').value=myNum;showMain();}
