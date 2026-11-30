@@ -1,146 +1,86 @@
 <!DOCTYPE html>
 <html lang="ml"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>ICHU CHAT - Like WhatsApp</title>
+<title>ICHU CHAT</title>
 <style>
-*{box-sizing:border-box;margin:0;padding:0;font-family: -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif}
-body{background:#fff}
-.hidden{display:none!important}
-/* TOP - 2026 WhatsApp പോലെ */
-.wa-top{background:#fff;padding:12px 16px 6px;display:flex;align-items:center;justify-content:space-between;position:sticky;top:0;z-index:10}
-.wa-top h1{color:#25D366;font-size:24px;font-weight:800;letter-spacing:-.5px}
-.wa-top .icons{display:flex;gap:18px;font-size:22px;align-items:center}
-.wa-top .icons button{background:none;border:none;font-size:22px;cursor:pointer}
-#login{max-width:400px;margin:60px auto;background:#fff;padding:25px;border-radius:15px;text-align:center}
-#login input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px;font-size:16px}
-#login button{width:100%;padding:14px;background:#25D366;color:#fff;border:none;border-radius:25px;font-size:17px;font-weight:bold}
-/* SEARCH BAR */
-.search{background:#f0f2f5;margin:8px 16px;padding:10px 14px;border-radius:25px;display:flex;gap:8px;color:#666;font-size:15px}
-/* CHAT LIST - WhatsApp Style */
-.chat-item{display:flex;gap:12px;padding:12px 16px;align-items:center;cursor:pointer;background:#fff}
-.chat-item:active{background:#f0f2f5}
-.avatar{width:52px;height:52px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0;position:relative}
-.avatar img{width:100%;height:100%;border-radius:50%;object-fit:cover}
-.chat-item .mid{flex:1;min-width:0}
-.chat-item .mid b{font-size:16px;font-weight:500}
-.chat-item .mid p{color:#666;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:2px}
-.right{text-align:right;flex-shrink:0}
-.right .time{color:#25D366;font-size:12px}
-.right .badge{background:#25D366;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px;margin-top:4px}
-.filter-row{display:flex;gap:8px;padding:6px 16px}
-.filter-row span{background:#f0f2f5;padding:6px 12px;border-radius:20px;font-size:13px}
-.filter-row span.active{background:#d9fdd3;color:#075E54}
-/* BOTTOM TABS - 2026 WhatsApp */
-.bottom-nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;padding:8px 0 calc(8px + env(safe-area-inset-bottom));z-index:20}
-.bottom-nav div{flex:1;text-align:center;font-size:11px;color:#666;cursor:pointer}
-.bottom-nav div.active{color:#075E54;font-weight:bold}
-.bottom-nav div i{display:block;font-size:22px;margin-bottom:2px;font-style:normal}
-.page{padding-bottom:75px}
-/* CHAT PAGE - WhatsApp Wallpaper */
-.chat-head{background:#075E54;color:#fff;padding:8px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:10}
-.chat-head b{flex:1;font-size:16px}
-.chat-head b small{display:block;font-size:11px;font-weight:normal;opacity:.8}
-.chat-head button{background:none;border:none;color:#fff;font-size:22px;cursor:pointer;padding:6px}
-#msgs{height:calc(100vh - 125px);overflow-y:auto;padding:10px;background:#efeae2;display:flex;flex-direction:column;gap:6px;background-image:url('https://i.pinimg.com/736x/8c/98/99/8c98994518b7488d99b7b6e477d1f52c3.jpg');background-size:200px}
-.bubble{max-width:80%;padding:7px 10px;border-radius:8px;font-size:15px;line-height:1.35;box-shadow:0 1px 1px rgba(0,0,0,.15);white-space:pre-wrap;position:relative;padding-bottom:16px}
-.bubble .tick{position:absolute;right:6px;bottom:2px;font-size:10px;color:#53bdeb}
-.me{align-self:flex-end;background:#d9fdd3}
-.other{align-self:flex-start;background:#fff}
-.contact-card{background:#fff;border-radius:12px;padding:12px;max-width:85%;align-self:flex-start;box-shadow:0 2px 5px rgba(0,0,0,.1)}
-.contact-card button{margin-top:8px;padding:8px 12px;border:none;border-radius:8px;background:#25D366;color:#fff;margin-right:6px}
-.chat-input-area{position:fixed;bottom:0;left:0;right:0;display:flex;align-items:flex-end;gap:6px;padding:6px;background:transparent;z-index:20}
-.input-box{flex:1;background:#fff;border-radius:25px;display:flex;align-items:center;padding:4px 8px;box-shadow:0 1px 3px rgba(0,0,0,.15)}
-.input-box input{flex:1;border:none;outline:none;padding:10px;font-size:15px}
-.input-box button{background:none;border:none;font-size:22px;padding:4px;cursor:pointer}
-.send-btn{background:#25D366;color:#fff;border:none;width:46px;height:46px;border-radius:50%;font-size:20px;flex-shrink:0;box-shadow:0 2px 5px rgba(0,0,0,.2)}
-#attachPopup{display:none;position:absolute;bottom:60px;left:10px;background:#fff;border-radius:15px;box-shadow:0 5px 20px rgba(0,0,0,.25);padding:10px;gap:8px;z-index:99;flex-wrap:wrap;max-width:90%}
-#attachPopup button{border:none;background:#f0f2f5;padding:10px 12px;border-radius:10px;font-size:13px}
-.menu-box{display:none;position:absolute;top:55px;right:10px;background:#fff;color:#000;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.3);z-index:999;width:230px;overflow:hidden}
-.menu-box div{padding:14px;border-bottom:1px solid #eee;cursor:pointer;font-size:15px}
-#contactPicker{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:1000;align-items:flex-end;justify-content:center}
-#contactPicker>div{background:#fff;width:100%;max-width:450px;border-radius:20px 20px 0 0;padding:15px;max-height:75vh;overflow:auto}
-.picker-item{padding:13px;border-bottom:1px solid #eee;display:flex;justify-content:space-between;cursor:pointer}
-.status-circle{width:52px;height:52px;border-radius:50%;border:3px solid #25D366;padding:2px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#eee}
-.fab{position:fixed;right:16px;bottom:85px;background:#25D366;color:#fff;width:56px;height:56px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:26px;box-shadow:0 3px 8px rgba(0,0,0,.3);border:none;z-index:15}
+*{box-sizing:border-box;margin:0;padding:0;font-family:sans-serif}body{background:#fff}.hidden{display:none!important}
+.top{background:#fff;padding:12px 16px;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:10}
+.top h1{color:#25D366;font-size:24px;font-weight:800}.top button{background:none;border:none;font-size:22px;cursor:pointer}
+.search{background:#f0f2f5;margin:8px 16px;padding:11px 14px;border-radius:25px;display:flex;gap:8px;color:#666}
+.search input{border:none;background:none;outline:none;flex:1;font-size:15px}
+.item{display:flex;gap:12px;padding:12px 16px;align-items:center;cursor:pointer}.item:active{background:#f0f2f5}
+.avatar{width:52px;height:52px;border-radius:50%;background:#25D366;color:#fff;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.item .mid{flex:1;min-width:0}.item .mid p{color:#666;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.badge{background:#25D366;color:#fff;font-size:11px;min-width:20px;height:20px;border-radius:10px;display:inline-flex;align-items:center;justify-content:center;padding:0 6px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #eee;display:flex;padding:10px 0;z-index:20}
+.nav div{flex:1;text-align:center;font-size:11px;color:#666;cursor:pointer}.nav div.active{color:#075E54;font-weight:bold}.nav div i{display:block;font-size:22px;font-style:normal}
+.page{padding-bottom:80px}
+.head{background:#075E54;color:#fff;padding:8px;display:flex;align-items:center;gap:10px}.head b{flex:1}.head button{background:none;border:none;color:#fff;font-size:22px;padding:6px}
+#msgs{height:calc(100vh - 125px);overflow-y:auto;padding:10px;background:#efeae2;display:flex;flex-direction:column;gap:6px}
+.bubble{max-width:80%;padding:8px 10px;border-radius:8px;font-size:15px;white-space:pre-wrap}.me{align-self:flex-end;background:#d9fdd3}.other{align-self:flex-start;background:#fff}
+.inputbar{position:fixed;bottom:0;left:0;right:0;display:flex;gap:6px;padding:6px;background:#efeae2}
+.inputbar .box{flex:1;background:#fff;border-radius:25px;display:flex;align-items:center;padding:4px 8px}.inputbar input{flex:1;border:none;outline:none;padding:10px}.inputbar button{background:none;border:none;font-size:20px}
+.send{background:#25D366;color:#fff;border:none;width:46px;height:46px;border-radius:50%;font-size:20px}
+.fab{position:fixed;right:16px;bottom:85px;background:#25D366;color:#fff;width:56px;height:56px;border-radius:50%;border:none;font-size:26px}
+.toast{position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#333;color:#fff;padding:10px 18px;border-radius:25px;font-size:14px;z-index:999;display:none}
+#sheet{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:100;align-items:flex-end;justify-content:center}
+#sheet>div{background:#fff;width:100%;max-width:450px;border-radius:20px 20px 0 0;padding:16px;max-height:80vh;overflow:auto}
+#sheet button{width:100%;padding:13px;border:none;background:#f0f2f5;border-radius:10px;margin:5px 0;font-size:15px;text-align:left}
+#sheet input{width:100%;padding:12px;border:1px solid #ddd;border-radius:10px;margin:6px 0}
+.menu{position:absolute;top:50px;right:10px;background:#fff;border-radius:12px;box-shadow:0 5px 20px rgba(0,0,0,.3);z-index:99;width:230px;overflow:hidden;display:none}
+.menu div{padding:14px;border-bottom:1px solid #eee;cursor:pointer}
 </style></head>
 <body>
-
-<div id="loginPage"><div class="wa-top"><h1>ICHU CHAT</h1></div>
-<div id="login"><h2>Welcome 😍</h2><p style="color:#666;margin:10px 0">WhatsApp പോലെ തന്നെ!</p>
-<input id="myName" placeholder="നിന്റെ പേര്"><input id="myNum" placeholder="നിന്റെ നമ്പർ" type="tel">
-<button onclick="doLogin()">Continue ➤</button></div></div>
+<div id="loginPage"><div class="top"><h1>ICHU CHAT</h1></div><div style="max-width:400px;margin:60px auto;padding:25px;text-align:center"><h2>ICHU CHAT 😍</h2><p style="color:#666;margin:10px 0">WhatsApp പോലെ തന്നെ, ആർക്കും എപ്പോഴും!</p><input id="myName" placeholder="നിന്റെ പേര്" style="width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px"><input id="myNum" placeholder="നിന്റെ നമ്പർ" style="width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:12px"><button onclick="doLogin()" style="width:100%;padding:14px;background:#25D366;color:#fff;border:none;border-radius:25px;font-weight:bold">START ICHU CHAT ➤</button></div></div>
 
 <div id="mainPage" class="hidden">
-<div class="wa-top"><h1>WhatsApp</h1><div class="icons"><button onclick="alert('Camera 📷')">📷</button><button onclick="alert('Search 🔍')">🔍</button><button onclick="toggleMenu('mainMenu')">⋮</button></div>
-<div class="menu-box" id="mainMenu"><div onclick="alert('Profile: '+myName)">👤 Profile</div><div onclick="alert('Linked Devices')">💻 Linked Devices</div><div onclick="alert('Settings')">⚙️ Settings</div><div onclick="doLogout()">🚪 Log out</div></div></div>
+<div class="top"><h1>ICHU CHAT</h1><div style="position:relative"><button onclick="openCamera()">📷</button> <button onclick="focusSearch()">🔍</button> <button onclick="toggleMenu()">⋮</button><div class="menu" id="mainMenu"><div onclick="openProfile()">👤 എന്റെ Profile</div><div onclick="openSettings()">⚙️ Settings</div><div onclick="toast('⭐ Starred Messages - 0')">⭐ Starred</div><div onclick="doLogout()">🚪 Log out</div></div></div></div>
 
-<!-- CHATS PAGE -->
-<div id="tab-chats" class="page">
-<div class="search">🔍 &nbsp; Search...</div>
-<div class="filter-row"><span class="active">All</span><span>Unread</span><span>Favourites</span><span>Groups</span></div>
-<div style="padding:8px 16px;color:#666;font-size:14px">📦 Archived</div>
-<div id="chatList"></div>
-<button class="fab" onclick="openAddContact()">+</button>
-</div>
+<div id="tab-chats" class="page"><div class="search">🔍 <input id="searchInput" placeholder="Search Chat..." oninput="doSearch(this.value)"></div><div style="padding:8px 16px;color:#666;font-size:14px" onclick="toast('📦 Archived Chats - 0')">📦 Archived ›</div><div id="chatList"></div><button class="fab" onclick="openSheet('newchat')">+</button></div>
 
-<!-- UPDATES PAGE -->
-<div id="tab-updates" class="page hidden">
-<div style="padding:16px"><h3>Status</h3><div style="display:flex;gap:14px;margin-top:12px;overflow:auto"><div style="text-align:center"><div class="status-circle">➕</div><small>My Status</small></div><div style="text-align:center"><div class="status-circle">😍</div><small>Ismail</small></div><div style="text-align:center"><div class="status-circle">🤖</div><small>ICHU AI</small></div></div>
-<h3 style="margin-top:20px">Channels</h3><p style="color:#666;margin-top:8px">ICHU Official Channel - Follow ചെയ്യൂ! ✨</p></div>
-</div>
+<div id="tab-updates" class="page hidden"><div style="padding:16px"><h3>Status</h3><div class="item" onclick="openStatus('My Status','നിന്റെ Status - ഇന്ന് രാവിലെ 😍')"><div class="avatar">➕</div><div class="mid"><b>My Status</b><p>Tap to add status</p></div></div><div class="item" onclick="openStatus('Ismail','Ismail-ന്റെ Status കണ്ടു! 😍')"><div class="avatar">I</div><div class="mid"><b>Ismail</b><p>2 min ago</p></div></div><div class="item" onclick="openStatus('ICHU AI','ICHU AI Status ✨')"><div class="avatar">🤖</div><div class="mid"><b>ICHU AI</b><p>1 hr ago</p></div></div><h3 style="margin-top:16px">Channels</h3><div class="item" onclick="toast('✅ ICHU Channel Follow ചെയ്തു!')"><div class="avatar">✨</div><div class="mid"><b>ICHU Official</b><p>Follow ചെയ്യൂ!</p></div><b style="color:#25D366">Follow</b></div></div><button class="fab" onclick="addStatus()">📷</button></div>
 
-<!-- COMMUNITIES -->
-<div id="tab-communities" class="page hidden"><div style="padding:20px;text-align:center"><div style="font-size:50px">👥</div><h3>Communities</h3><p style="color:#666;margin-top:8px">നിന്റെ Kanhangad Community ഇവിടെ ഉണ്ടാക്കാം!</p><button onclick="alert('New Community Created!')" style="background:#25D366;color:#fff;border:none;padding:12px 20px;border-radius:25px;margin-top:12px">+ New Community</button></div></div>
+<div id="tab-communities" class="page hidden"><div style="padding:20px;text-align:center"><div style="font-size:50px">👥</div><h3>Communities</h3><p style="color:#666;margin:10px 0">Group-കളെ ഒരുമിച്ച് കൊണ്ടുവരാം!</p><button onclick="createCommunity()" style="background:#25D366;color:#fff;border:none;padding:12px 20px;border-radius:25px">+ New Community</button><div id="commList" style="margin-top:16px;text-align:left"></div></div></div>
 
-<!-- CALLS -->
-<div id="tab-calls" class="page hidden"><div style="padding:16px"><h3>Calls</h3><div class="chat-item"><div class="avatar">I</div><div style="flex:1"><b>Ismail</b><p>↙ Today, 7:45 PM</p></div><span>📞</span></div><div class="chat-item"><div class="avatar">🤖</div><div style="flex:1"><b>ICHU AI</b><p>↗ Yesterday</p></div><span>📹</span></div></div><button class="fab" onclick="alert('Calling...')">📞</button></div>
+<div id="tab-calls" class="page hidden"><div style="padding:16px"><h3>Calls</h3><div class="item" onclick="makeCall('Ismail')"><div class="avatar">I</div><div class="mid"><b>Ismail</b><p>↙ Today, 7:45 PM</p></div><span style="font-size:22px">📞</span></div><div class="item" onclick="makeCall('ICHU AI')"><div class="avatar">🤖</div><div class="mid"><b>ICHU AI</b><p>↗ Yesterday</p></div><span style="font-size:22px">📹</span></div></div><button class="fab" onclick="openSheet('call')">📞</button></div>
 
-<div class="bottom-nav">
-<div class="active" onclick="switchTab('chats',this)"><i>💬</i>Chats</div>
-<div onclick="switchTab('updates',this)"><i>⭕</i>Updates</div>
-<div onclick="switchTab('communities',this)"><i>👥</i>Communities</div>
-<div onclick="switchTab('calls',this)"><i>📞</i>Calls</div>
-</div></div>
+<div class="nav"><div class="active" onclick="switchTab('chats',this)"><i>💬</i>Chats</div><div onclick="switchTab('updates',this)"><i>⭕</i>Updates</div><div onclick="switchTab('communities',this)"><i>👥</i>Communities</div><div onclick="switchTab('calls',this)"><i>📞</i>Calls</div></div></div>
 
-<div id="chatPage" class="hidden">
-<div class="chat-head"><button onclick="backToList()">←</button><div class="avatar" id="chatAvatar" style="width:38px;height:38px;font-size:16px">🤖</div><b id="chatName">ICHU AI<small>online</small></b><button onclick="alert('Video Call 📹')">📹</button><button onclick="alert('Calling 📞')">📞</button><button onclick="toggleMenu('chatMenu')">⋮</button>
-<div class="menu-box" id="chatMenu"><div onclick="viewContact()">👤 View Contact</div><div onclick="clearChat()">🗑️ Clear Chat</div><div onclick="alert('Muted 🔕')">🔕 Mute notifications</div></div></div>
-<div id="msgs"></div>
-<div class="chat-input-area">
-<div id="attachPopup"><button onclick="pickFile('Gallery')">🖼️ Gallery</button><button onclick="pickFile('Camera')">📷 Camera</button><button onclick="pickFile('Document')">📄 Document</button><button onclick="pickFile('Location')">📍 Location</button><button onclick="openContactPicker()">👤 Contact</button><button onclick="pickFile('Audio')">🎵 Audio</button></div>
-<div class="input-box"><button>😊</button><input id="chatInput" placeholder="Message" onkeydown="if(event.key==='Enter')askAI()"><button onclick="toggleAttach()">📎</button><button onclick="alert('Camera')">📷</button></div>
-<button class="send-btn" onclick="askAI()">➤</button></div></div>
+<div id="chatPage" class="hidden"><div class="head"><button onclick="backToList()">←</button><div class="avatar" id="chatAvatar" style="width:38px;height:38px;font-size:16px">🤖</div><b id="chatName">ICHU AI</b><button onclick="makeVideo()">📹</button><button onclick="makeCall(currentChat)">📞</button><button onclick="toast('Chat Info: '+currentChat)">⋮</button></div><div id="msgs"></div><div class="inputbar"><div class="box"><button onclick="toast('😊 Emoji Picker')">😊</button><input id="chatInput" placeholder="Message" onkeydown="if(event.key==='Enter')sendMsg()"><button onclick="openSheet('attach')">📎</button><button onclick="openCamera()">📷</button></div><button class="send" onclick="sendMsg()">➤</button></div></div>
 
-<div id="contactPicker" onclick="if(event.target==this)this.style.display='none'"><div><h3 id="pickerTitle">Add Contact</h3><div id="pickerList"></div><div style="margin-top:12px;display:flex;gap:8px"><input id="newCName" placeholder="പേര്" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"><input id="newCNum" placeholder="നമ്പർ" style="flex:1;padding:10px;border:1px solid #ddd;border-radius:8px"><button onclick="addContact()" style="background:#25D366;color:#fff;border:none;padding:10px;border-radius:8px">Add</button></div><p id="addMsg" style="color:green;font-size:12px;margin-top:6px"></p></div></div>
-<input type="file" id="fileInput" class="hidden" onchange="fileChosen(this)">
+<div id="sheet" onclick="if(event.target==this)this.style.display='none'"><div id="sheetContent"></div></div>
+<div class="toast" id="toast"></div>
 
 <script>
-function safeParse(k,def){try{let v=JSON.parse(localStorage.getItem(k)||'');if(v&&typeof v==='object')return v;return def}catch(e){return def}}
 let myName=localStorage.getItem('ichu_name')||'',myNum=localStorage.getItem('ichu_num')||'';
-let contacts=safeParse('ichu_contacts',[{name:"Ismail",num:"9645564501"}]);
-if(!Array.isArray(contacts)||contacts.length==0)contacts=[{name:"Ismail",num:"9645564501"}];
-contacts=contacts.filter(c=>c&&c.name&&c.name!="ICHU AI");
-let allMsgs=safeParse('ichu_msgs',{});
-let currentChat='ICHU AI'; let pickerMode='add';
-function saveAll(){localStorage.setItem('ichu_msgs',JSON.stringify(allMsgs));localStorage.setItem('ichu_contacts',JSON.stringify(contacts));}
-function doLogin(){myName=document.getElementById('myName').value.trim();myNum=document.getElementById('myNum').value.trim();if(!myName||!myNum)return alert('പേരും നമ്പറും കൊടുക്കൂ!');localStorage.setItem('ichu_name',myName);localStorage.setItem('ichu_num',myNum);showMain();}
-function doLogout(){localStorage.removeItem('ichu_name');localStorage.removeItem('ichu_num');location.reload();}
-function showMain(){if(!myName)return;document.getElementById('loginPage').classList.add('hidden');document.getElementById('mainPage').classList.remove('hidden');document.getElementById('chatPage').classList.add('hidden');renderList();}
-function switchTab(tab,el){['chats','updates','communities','calls'].forEach(t=>document.getElementById('tab-'+t).classList.add('hidden'));document.getElementById('tab-'+tab).classList.remove('hidden');document.querySelectorAll('.bottom-nav div').forEach(d=>d.classList.remove('active'));el.classList.add('active');}
-function renderList(){let h='';contacts.forEach(c=>{let last=(allMsgs[c.name]||[]).slice(-1)[0];h+='<div class="chat-item" onclick="openChat(\''+c.name+'\')"><div class="avatar">'+c.name.charAt(0)+'</div><div class="mid"><b>'+c.name+'</b><p>'+(last?last.text:'Tap to chat')+'</p></div><div class="right"><div class="time">7:45 PM</div><div class="badge">1</div></div></div>'});let lastAI=(allMsgs['ICHU AI']||[]).slice(-1)[0];h+='<div class="chat-item" onclick="openChat(\'ICHU AI\')"><div class="avatar">🤖</div><div class="mid"><b>ICHU AI ✨</b><p>'+(lastAI?lastAI.text:'എന്തും ചോദിക്കാം!')+'</p></div><div class="right"><div class="time">Now</div><div class="badge">2</div></div></div>';document.getElementById('chatList').innerHTML=h;}
-function openChat(name){currentChat=name;document.getElementById('mainPage').classList.add('hidden');document.getElementById('chatPage').classList.remove('hidden');document.getElementById('chatName').innerHTML=name+'<small>'+(name=='ICHU AI'?'online':'last seen today')+'</small>';document.getElementById('chatAvatar').innerText=name=='ICHU AI'?'🤖':name.charAt(0);closeMenus();renderMsgs();}
-function backToList(){document.getElementById('chatPage').classList.add('hidden');document.getElementById('mainPage').classList.remove('hidden');closeMenus();renderList();}
-function toggleMenu(id){let el=document.getElementById(id);let o=el.style.display=='block';closeMenus();el.style.display=o?'none':'block';}
-function closeMenus(){document.querySelectorAll('.menu-box').forEach(m=>m.style.display='none');}
-function viewContact(){closeMenus();let c=contacts.find(x=>x.name==currentChat);if(c)alert('Name: '+c.name+'\nNumber: '+c.num);else alert('ICHU AI ✨');}
-function clearChat(){closeMenus();if(confirm('Clear chat?')){allMsgs[currentChat]=[];saveAll();renderMsgs();}}
-function renderMsgs(){let box=document.getElementById('msgs');box.innerHTML='';(allMsgs[currentChat]||[]).forEach(m=>{if(m.type=='contact'){box.innerHTML+='<div class="contact-card"><div style="display:flex;gap:10px;align-items:center"><div class="avatar">'+m.cname.charAt(0)+'</div><div><b>'+m.cname+'</b><div style="color:#666">'+m.cnum+'</div></div></div><button onclick="alert(\'Calling '+m.cnum+'\')">📞 Call</button><button onclick="openChat(\''+m.cname+'\')">💬 Message</button></div>'}else{box.innerHTML+='<div class="bubble '+(m.me?'me':'other')+'">'+m.text+'<span class="tick">'+(m.me?'✓✓':'')+'</span></div>'}});box.scrollTop=box.scrollHeight;}
-async function askAI(){let inp=document.getElementById('chatInput');if(!inp.value)return;let q=inp.value;inp.value='';if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:q,me:true});saveAll();renderMsgs();if(currentChat!=='ICHU AI')return;allMsgs[currentChat].push({text:'✨ Typing...',me:false});saveAll();renderMsgs();try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are ICHU AI, friendly Malayalam+English assistant. Answer short friendly. Question: "+q));let a=await r.text();allMsgs[currentChat].pop();allMsgs[currentChat].push({text:a,me:false});}catch(e){allMsgs[currentChat].pop();allMsgs[currentChat].push({text:"കൊള്ളാം! '"+q+"' - കൂടുതൽ പറയൂ! 😍",me:false});}saveAll();renderMsgs();}
-function toggleAttach(){let p=document.getElementById('attachPopup');p.style.display=p.style.display=='flex'?'none':'flex';}
-function pickFile(t){document.getElementById('attachPopup').style.display='none';if(t=='Location'){if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:'📍 Location: Kanhangad, Kerala',me:true});saveAll();renderMsgs();return;}document.getElementById('fileInput').click();}
-function fileChosen(el){if(!el.files[0])return;if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:'📎 '+el.files[0].name,me:true});saveAll();renderMsgs();}
-function openAddContact(){pickerMode='add';document.getElementById('pickerTitle').innerText='Add New Contact ➕';document.getElementById('pickerList').innerHTML='';document.getElementById('contactPicker').style.display='flex';}
-function openContactPicker(){pickerMode='share';document.getElementById('attachPopup').style.display='none';document.getElementById('pickerTitle').innerText='Share Contact 👤';let l=document.getElementById('pickerList');l.innerHTML='';contacts.forEach(c=>{if(c.name==currentChat)return;l.innerHTML+='<div class="picker-item" onclick="sendContact(\''+c.name+'\',\''+c.num+'\')"><span>👤 <b>'+c.name+'</b> - '+c.num+'</span><span>Send ›</span></div>'});document.getElementById('contactPicker').style.display='flex';}
-function addContact(){let n=document.getElementById('newCName').value.trim(),nu=document.getElementById('newCNum').value.trim();if(!n||!nu)return alert('പേരും നമ്പറും കൊടുക്കൂ');if(contacts.find(c=>c.name==n))return alert('Already exists!');contacts.push({name:n,num:nu});saveAll();document.getElementById('addMsg').innerText='✅ '+n+' Chat List-ൽ ചേർത്തു!';document.getElementById('newCName').value='';document.getElementById('newCNum').value='';setTimeout(()=>{document.getElementById('contactPicker').style.display='none';document.getElementById('addMsg').innerText='';renderList();},800);}
-function sendContact(name,num){document.getElementById('contactPicker').style.display='none';if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({type:'contact',cname:name,cnum:num,me:true});saveAll();renderMsgs();}
+let contacts=JSON.parse(localStorage.getItem('ichu_contacts')||'[{"name":"Ismail","num":"9645564501"}]');
+let allMsgs=JSON.parse(localStorage.getItem('ichu_msgs')||'{}');
+let communities=JSON.parse(localStorage.getItem('ichu_comm')||'[]');
+let currentChat='ICHU AI';
+function save(){localStorage.setItem('ichu_contacts',JSON.stringify(contacts));localStorage.setItem('ichu_msgs',JSON.stringify(allMsgs));localStorage.setItem('ichu_comm',JSON.stringify(communities));}
+function toast(t){let e=document.getElementById('toast');e.innerText=t;e.style.display='block';setTimeout(()=>e.style.display='none',2000);}
+function doLogin(){myName=document.getElementById('myName').value.trim();myNum=document.getElementById('myNum').value.trim();if(!myName||!myNum)return toast('പേരും നമ്പറും കൊടുക്കൂ!');localStorage.setItem('ichu_name',myName);localStorage.setItem('ichu_num',myNum);showMain();toast('Welcome '+myName+' 😍');}
+function doLogout(){localStorage.removeItem('ichu_name');location.reload();}
+function showMain(){document.getElementById('loginPage').classList.add('hidden');document.getElementById('mainPage').classList.remove('hidden');document.getElementById('chatPage').classList.add('hidden');renderList();}
+function toggleMenu(){let m=document.getElementById('mainMenu');m.style.display=m.style.display=='block'?'none':'block';}
+function focusSearch(){switchTab('chats',document.querySelectorAll('.nav div')[0]);setTimeout(()=>document.getElementById('searchInput').focus(),100);}
+function doSearch(q){renderList(q.toLowerCase());}
+function switchTab(tab,el){['chats','updates','communities','calls'].forEach(t=>document.getElementById('tab-'+t).classList.add('hidden'));document.getElementById('tab-'+tab).classList.remove('hidden');document.querySelectorAll('.nav div').forEach(d=>d.classList.remove('active'));el.classList.add('active');document.getElementById('mainMenu').style.display='none';toast(tab=='chats'?'💬 Chats':tab=='updates'?'⭕ Updates':tab=='communities'?'👥 Communities':'📞 Calls');}
+function renderList(filter=''){let h='';contacts.filter(c=>c.name.toLowerCase().includes(filter)).forEach(c=>{let last=(allMsgs[c.name]||[]).slice(-1)[0];h+='<div class="item" onclick="openChat(\''+c.name+'\')"><div class="avatar">'+c.name.charAt(0)+'</div><div class="mid"><b>'+c.name+'</b><p>'+(last?last.text:'Tap to chat')+'</p></div><div><div style="font-size:12px;color:#25D366">7:45 PM</div><div class="badge">1</div></div></div>'});let lastAI=(allMsgs['ICHU AI']||[]).slice(-1)[0];if('ichu ai'.includes(filter))h+='<div class="item" onclick="openChat(\'ICHU AI\')"><div class="avatar">🤖</div><div class="mid"><b>ICHU AI ✨</b><p>'+(lastAI?lastAI.text:'എന്തും ചോദിക്കാം!')+'</p></div><div><div style="font-size:12px;color:#25D366">Now</div><div class="badge">2</div></div></div>';document.getElementById('chatList').innerHTML=h||'<p style="padding:20px;color:#666">No chats found!</p>';let cl=document.getElementById('commList');if(cl)cl.innerHTML=communities.map(c=>'<div class="item"><div class="avatar">👥</div><div class="mid"><b>'+c+'</b><p>Community • Tap to open</p></div></div>').join('');}
+function openChat(name){currentChat=name;document.getElementById('mainPage').classList.add('hidden');document.getElementById('chatPage').classList.remove('hidden');document.getElementById('chatName').innerText=name;document.getElementById('chatAvatar').innerText=name=='ICHU AI'?'🤖':name.charAt(0);renderMsgs();}
+function backToList(){document.getElementById('chatPage').classList.add('hidden');document.getElementById('mainPage').classList.remove('hidden');renderList();}
+function renderMsgs(){let box=document.getElementById('msgs');box.innerHTML='';(allMsgs[currentChat]||[]).forEach(m=>{box.innerHTML+='<div class="bubble '+(m.me?'me':'other')+'">'+m.text+'</div>'});box.scrollTop=box.scrollHeight;}
+async function sendMsg(){let inp=document.getElementById('chatInput');if(!inp.value)return;let q=inp.value;inp.value='';if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:q,me:true});save();renderMsgs();if(currentChat!='ICHU AI'){setTimeout(()=>{if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:'👍 OK! '+q,me:false});save();renderMsgs();},800);return;}allMsgs[currentChat].push({text:'✨ Typing...',me:false});save();renderMsgs();try{let r=await fetch("https://text.pollinations.ai/"+encodeURIComponent("You are ICHU AI, friendly Malayalam+English assistant. Answer short. Question: "+q));let a=await r.text();allMsgs[currentChat].pop();allMsgs[currentChat].push({text:a,me:false});}catch(e){allMsgs[currentChat].pop();allMsgs[currentChat].push({text:"കൊള്ളാം! '"+q+"' - കൂടുതൽ പറയൂ! 😍",me:false});}save();renderMsgs();}
+function openSheet(type){let c=document.getElementById('sheetContent');if(type=='newchat')c.innerHTML='<h3>New Chat ➕</h3><input id="ncName" placeholder="പേര്"><input id="ncNum" placeholder="നമ്പർ"><button onclick="addContact()" style="background:#25D366;color:#fff">✅ Add & Chat</button><button onclick="openChat(\'ICHU AI\');closeSheet()">🤖 Chat with ICHU AI</button><button onclick="closeSheet()">❌ Close</button>';else if(type=='attach')c.innerHTML='<h3>Attach 📎</h3><button onclick="sendAttach(\'🖼️ Photo\')">🖼️ Photo / Gallery</button><button onclick="sendAttach(\'📷 Camera Photo\')">📷 Camera</button><button onclick="sendAttach(\'📄 Document\')">📄 Document</button><button onclick="sendAttach(\'📍 Location: Kanhangad\')">📍 Location</button><button onclick="sendAttach(\'🎵 Audio\')">🎵 Audio</button><button onclick="closeSheet()">❌ Close</button>';else if(type=='call')c.innerHTML='<h3>New Call 📞</h3>'+contacts.map(x=>'<button onclick="makeCall(\''+x.name+'\')">📞 Call '+x.name+'</button>').join('')+'<button onclick="closeSheet()">❌ Close</button>';document.getElementById('sheet').style.display='flex';}
+function closeSheet(){document.getElementById('sheet').style.display='none';}
+function addContact(){let n=document.getElementById('ncName').value.trim(),nu=document.getElementById('ncNum').value.trim();if(!n)return toast('പേര് കൊടുക്കൂ!');if(!contacts.find(c=>c.name==n)){contacts.push({name:n,num:nu});save();}closeSheet();renderList();openChat(n);toast('✅ '+n+' ചേർത്തു!');}
+function sendAttach(t){closeSheet();if(!allMsgs[currentChat])allMsgs[currentChat]=[];allMsgs[currentChat].push({text:t,me:true});save();renderMsgs();toast('✅ Sent!');}
+function openCamera(){toast('📷 Camera തുറന്നു! Photo എടുത്ത് അയക്കാം!');}
+function openStatus(name,txt){toast('👀 '+name+': '+txt);}
+function addStatus(){toast('✅ നിന്റെ Status ഇട്ടു! എല്ലാവരും കാണും!');}
+function createCommunity(){let n=prompt('Community-യുടെ പേര്:');if(n){communities.push(n);save();renderList();toast('✅ '+n+' Community ഉണ്ടാക്കി!');}}
+function makeCall(name){toast('📞 Calling '+name+'...');setTimeout(()=>toast('📞 '+name+' Busy ആണ്, പിന്നെ വിളിക്കൂ!'),1500);}
+function makeVideo(){toast('📹 Video Call Starting... '+currentChat);}
+function openProfile(){document.getElementById('mainMenu').style.display='none';let n=prompt('നിന്റെ പുതിയ പേര്:',myName);if(n){myName=n;localStorage.setItem('ichu_name',n);toast('✅ Profile Updated: '+n);}}
+function openSettings(){document.getElementById('mainMenu').style.display='none';let c=document.getElementById('sheetContent');c.innerHTML='<h3>⚙️ Settings</h3><button onclick="toast(\'🔔 Notifications ON\')">🔔 Notifications</button><button onclick="toast(\'🔒 Privacy - Last Seen: Everyone\')">🔒 Privacy</button><button onclick="toast(\'🎨 Theme: Light\')">🎨 Theme / Wallpaper</button><button onclick="toast(\'💾 Storage: 12 MB Used\')">💾 Storage</button><button onclick="closeSheet()">❌ Close</button>';document.getElementById('sheet').style.display='flex';}
 if(myName){document.getElementById('myName').value=myName;document.getElementById('myNum').value=myNum;showMain();}
 </script></body></html>
