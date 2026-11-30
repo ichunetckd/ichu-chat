@@ -32,13 +32,11 @@ button.small{background:#444;padding:8px 12px;font-size:14px}
 <h2>ICHU CHAT 💬</h2>
 
 <div class="box" id="loginBox">
-  <input id="userName" placeholder="നിന്റെ പേര്">
-  <input id="phone" placeholder="+91 " value="+91 ">
-  <div id="recaptcha"></div><br>
-  <button onclick="sendOTP()">Send OTP</button><br><br>
-  <input id="otp" placeholder="Enter OTP">
-  <button onclick="verifyOTP()">Verify & Login</button>
-  <p id="msg"></p>
+  <h3>Login - No OTP Needed ✅</h3>
+  <input id="userName" placeholder="നിന്റെ പേര് - ഉദാ: Ichu">
+  <input id="phone" placeholder="ഫോൺ നമ്പർ - ഉദാ: 9645564501">
+  <button onclick="loginNow()">Login & Chat ➤</button>
+  <p style="font-size:13px;color:#aaa">OTP വേണ്ട, പേര് കൊടുത്താൽ നേരിട്ട് ചാറ്റിലേക്ക് പോകാം</p>
 </div>
 
 <div class="box" id="chat">
@@ -53,14 +51,11 @@ button.small{background:#444;padding:8px 12px;font-size:14px}
     </select>
     <p id="moodShow">Mood: 😍 Happy</p>
   </div>
-
   <div>
     <button class="small" id="ghostBtn" onclick="toggleGhost()">👻 Ghost Mode: OFF</button>
     <button class="small" onclick="secretMode()">💌 Secret Crush</button>
   </div>
-
   <div id="messages"></div>
-
   <input id="chatInput" placeholder="Message...">
   <br>
   <button onclick="sendMsg()">Send ➤</button>
@@ -69,39 +64,29 @@ button.small{background:#444;padding:8px 12px;font-size:14px}
   <p id="recStatus" style="font-size:13px;color:#aaa"></p>
 </div>
 
-<script type="module">
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
-import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-const firebaseConfig = { apiKey: "AIzaSyAklpytcq7tkp-Qv5yDkcxFa8F54CcJCk8", authDomain: "ichu-d73c7.firebaseapp.com", projectId: "ichu-d73c7", storageBucket: "ichu-d73c7.firebasestorage.app", messagingSenderId: "271043850543", appId: "1:271043850543:web:ece287c0e5ce315f9e71da" };
-const app = initializeApp(firebaseConfig);
-const auth = getAuth(app);
-window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha', { 'size': 'normal' });
-let confirmationResult;
-window.sendOTP = async () => {
-  try{ confirmationResult = await signInWithPhoneNumber(auth, document.getElementById('phone').value, window.recaptchaVerifier); document.getElementById('msg').innerText="OTP Sent! ✅"; }catch(e){ document.getElementById('msg').innerText=e.message; }
-}
-window.verifyOTP = async () => {
-  try{ const res = await confirmationResult.confirm(document.getElementById('otp').value);
-    document.getElementById('loginBox').style.display='none'; document.getElementById('chat').style.display='block';
-    document.getElementById('showName').innerText = "Hi " + (document.getElementById('userName').value || "Friend") + " 👋";
-  }catch(e){ document.getElementById('msg').innerText="Wrong OTP!"; }
-}
-</script>
-
 <script>
 let ghost=false, mediaRecorder, audioChunks=[];
-window.toggleGhost = () => {
+function loginNow(){
+  let name = document.getElementById('userName').value;
+  let phone = document.getElementById('phone').value;
+  if(!name){ alert("പേര് എഴുതൂ!"); return; }
+  document.getElementById('loginBox').style.display='none';
+  document.getElementById('chat').style.display='block';
+  document.getElementById('showName').innerText = "Hi " + name + " 👋";
+  addMsg("🎉 " + name + " ചാറ്റിൽ ജോയിൻ ചെയ്തു!", false);
+}
+function toggleGhost(){
   ghost=!ghost;
   document.getElementById('ghostBtn').innerText = ghost ? "👻 Ghost Mode: ON (10 min)" : "👻 Ghost Mode: OFF";
   document.getElementById('ghostBtn').style.background = ghost ? "#ff4444" : "#444";
 }
-window.secretMode = () => {
+function secretMode(){
   let crush = prompt("Crush-ന്റെ പേര് എഴുതൂ 💌");
   if(!crush) return;
   let m = prompt("സീക്രട്ട് മെസ്സേജ് എഴുതൂ:");
   if(m) addMsg("💌 Secret to "+crush+": "+m, true);
 }
-window.changeMood = () => {
+function changeMood(){
   let mood = document.getElementById('mood').value;
   document.getElementById('moodShow').innerText = "Mood: " + mood;
   let bar = document.getElementById('moodBar');
@@ -111,7 +96,7 @@ window.changeMood = () => {
   if(mood.includes("Angry")) bar.style.background="#ff4444";
   if(mood.includes("Sad")) bar.style.background="#555";
 }
-window.sendMsg = () => {
+function sendMsg(){
   let input = document.getElementById('chatInput');
   if(!input.value) return;
   addMsg(input.value, ghost);
@@ -126,14 +111,14 @@ function addMsg(text, isGhost){
   box.appendChild(div); box.scrollTop = box.scrollHeight;
   if(isGhost){ setTimeout(()=>{ div.style.opacity="0.3"; div.innerHTML="👻 ഈ മെസ്സേജ് മാഞ്ഞുപോയി (10 min കഴിഞ്ഞു)"; }, 600000); }
 }
-window.startVoiceText = () => {
+function startVoiceText(){
   let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!Speech){ alert("ഈ ബ്രൗസറിൽ Voice to Text സപ്പോർട്ട് ഇല്ല"); return; }
   let rec = new Speech(); rec.lang='ml-IN'; rec.start();
   document.getElementById('recStatus').innerText="🎤 കേൾക്കുന്നു... സംസാരിക്കൂ";
   rec.onresult = (e)=>{ document.getElementById('chatInput').value = e.results[0][0].transcript; document.getElementById('recStatus').innerText="കിട്ടി! Send തൊടൂ ✅"; }
 }
-window.toggleRecord = async () => {
+async function toggleRecord(){
   if(mediaRecorder && mediaRecorder.state=="recording"){ mediaRecorder.stop(); document.getElementById('recBtn').innerText="🎙️ Voice Msg"; return; }
   try{
     let stream = await navigator.mediaDevices.getUserMedia({audio:true});
