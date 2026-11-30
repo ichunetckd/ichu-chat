@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ml">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ICHU Chat</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;font-family:system-ui}
+body{background:#111b21;color:#fff;height:100vh;display:flex;flex-direction:column}
+.top{background:#008069;padding:12px 16px;display:flex;align-items:center;gap:12px}
+.top img{width:40px;height:40px;border-radius:50%;background:#fff;padding:2px}
+.top b{font-size:18px}.top small{color:#d1f4cc;font-size:12px}
+#msgs{flex:1;overflow:auto;padding:14px;background:#0b141a url('https://i.ibb.co/3yQ9YkK/bg.png');display:flex;flex-direction:column;gap:8px}
+.msg{max-width:78%;padding:8px 10px;border-radius:10px;background:#202c33;font-size:15px}
+.msg.me{align-self:flex-end;background:#005c4b}
+.msg b{font-size:12px;color:#53bdeb;display:block;margin-bottom:2px}
+.msg span{font-size:11px;opacity:.6;float:right;margin-top:6px;margin-left:8px}
+#login{position:fixed;inset:0;background:#111b21;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:20px;z-index:10}
+#login h1{color:#25d366;font-size:32px;margin-bottom:10px}
+#login input{width:100%;max-width:320px;padding:14px;border-radius:10px;border:none;background:#2a3942;color:#fff;margin:10px 0}
+#login button{width:100%;max-width:320px;padding:14px;border:none;border-radius:10px;background:#00a884;color:#fff;font-weight:700}
+#box{display:flex;gap:8px;padding:8px;background:#202c33;align-items:center}
+#box input{flex:1;padding:12px;border-radius:20px;border:none;background:#2a3942;color:#fff;outline:none}
+#box button{width:48px;height:48px;border-radius:50%;border:none;background:#00a884;color:#fff;font-size:20px}
+</style>
+</head>
+<body>
+
+<div id="login">
+<h1>ICHU CHAT</h1>
+<p>WhatsApp പോലെ ചാറ്റ് ചെയ്യാം</p>
+<input id="name" placeholder="നിന്റെ പേര് എഴുതുക">
+<button onclick="join()">Chat തുടങ്ങുക</button>
+</div>
+
+<div class="top">
+<img src="https://cdn-icons-png.flaticon.com/512/124/124034.png">
+<div><b>ICHUNETCKD Group 💬</b><br><small id="online">Online</small></div>
+</div>
+
+<div id="msgs"></div>
+
+<div id="box">
+<input id="text" placeholder="Message" onkeydown="if(event.key==='Enter')send()">
+<button onclick="send()">➤</button>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getDatabase, ref, push, onChildAdded } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-database.js";
+
+const firebaseConfig = {
+  apiKey: "AIzaSyAklpytcq7tkp-Qv5yDkcxFa8F54CcJCk8",
+  authDomain: "ichu-d73c7.firebaseapp.com",
+  databaseURL: "https://ichu-d73c7-default-rtdb.firebaseio.com",
+  projectId: "ichu-d73c7",
+  storageBucket: "ichu-d73c7.firebasestorage.app",
+  messagingSenderId: "271043850543",
+  appId: "1:271043850543:web:ece287c0e5ce315f9e71da"
+};
+const app = initializeApp(firebaseConfig);
+const db = getDatabase(app);
+let myName = localStorage.getItem('ichu_name') || "";
+if(myName){ document.getElementById('login').style.display='none'; document.getElementById('name').value=myName; }
+
+window.join = () => {
+  myName = document.getElementById('name').value.trim();
+  if(!myName) return alert("പേര് എഴുതൂ!");
+  localStorage.setItem('ichu_name', myName);
+  document.getElementById('login').style.display='none';
+}
+window.send = () => {
+  const inp = document.getElementById('text');
+  const txt = inp.value.trim();
+  if(!txt || !myName) return;
+  push(ref(db, 'messages'), { name: myName, text: txt, time: Date.now() });
+  inp.value = "";
+}
+onChildAdded(ref(db, 'messages'), (snap) => {
+  const m = snap.val();
+  const div = document.createElement('div');
+  div.className = 'msg' + (m.name === myName ? ' me' : '');
+  div.innerHTML = `<b>${m.name}</b>${m.text}<span>${new Date(m.time).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}</span>`;
+  document.getElementById('msgs').appendChild(div);
+  document.getElementById('msgs').scrollTop = 999999;
+});
+</script>
+</body>
+</html>
