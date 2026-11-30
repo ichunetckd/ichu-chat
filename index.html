@@ -36,7 +36,7 @@ button.small{background:#444;padding:8px 12px;font-size:14px}
   <input id="userName" placeholder="നിന്റെ പേര് - ഉദാ: Ichu">
   <input id="phone" placeholder="ഫോൺ നമ്പർ - ഉദാ: 9645564501">
   <button onclick="loginNow()">Login & Chat ➤</button>
-  <p style="font-size:13px;color:#aaa">OTP വേണ്ട, പേര് കൊടുത്താൽ നേരിട്ട് ചാറ്റിലേക്ക് പോകാം</p>
+  <p style="font-size:13px;color:#aaa">ഒരിക്കൽ ലോഗിൻ ചെയ്താൽ പിന്നെ ചോദിക്കില്ല</p>
 </div>
 
 <div class="box" id="chat">
@@ -62,19 +62,40 @@ button.small{background:#444;padding:8px 12px;font-size:14px}
   <button onclick="startVoiceText()">🎤 Voice to Text</button>
   <button id="recBtn" onclick="toggleRecord()">🎙️ Voice Msg</button>
   <p id="recStatus" style="font-size:13px;color:#aaa"></p>
+  <br>
+  <button class="small" style="background:#ff4444" onclick="logoutNow()">Logout</button>
 </div>
 
 <script>
 let ghost=false, mediaRecorder, audioChunks=[];
+
+// പേജ് തുറക്കുമ്പോൾ തന്നെ ചെക്ക് ചെയ്യും - മുൻപ് ലോഗിൻ ചെയ്തിട്ടുണ്ടോ?
+window.onload = function(){
+  let savedName = localStorage.getItem("ichu_name");
+  if(savedName){
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('chat').style.display='block';
+    document.getElementById('showName').innerText = "Hi " + savedName + " 👋";
+  }
+}
+
 function loginNow(){
   let name = document.getElementById('userName').value;
-  let phone = document.getElementById('phone').value;
   if(!name){ alert("പേര് എഴുതൂ!"); return; }
+  localStorage.setItem("ichu_name", name);
+  localStorage.setItem("ichu_phone", document.getElementById('phone').value);
   document.getElementById('loginBox').style.display='none';
   document.getElementById('chat').style.display='block';
   document.getElementById('showName').innerText = "Hi " + name + " 👋";
   addMsg("🎉 " + name + " ചാറ്റിൽ ജോയിൻ ചെയ്തു!", false);
 }
+
+function logoutNow(){
+  localStorage.removeItem("ichu_name");
+  localStorage.removeItem("ichu_phone");
+  location.reload();
+}
+
 function toggleGhost(){
   ghost=!ghost;
   document.getElementById('ghostBtn').innerText = ghost ? "👻 Ghost Mode: ON (10 min)" : "👻 Ghost Mode: OFF";
