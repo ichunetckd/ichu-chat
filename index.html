@@ -1,264 +1,71 @@
 <!DOCTYPE html>
-<html lang="ml">
+<html>
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>ICHU Chat</title>
+<title>ICHU CHAT - OTP Login</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
-body{background:#efeae2}
-#login{position:fixed;inset:0;background:#075e54;display:flex;align-items:center;justify-content:center;z-index:10}
-.login-box{background:white;padding:25px;border-radius:15px;width:90%;max-width:320px;text-align:center}
-.login-box h2{color:#075e54;margin-bottom:15px}
-.login-box input{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin-bottom:12px;font-size:16px}
-.login-box button{width:100%;padding:12px;background:#25D366;border:none;color:white;font-size:17px;border-radius:8px;font-weight:bold;cursor:pointer}
-#app{display:none;height:100vh;flex-direction:column}
-header{background:#075e54;color:white;padding:12px 15px;display:flex;justify-content:space-between;align-items:center}
-header b{font-size:16px}
-header span{font-size:13px;opacity:.9}
-.main{flex:1;display:flex;overflow:hidden}
-.sidebar{width:42%;max-width:260px;background:white;border-right:1px solid #ddd;overflow-y:auto}
-.sidebar h3{padding:12px;font-size:13px;color:#075e54;border-bottom:1px solid #eee}
-.new-group-btn{margin:10px;padding:12px;background:#075e54;color:white;text-align:center;border-radius:8px;font-weight:bold;cursor:pointer;font-size:14px}
-.share-btn{margin:0 10px 10px;padding:9px;background:#25D366;color:white;text-align:center;border-radius:8px;font-size:13px;cursor:pointer;font-weight:bold}
-.add-btn{margin:0 10px 10px;padding:9px;background:#ff9800;color:white;text-align:center;border-radius:8px;font-size:13px;cursor:pointer;font-weight:bold}
-.user,.group-item{padding:12px;border-bottom:1px solid #f0f0f0;cursor:pointer;display:flex;justify-content:space-between;align-items:center;font-size:14px}
-.user.active,.group-item.active{background:#dcf8c6}
-.dot{width:9px;height:9px;background:#25D366;border-radius:50%;display:inline-block}
-.chat-area{flex:1;display:flex;flex-direction:column;background:#ece5dd}
-#messages{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px}
-.msg{max-width:78%;padding:8px 10px;border-radius:10px;background:white;font-size:14px}
-.msg.me{align-self:flex-end;background:#dcf8c6}
-.msg small{display:block;font-size:11px;color:#888;margin-bottom:2px}
-.input-row{display:flex;padding:8px;background:#f0f2f5;gap:8px}
-.input-row input{flex:1;padding:12px;border:none;border-radius:20px;outline:none}
-.input-row button{background:#25D366;border:none;color:white;width:45px;height:45px;border-radius:50%;font-size:20px}
-.empty{text-align:center;padding:20px;color:#666}
-.empty b{font-size:18px;color:#075e54;display:block;margin-bottom:8px}
-.empty button{margin-top:15px;padding:12px 20px;background:#25D366;color:white;border:none;border-radius:8px;font-weight:bold}
-#addPopup{position:fixed;inset:0;background:rgba(0,0,0,.6);display:none;align-items:center;justify-content:center;z-index:20}
-.popup{background:white;width:90%;max-width:320px;border-radius:12px;padding:15px;max-height:80vh;overflow-y:auto}
-.popup h3{margin-bottom:10px;color:#075e54}
-.popup .p-user{padding:12px;border-bottom:1px solid #eee;cursor:pointer;display:flex;justify-content:space-between}
-.popup button{width:100%;margin-top:10px;padding:10px;background:#ddd;border:none;border-radius:8px}
+body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:20px}
+.box{background:#222;padding:20px;border-radius:15px;max-width:350px;margin:auto}
+input{width:90%;padding:12px;margin:8px 0;border-radius:8px;border:none;font-size:16px}
+button{width:95%;padding:12px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:17px;font-weight:bold}
+#chat{display:none}
 </style>
 </head>
 <body>
 
-<div id="login">
-  <div class="login-box">
-    <h2>ICHU Chat 💬</h2>
-    <input id="myName" placeholder="നിന്റെ പേര് എഴുതൂ">
-    <button onclick="enter()">ചാറ്റിൽ കയറൂ</button>
-  </div>
+<h2>ICHU CHAT 💬</h2>
+
+<div class="box" id="loginBox">
+  <h3>OTP Login</h3>
+  <input id="phone" placeholder="+91 9876543210" value="+91 ">
+  <div id="recaptcha"></div><br>
+  <button onclick="sendOTP()">Send OTP</button><br><br>
+  <input id="otp" placeholder="Enter 6-digit OTP">
+  <button onclick="verifyOTP()">Verify & Login</button>
+  <p id="msg"></p>
 </div>
 
-<div id="app">
-  <header><b id="chatTitle">ICHU Chat</b><span id="myNameShow"></span></header>
-  <div class="main">
-    <div class="sidebar">
-      <h3>എന്റെ ഗ്രൂപ്പുകൾ</h3>
-      <div class="new-group-btn" onclick="createGroup()">+ New Group ഉണ്ടാക്കൂ</div>
-      <div id="shareBox" style="display:none">
-        <div class="share-btn" onclick="shareCurrentGroup()">🔗 ലിങ്ക് ഷെയർ ചെയ്യൂ</div>
-        <div class="add-btn" onclick="showAddMembers()">+ ആളെ ചേർക്കൂ</div>
-      </div>
-      <div id="groupList"></div>
-      <h3>ആൾക്കാർ</h3>
-      <div id="userList"></div>
-    </div>
-    <div class="chat-area">
-      <div id="messages">
-        <div class="empty"><b>👋 സ്വാഗതം!</b>ലിങ്ക് വഴിയോ, ആരെങ്കിലും നിന്നെ ചേർത്താലോ മാത്രമേ ഗ്രൂപ്പ് കാണൂ.<br><button onclick="createGroup()">+ New Group ഉണ്ടാക്കൂ</button></div>
-      </div>
-      <div class="input-row" id="inputRow" style="display:none">
-        <input id="msgInput" placeholder="മെസ്സേജ് എഴുതൂ..." onkeypress="if(event.key==='Enter') sendMsg()">
-        <button onclick="sendMsg()">➤</button>
-      </div>
-    </div>
-  </div>
+<div class="box" id="chat">
+  <h3>Welcome! 🎉</h3>
+  <p id="userPhone"></p>
+  <p>നീ ലോഗിൻ ആയി! ഇനി ഇവിടെ ചാറ്റ് വരും.</p>
 </div>
 
-<div id="addPopup">
-  <div class="popup">
-    <h3>ആരെയാണ് ചേർക്കുന്നത്?</h3>
-    <div id="addUserList"></div>
-    <button onclick="closeAdd()">അടയ്ക്കൂ</button>
-  </div>
-</div>
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
+import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
 
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
-<script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
-<script>
 const firebaseConfig = {
   apiKey: "AIzaSyAklpytcq7tkp-Qv5yDkcxFa8F54CcJCk8",
   authDomain: "ichu-d73c7.firebaseapp.com",
-  databaseURL: "https://ichu-d73c7.firebaseio.com",
   projectId: "ichu-d73c7",
   storageBucket: "ichu-d73c7.firebasestorage.app",
   messagingSenderId: "271043850543",
   appId: "1:271043850543:web:ece287c0e5ce315f9e71da"
 };
-firebase.initializeApp(firebaseConfig);
-var db = firebase.database();
-var myName = "";
-var currentChatId = "";
-var currentGroupKey = "";
-var currentGroupName = "";
-var currentListener = null;
 
-function getGroupFromLink(){ return new URLSearchParams(window.location.search).get("group"); }
-function getMyGroups(){ try{ return JSON.parse(localStorage.getItem("myGroups")||"[]"); }catch(e){ return []; } }
-function saveMyGroups(l){ localStorage.setItem("myGroups", JSON.stringify(l)); }
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+auth.languageCode = 'en';
 
-function enter(){
-  myName = document.getElementById("myName").value.trim();
-  if(!myName){ alert("പേര് എഴുതൂ"); return; }
-  document.getElementById("login").style.display="none";
-  document.getElementById("app").style.display="flex";
-  document.getElementById("myNameShow").innerText = "Hi, " + myName;
-  db.ref("online_users/" + myName).set({name: myName, time: Date.now()});
-  db.ref("online_users/" + myName).onDisconnect().remove();
-  loadUsers();
-  db.ref("userGroups/" + myName).on("value", snap=>{
-    var list = getMyGroups();
-    snap.forEach(child=>{
-      var gKey = child.key;
-      var gName = child.val();
-      if(!list.find(x=>x.key===gKey)){ list.push({key:gKey, name:gName}); }
-    });
-    saveMyGroups(list);
-    renderMyGroups();
-  });
-  var linkGroup = getGroupFromLink();
-  if(linkGroup){
-    db.ref("groups/" + linkGroup).once("value", snap=>{
-      if(snap.exists()){
-        var g = snap.val();
-        db.ref("userGroups/" + myName + "/" + linkGroup).set(g.name);
-        db.ref("groups/" + linkGroup + "/members/" + myName).set(true);
-        openGroup("group_" + linkGroup, g.name, linkGroup);
-      }
-    });
-  }
-}
+window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha', { 'size': 'normal' });
 
-function renderMyGroups(){
-  var list = getMyGroups();
-  var box = document.getElementById("groupList");
-  box.innerHTML = "";
-  if(list.length===0){ box.innerHTML = "<p style='padding:12px;font-size:13px;color:#888'>ഒരു ഗ്രൂപ്പിലും ഇല്ല.<br>ലിങ്ക് വഴിയോ, ആരെങ്കിലും ചേർത്താലോ മാത്രം കാണൂ.</p>"; return; }
-  list.forEach(g=>{
-    var div = document.createElement("div");
-    div.className = "group-item";
-    div.innerHTML = "👥 " + g.name;
-    div.onclick = ()=> openGroup("group_" + g.key, g.name, g.key);
-    box.appendChild(div);
-  });
+let confirmationResult;
+window.sendOTP = async () => {
+  const phone = document.getElementById('phone').value;
+  try {
+    confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
+    document.getElementById('msg').innerText = "OTP Sent! ✅";
+  } catch(e){ document.getElementById('msg').innerText = e.message; }
 }
-
-function createGroup(){
-  var gName = prompt("പുതിയ ഗ്രൂപ്പിന്റെ പേര് എന്താണ്?");
-  if(!gName) return; gName=gName.trim(); if(!gName) return;
-  var newRef = db.ref("groups").push();
-  newRef.set({ name: gName, createdBy: myName, time: Date.now(), members: { [myName]: true } }, ()=>{
-    db.ref("userGroups/" + myName + "/" + newRef.key).set(gName);
-    var list = getMyGroups();
-    list.push({key:newRef.key, name:gName});
-    saveMyGroups(list); renderMyGroups();
-    openGroup("group_" + newRef.key, gName, newRef.key);
-    setTimeout(shareCurrentGroup, 300);
-  });
-}
-
-function shareCurrentGroup(){
-  if(!currentGroupKey) return;
-  var link = window.location.origin + window.location.pathname + "?group=" + currentGroupKey;
-  window.open("https://wa.me/?text=" + encodeURIComponent("ICHU Chat - *" + currentGroupName + "* ഗ്രൂപ്പിൽ ജോയിൻ ചെയ്യൂ: " + link), "_blank");
-}
-
-function showAddMembers(){
-  if(!currentGroupKey){ alert("ആദ്യം ഒരു ഗ്രൂപ്പ് തുറക്കൂ"); return; }
-  document.getElementById("addPopup").style.display="flex";
-  db.ref("online_users").once("value", snap=>{
-    var box = document.getElementById("addUserList");
-    box.innerHTML = "";
-    snap.forEach(child=>{
-      var u = child.val().name;
-      if(u===myName) return;
-      var div = document.createElement("div");
-      div.className = "p-user";
-      div.innerHTML = "<b>"+u+"</b><span>➕ ചേർക്കൂ</span>";
-      div.onclick = ()=> addMember(u);
-      box.appendChild(div);
-    });
-    if(box.innerHTML==="") box.innerHTML="<p>ആരും ഓൺലൈൻ ഇല്ല</p>";
-  });
-}
-function closeAdd(){ document.getElementById("addPopup").style.display="none"; }
-function addMember(userToAdd){
-  if(!currentGroupKey) return;
-  db.ref("userGroups/" + userToAdd + "/" + currentGroupKey).set(currentGroupName);
-  db.ref("groups/" + currentGroupKey + "/members/" + userToAdd).set(true);
-  db.ref("chats/" + currentChatId).push({sender:"System", text: "✅ " + myName + " , " + userToAdd + " നെ ഗ്രൂപ്പിൽ ചേർത്തു", time: Date.now()});
-  alert(userToAdd + " നെ ചേർത്തു! അവന്റെ ലിസ്റ്റിൽ ഇപ്പോൾ ഈ ഗ്രൂപ്പ് കാണും.");
-  closeAdd();
-}
-
-function loadUsers(){
-  db.ref("online_users").on("value", snap=>{
-    var list = document.getElementById("userList");
-    list.innerHTML = "";
-    snap.forEach(child=>{
-      var u = child.val().name;
-      if(u === myName) return;
-      var div = document.createElement("div");
-      div.className = "user";
-      div.innerHTML = "<b>"+u+"</b><span class='dot'></span>";
-      div.onclick = ()=> openPersonal(u);
-      list.appendChild(div);
-    });
-    if(list.innerHTML==="") list.innerHTML="<p style='padding:12px;font-size:13px;color:#888'>ആരും ഓൺലൈൻ ഇല്ല</p>";
-  });
-}
-
-function openGroup(chatId, title, groupKey){
-  currentChatId = chatId; currentGroupKey = groupKey || ""; currentGroupName = title;
-  document.getElementById("chatTitle").innerText = "👥 " + title;
-  document.getElementById("inputRow").style.display="flex";
-  document.getElementById("shareBox").style.display = groupKey ? "block" : "none";
-  listenMessages();
-}
-function openPersonal(otherName){
-  var names = [myName, otherName].sort();
-  currentChatId = "personal_" + names.join("_"); currentGroupKey = "";
-  document.getElementById("chatTitle").innerText = "💬 " + otherName + " (Personal)";
-  document.getElementById("inputRow").style.display="flex";
-  document.getElementById("shareBox").style.display="none";
-  listenMessages();
-}
-function listenMessages(){
-  if(currentListener) currentListener.off();
-  var box = document.getElementById("messages"); box.innerHTML = "";
-  currentListener = db.ref("chats/" + currentChatId);
-  currentListener.on("value", snap=>{
-    box.innerHTML = "";
-    snap.forEach(child=>{
-      var m = child.val();
-      var div = document.createElement("div");
-      div.className = "msg" + (m.sender===myName ? " me" : "");
-      div.innerHTML = "<small>"+m.sender+"</small>" + m.text;
-      box.appendChild(div);
-    });
-    box.scrollTop = box.scrollHeight;
-  });
-}
-function sendMsg(){
-  var inp = document.getElementById("msgInput");
-  var text = inp.value.trim();
-  if(!text || !currentChatId) return;
-  db.ref("chats/" + currentChatId).push({sender: myName, text: text, time: Date.now()});
-  inp.value = "";
+window.verifyOTP = async () => {
+  const code = document.getElementById('otp').value;
+  try {
+    const res = await confirmationResult.confirm(code);
+    document.getElementById('loginBox').style.display='none';
+    document.getElementById('chat').style.display='block';
+    document.getElementById('userPhone').innerText = "Number: " + res.user.phoneNumber;
+  } catch(e){ document.getElementById('msg').innerText = "Wrong OTP!"; }
 }
 </script>
 </body>
