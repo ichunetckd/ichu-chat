@@ -3,60 +3,58 @@
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#075e54">
 <title>ICHU CHAT</title>
 
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/11.10.0/firebase-storage-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-storage-compat.js"></script>
 
 <style>
 *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
-body{background:#fff;color:#111}
+body{background:#f5f7f6;color:#111}
 .hidden{display:none!important}
 button{cursor:pointer}
-.top{height:62px;padding:10px 16px;display:flex;align-items:center;justify-content:space-between;background:white;position:sticky;top:0;z-index:5}
-.top h1{color:#25D366;font-size:25px;font-weight:800}
-.top button{border:0;background:none;font-size:22px;padding:5px}
-.page{padding-bottom:75px}
-.search{margin:8px 14px;background:#f0f2f5;border-radius:25px;padding:12px;display:flex;gap:8px}
-.search input{border:0;background:none;outline:none;flex:1;font-size:15px}
-.item{display:flex;align-items:center;gap:12px;padding:12px 15px;border-bottom:1px solid #f4f4f4;cursor:pointer}
-.item:active{background:#f0f2f5}
-.avatar{width:50px;height:50px;border-radius:50%;background:#25D366;color:white;display:flex;align-items:center;justify-content:center;font-size:22px;flex-shrink:0}
+.top{height:65px;background:white;padding:12px 17px;display:flex;align-items:center;justify-content:space-between}
+.top h1{color:#075e54;font-size:25px;font-weight:800}
+.top button{border:0;background:none;font-size:23px}
+.panel{max-width:440px;margin:35px auto;padding:25px;background:white;border-radius:25px}
+.panel h2{text-align:center;margin:15px 0}
+.panel input{width:100%;padding:15px;border:1px solid #ddd;border-radius:12px;margin:9px 0;font-size:16px}
+.green{width:100%;padding:15px;background:#087e69;color:white;border:0;border-radius:12px;font-size:17px;margin:8px 0}
+.grey{width:100%;padding:13px;background:#eee;border:0;border-radius:10px;margin:5px 0}
+.page{padding-bottom:85px}
+.search{margin:12px;background:#eee;padding:13px;border-radius:25px;display:flex;gap:10px}
+.search input{border:0;background:none;outline:none;flex:1}
+.item{display:flex;align-items:center;gap:13px;padding:13px 16px;background:white;border-bottom:1px solid #eee;cursor:pointer}
+.avatar{width:50px;height:50px;border-radius:50%;background:#25D366;color:white;display:flex;align-items:center;justify-content:center;font-size:23px;flex-shrink:0}
 .mid{flex:1;min-width:0}
-.mid p{color:#777;font-size:13px;margin-top:5px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
-.nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #eee;display:flex;z-index:10;padding:9px 0}
-.nav div{flex:1;text-align:center;color:#666;font-size:12px;cursor:pointer}
-.nav div i{display:block;font-style:normal;font-size:22px;margin-bottom:3px}
+.mid p{font-size:13px;color:#777;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.nav{position:fixed;bottom:0;left:0;right:0;background:white;border-top:1px solid #ddd;display:flex;padding:10px 0;z-index:10}
+.nav div{flex:1;text-align:center;color:#777;font-size:12px;cursor:pointer}
+.nav i{display:block;font-size:22px;font-style:normal}
 .nav .active{color:#075e54;font-weight:bold}
-.fab{position:fixed;right:18px;bottom:85px;width:55px;height:55px;border:0;border-radius:50%;background:#25D366;color:white;font-size:27px;box-shadow:0 3px 9px #aaa}
-.head{height:60px;background:#075e54;color:white;display:flex;align-items:center;gap:10px;padding:8px}
-.head button{background:none;color:white;border:0;font-size:23px;padding:5px}
+.fab{position:fixed;right:20px;bottom:85px;width:55px;height:55px;border:0;border-radius:50%;background:#25D366;color:white;font-size:28px}
+#chatPage{height:100dvh;display:flex;flex-direction:column;background:#efeae2}
+.head{height:62px;background:#075e54;color:white;display:flex;align-items:center;gap:10px;padding:8px}
+.head button{background:none;border:0;color:white;font-size:23px}
 .head b{flex:1}
-#chatPage{height:100dvh;display:flex;flex-direction:column}
-#msgs{flex:1;overflow-y:auto;padding:12px;background:#efeae2;display:flex;flex-direction:column;gap:8px}
-.bubble{max-width:85%;padding:9px 11px;border-radius:9px;font-size:15px;overflow-wrap:anywhere;white-space:pre-wrap}
+#msgs{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:9px}
+.bubble{max-width:85%;padding:10px;border-radius:10px;overflow-wrap:anywhere;white-space:pre-wrap}
 .me{align-self:flex-end;background:#d9fdd3}
 .other{align-self:flex-start;background:white}
 .bubble small{display:block;text-align:right;color:#777;font-size:10px;margin-top:5px}
-.bubble a{color:#075e54}
-.inputbar{display:flex;gap:7px;padding:7px;background:#efeae2;align-items:center}
+.bubble img,.bubble video{max-width:220px;border-radius:8px;margin-top:7px;display:block}
+.inputbar{display:flex;gap:7px;padding:8px;align-items:center;background:#eee}
 .inputbox{flex:1;background:white;border-radius:25px;display:flex;align-items:center;padding:4px 10px}
-.inputbox input{flex:1;border:0;outline:none;padding:10px;min-width:0;font-size:15px}
-.inputbox button{border:0;background:none;font-size:21px}
-.send{background:#25D366;color:white;border:0;border-radius:50%;width:46px;height:46px;font-size:20px}
-.panel{max-width:420px;margin:30px auto;padding:20px}
-.panel input{width:100%;padding:14px;margin:8px 0;border:1px solid #ddd;border-radius:10px;font-size:16px}
-.green{width:100%;padding:14px;border:0;border-radius:25px;background:#25D366;color:white;font-weight:bold;font-size:16px;margin:8px 0}
-.grey{width:100%;padding:13px;border:0;border-radius:10px;background:#eee;margin:5px 0}
-.toast{position:fixed;bottom:85px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:12px 18px;border-radius:25px;z-index:99;display:none;max-width:90%;text-align:center}
+.inputbox input{flex:1;border:0;outline:none;padding:10px;min-width:0}
+.inputbox button{border:0;background:none;font-size:22px}
+.send{width:46px;height:46px;border:0;border-radius:50%;background:#25D366;color:white;font-size:20px}
+.statusCircle{width:55px;height:55px;border:3px solid #25D366;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:22px}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#222;color:white;padding:13px 18px;border-radius:20px;z-index:100;display:none;max-width:90%}
 #recaptcha-container{margin:12px 0}
-#profilePage{padding:20px}
-#profilePage input{width:100%;padding:13px;border:1px solid #ddd;border-radius:10px;margin:8px 0}
-.statusCircle{width:55px;height:55px;border-radius:50%;border:3px solid #25D366;display:flex;align-items:center;justify-content:center;font-size:22px}
 </style>
 </head>
 
@@ -64,475 +62,672 @@ button{cursor:pointer}
 
 <!-- LOGIN -->
 <section id="loginPage">
- <div class="top"><h1>ICHU CHAT</h1></div>
- <div class="panel">
-  <div style="text-align:center;font-size:55px">💬</div>
-  <h2 style="text-align:center;margin:15px">Welcome to ICHU CHAT</h2>
-  <p style="text-align:center;color:#777;margin-bottom:20px">നിങ്ങളുടെ സ്വന്തം മെസ്സേജിംഗ് ആപ്പ്</p>
+<div class="top"><h1>ICHU CHAT</h1></div>
+<div class="panel">
+<div style="text-align:center;font-size:55px">💬</div>
+<h2>ഫോൺ നമ്പർ ഉപയോഗിച്ച് Login</h2>
+<p style="text-align:center;color:#777;margin-bottom:15px">നിങ്ങളുടെ സ്വന്തം മെസ്സേജിംഗ് ആപ്പ്</p>
 
-  <div id="phoneStep">
-   <label>Country Code + Phone Number</label>
-   <input id="phone" type="tel" placeholder="+919645564510">
-   <div id="recaptcha-container"></div>
-   <button class="green" onclick="sendOTP()">SEND OTP</button>
-  </div>
+<div id="phoneStep">
+<input id="phone" type="tel" placeholder="+919645564510">
+<div id="recaptcha-container"></div>
+<button class="green" id="sendOtpBtn" onclick="sendOTP()">OTP അയക്കുക</button>
+</div>
 
-  <div id="otpStep" class="hidden">
-   <h3>Enter OTP</h3>
-   <input id="otp" type="number" placeholder="6 digit OTP">
-   <button class="green" onclick="verifyOTP()">VERIFY OTP</button>
-   <button class="grey" onclick="backPhone()">Change Number</button>
-  </div>
+<div id="otpStep" class="hidden">
+<h3>OTP നൽകുക</h3>
+<input id="otp" type="text" inputmode="numeric" maxlength="6" placeholder="6 Digit OTP">
+<button class="green" onclick="verifyOTP()">VERIFY OTP</button>
+<button class="grey" onclick="backPhone()">മറ്റൊരു നമ്പർ</button>
+</div>
 
-  <p id="loginMessage" style="color:#d00;text-align:center;margin:10px"></p>
- </div>
+<p id="loginMessage" style="color:red;text-align:center"></p>
+</div>
 </section>
 
-<!-- PROFILE SETUP -->
+<!-- PROFILE -->
 <section id="profilePage" class="hidden">
- <div class="top"><h1>ICHU CHAT</h1></div>
- <div class="panel">
-  <h2>Create your profile</h2>
-  <p style="color:#777;margin:10px 0">മറ്റുള്ളവർക്ക് നിങ്ങളെ കണ്ടെത്താൻ സഹായിക്കും.</p>
-  <input id="profileName" placeholder="നിങ്ങളുടെ പേര്">
-  <input id="profileUsername" placeholder="Username (ഉദാ: ismail123)">
-  <button class="green" onclick="saveProfile()">SAVE PROFILE</button>
- </div>
+<div class="top"><h1>ICHU CHAT</h1></div>
+<div class="panel">
+<h2>Create Your Profile</h2>
+<input id="profileName" placeholder="നിങ്ങളുടെ പേര്">
+<input id="profileUsername" placeholder="Username ഉദാ: ismail123">
+<button class="green" onclick="saveProfile()">SAVE PROFILE</button>
+</div>
 </section>
 
 <!-- MAIN -->
 <section id="mainPage" class="hidden">
- <div class="top">
-  <h1>ICHU CHAT</h1>
-  <div>
-   <button onclick="showTab('updates')">⭕</button>
-   <button onclick="showTab('profile')">👤</button>
-   <button onclick="logout()">⋮</button>
-  </div>
- </div>
+<div class="top">
+<h1>ICHU CHAT</h1>
+<div>
+<button onclick="showTab('updates')">⭕</button>
+<button onclick="showTab('profile')">👤</button>
+<button onclick="logout()">⋮</button>
+</div>
+</div>
 
- <div id="tab-chats" class="page">
-  <div class="search">🔍 <input id="search" placeholder="Search chats..." oninput="filterChats()"></div>
-  <div id="chatList"></div>
-  <button class="fab" onclick="newChat()">+</button>
- </div>
+<div id="tab-chats" class="page">
+<div class="search">🔍
+<input id="search" placeholder="Search chats..." oninput="filterChats()">
+</div>
+<div id="chatList"></div>
+<button class="fab" onclick="newChat()">+</button>
+</div>
 
- <div id="tab-updates" class="page hidden" style="padding:18px">
-  <h2>Status</h2>
-  <div class="item" onclick="addStatus()">
-   <div class="statusCircle">＋</div>
-   <div class="mid"><b>My Status</b><p>Tap to add a text status</p></div>
-  </div>
-  <div id="statusList"></div>
- </div>
+<div id="tab-updates" class="page hidden" style="padding:15px">
+<h2>Status</h2>
+<div class="item" onclick="addStatus()">
+<div class="statusCircle">＋</div>
+<div class="mid"><b>My Status</b><p>Add a status</p></div>
+</div>
+<div id="statusList"></div>
+</div>
 
- <div id="tab-groups" class="page hidden" style="padding:20px">
-  <h2>Communities & Groups</h2>
-  <p style="color:#777;margin:10px 0">Group chat സൗകര്യം</p>
-  <button class="green" onclick="newGroup()">+ Create Group</button>
-  <div id="groupList"></div>
- </div>
+<div id="tab-groups" class="page hidden" style="padding:20px">
+<h2>Groups</h2>
+<button class="green" onclick="newGroup()">+ Create Group</button>
+<div id="groupList"></div>
+</div>
 
- <div id="tab-profile" class="page hidden" style="padding:20px">
-  <h2>My Profile</h2>
-  <div class="avatar" id="myAvatar" style="width:75px;height:75px;margin:20px auto"></div>
-  <h3 id="myDisplayName" style="text-align:center"></h3>
-  <p id="myUsername" style="text-align:center;color:#777;margin:8px"></p>
-  <button class="grey" onclick="editProfile()">Edit Profile</button>
-  <button class="grey" onclick="logout()">Logout</button>
- </div>
+<div id="tab-profile" class="page hidden" style="padding:20px">
+<h2>My Profile</h2>
+<div class="avatar" id="myAvatar" style="margin:20px auto;width:75px;height:75px"></div>
+<h3 id="myDisplayName" style="text-align:center"></h3>
+<p id="myUsername" style="text-align:center;color:#777;margin:10px"></p>
+<button class="grey" onclick="editProfile()">Edit Profile</button>
+<button class="grey" onclick="logout()">Logout</button>
+</div>
 
- <div class="nav">
-  <div class="active" onclick="showTab('chats')"><i>💬</i>Chats</div>
-  <div onclick="showTab('updates')"><i>⭕</i>Updates</div>
-  <div onclick="showTab('groups')"><i>👥</i>Groups</div>
-  <div onclick="showTab('profile')"><i>👤</i>Profile</div>
- </div>
+<div class="nav">
+<div class="active" onclick="showTab('chats')"><i>💬</i>Chats</div>
+<div onclick="showTab('updates')"><i>⭕</i>Status</div>
+<div onclick="showTab('groups')"><i>👥</i>Groups</div>
+<div onclick="showTab('profile')"><i>👤</i>Profile</div>
+</div>
 </section>
 
 <!-- CHAT -->
 <section id="chatPage" class="hidden">
- <div class="head">
-  <button onclick="backChats()">←</button>
-  <div class="avatar" id="chatAvatar" style="width:38px;height:38px"></div>
-  <b id="chatTitle">Chat</b>
-  <button onclick="toast('Voice and video calling will be added in the next update.')">📞</button>
-  <button onclick="toast('Video calling will be added in the next update.')">📹</button>
- </div>
- <div id="msgs"></div>
- <div class="inputbar">
-  <div class="inputbox">
-   <input id="messageInput" placeholder="Message..." onkeydown="if(event.key==='Enter')sendMessage()">
-   <button onclick="document.getElementById('fileInput').click()">📎</button>
-  </div>
-  <input type="file" id="fileInput" class="hidden" accept="image/*,video/*,.pdf,.doc,.docx,.txt" onchange="uploadFile(this)">
-  <button class="send" onclick="sendMessage()">➤</button>
- </div>
+<div class="head">
+<button onclick="backChats()">←</button>
+<div class="avatar" id="chatAvatar" style="width:38px;height:38px"></div>
+<b id="chatTitle">Chat</b>
+</div>
+
+<div id="msgs"></div>
+
+<div class="inputbar">
+<div class="inputbox">
+<input id="messageInput" placeholder="Message..."
+onkeydown="if(event.key==='Enter')sendMessage()">
+<button onclick="document.getElementById('fileInput').click()">📎</button>
+</div>
+<input type="file" id="fileInput" class="hidden"
+accept="image/*,video/*,.pdf,.doc,.docx,.txt"
+onchange="uploadFile(this)">
+<button class="send" onclick="sendMessage()">➤</button>
+</div>
 </section>
 
 <div id="toastBox" class="toast"></div>
 
 <script>
-const firebaseConfig = {
- apiKey: "AIzaSyAklpytcq7tkp-Qv5yDkcxFa8F54CcJCk8",
- authDomain: "ichu-d73c7.firebaseapp.com",
- databaseURL: "https://ichu-d73c7.firebaseio.com",
- projectId: "ichu-d73c7",
- storageBucket: "ichu-d73c7.firebasestorage.app",
- messagingSenderId: "271043850543",
- appId: "1:271043850543:web:ece287c0e5ce315f9e71da"
+const firebaseConfig={
+apiKey:"AIzaSyAklpytcq7tkp-Qv5yDkcxFa8F54CcJCk8",
+authDomain:"ichu-d73c7.firebaseapp.com",
+databaseURL:"https://ichu-d73c7.firebaseio.com",
+projectId:"ichu-d73c7",
+storageBucket:"ichu-d73c7.firebasestorage.app",
+messagingSenderId:"271043850543",
+appId:"1:271043850543:web:ece287c0e5ce315f9e71da"
 };
 
 firebase.initializeApp(firebaseConfig);
-const auth = firebase.auth();
-const db = firebase.firestore();
-const storage = firebase.storage();
 
-let currentUser = null;
-let myProfile = null;
-let currentChat = null;
-let chatUnsubscribe = null;
-let listUnsubscribe = null;
-let confirmation = null;
-let verifier = null;
-let myChats = [];
+const auth=firebase.auth();
+const db=firebase.firestore();
+const storage=firebase.storage();
 
-function toast(message){
- const box=document.getElementById("toastBox");
- box.textContent=message;
- box.style.display="block";
- setTimeout(()=>box.style.display="none",3000);
+let currentUser=null;
+let myProfile=null;
+let currentChat=null;
+let confirmation=null;
+let verifier=null;
+let recaptchaReady=false;
+let chatUnsubscribe=null;
+let listUnsubscribe=null;
+let myChats=[];
+
+function toast(msg){
+const box=document.getElementById("toastBox");
+box.textContent=msg;
+box.style.display="block";
+clearTimeout(window.toastTimer);
+window.toastTimer=setTimeout(()=>box.style.display="none",3500);
 }
+
 function show(id){
- ["loginPage","profilePage","mainPage","chatPage"].forEach(x=>
-  document.getElementById(x).classList.add("hidden"));
- document.getElementById(id).classList.remove("hidden");
-}
-function errorMessage(e){
- console.error(e);
- toast(e.message || "ഒരു പിശക് സംഭവിച്ചു");
-}
-function setupRecaptcha(){
- if(verifier)return;
- verifier=new firebase.auth.RecaptchaVerifier("recaptcha-container",{
-  size:"normal",
-  callback:()=>{}
- });
- verifier.render();
-}
-async function sendOTP(){
- const phone=document.getElementById("phone").value.trim();
- if(!/^\+[1-9]\d{7,14}$/.test(phone)){
-  toast("നമ്പർ +91XXXXXXXXXX എന്ന രീതിയിൽ നൽകുക");
-  return;
- }
- try{
-  setupRecaptcha();
-  await verifier.render();
-  confirmation=await auth.signInWithPhoneNumber(phone,verifier);
-  document.getElementById("phoneStep").classList.add("hidden");
-  document.getElementById("otpStep").classList.remove("hidden");
-  toast("OTP അയച്ചിട്ടുണ്ട്");
- }catch(e){
-  errorMessage(e);
-  if(verifier){try{verifier.clear()}catch(x){} verifier=null;}
- }
-}
-async function verifyOTP(){
- const code=document.getElementById("otp").value.trim();
- if(!confirmation || !code)return toast("OTP നൽകുക");
- try{
-  await confirmation.confirm(code);
-  toast("Login വിജയിച്ചു");
- }catch(e){errorMessage(e);}
-}
-function backPhone(){
- document.getElementById("otpStep").classList.add("hidden");
- document.getElementById("phoneStep").classList.remove("hidden");
-}
-auth.onAuthStateChanged(async user=>{
- currentUser=user;
- if(!user){show("loginPage");return;}
- try{
-  const snap=await db.collection("users").doc(user.uid).get();
-  if(!snap.exists){show("profilePage");}
-  else{
-   myProfile=snap.data();
-   openMain();
-  }
- }catch(e){errorMessage(e);}
+["loginPage","profilePage","mainPage","chatPage"].forEach(x=>{
+document.getElementById(x).classList.add("hidden");
 });
+document.getElementById(id).classList.remove("hidden");
+}
+
+function errorMessage(e){
+console.error(e);
+const messages={
+"auth/invalid-phone-number":"ഫോൺ നമ്പർ ശരിയാണോ എന്ന് പരിശോധിക്കുക",
+"auth/too-many-requests":"കൂടുതൽ ശ്രമങ്ങൾ നടത്തി. കുറച്ചുസമയം കഴിഞ്ഞ് ശ്രമിക്കുക",
+"auth/quota-exceeded":"Firebase SMS പരിധി കഴിഞ്ഞു",
+"auth/captcha-check-failed":"reCAPTCHA പരാജയപ്പെട്ടു. വീണ്ടും ശ്രമിക്കുക",
+"auth/invalid-verification-code":"OTP തെറ്റാണ്",
+"auth/code-expired":"OTP കാലാവധി കഴിഞ്ഞു. വീണ്ടും OTP അയക്കുക",
+"auth/unauthorized-domain":"Firebase Authorized Domains പരിശോധിക്കുക",
+"auth/billing-not-enabled":"Firebase Phone Authentication SMS പരിധി പരിശോധിക്കുക"
+};
+toast(messages[e.code]||e.message||"ഒരു പിശക് സംഭവിച്ചു");
+}
+
+async function resetRecaptcha(){
+if(verifier){
+try{verifier.clear()}catch(e){}
+}
+verifier=null;
+recaptchaReady=false;
+document.getElementById("recaptcha-container").innerHTML="";
+}
+
+async function setupRecaptcha(){
+if(verifier && recaptchaReady)return;
+
+await resetRecaptcha();
+
+verifier=new firebase.auth.RecaptchaVerifier(
+"recaptcha-container",
+{
+size:"normal",
+callback:function(){
+recaptchaReady=true;
+},
+"expired-callback":function(){
+recaptchaReady=false;
+toast("reCAPTCHA കാലാവധി കഴിഞ്ഞു. വീണ്ടും തിരഞ്ഞെടുക്കുക");
+}
+}
+);
+
+await verifier.render();
+}
+
+async function sendOTP(){
+const phone=document.getElementById("phone").value.trim();
+const btn=document.getElementById("sendOtpBtn");
+
+if(!/^\+[1-9]\d{7,14}$/.test(phone)){
+toast("നമ്പർ +919645564510 എന്ന രീതിയിൽ നൽകുക");
+return;
+}
+
+btn.disabled=true;
+btn.textContent="കാത്തിരിക്കൂ...";
+
+try{
+await setupRecaptcha();
+
+confirmation=await auth.signInWithPhoneNumber(phone,verifier);
+
+document.getElementById("phoneStep").classList.add("hidden");
+document.getElementById("otpStep").classList.remove("hidden");
+
+toast("OTP അയച്ചിട്ടുണ്ട്");
+}catch(e){
+errorMessage(e);
+await resetRecaptcha();
+}finally{
+btn.disabled=false;
+btn.textContent="OTP അയക്കുക";
+}
+}
+
+async function verifyOTP(){
+const code=document.getElementById("otp").value.trim();
+
+if(!confirmation)return toast("ആദ്യം OTP അയക്കുക");
+if(!/^\d{6}$/.test(code))return toast("6 അക്ക OTP നൽകുക");
+
+try{
+await confirmation.confirm(code);
+toast("Login വിജയിച്ചു");
+}catch(e){
+errorMessage(e);
+}
+}
+
+function backPhone(){
+confirmation=null;
+document.getElementById("otpStep").classList.add("hidden");
+document.getElementById("phoneStep").classList.remove("hidden");
+resetRecaptcha();
+}
+
+auth.onAuthStateChanged(async user=>{
+currentUser=user;
+
+if(!user){
+myProfile=null;
+show("loginPage");
+return;
+}
+
+try{
+const snap=await db.collection("users").doc(user.uid).get();
+
+if(!snap.exists){
+show("profilePage");
+}else{
+myProfile=snap.data();
+openMain();
+}
+}catch(e){
+errorMessage(e);
+}
+});
+
 async function saveProfile(){
- const name=document.getElementById("profileName").value.trim();
- const username=document.getElementById("profileUsername").value.trim().toLowerCase().replace(/^@/,"");
- if(name.length<2)return toast("പേര് നൽകുക");
- if(!/^[a-z0-9_]{3,20}$/.test(username))return toast("Username 3-20 അക്ഷരങ്ങൾ വേണം. English letters, numbers, _ മാത്രം.");
- try{
-  const found=await db.collection("users").where("username","==",username).get();
-  if(!found.empty && found.docs[0].id!==currentUser.uid)return toast("ഈ Username ഉപയോഗത്തിലുണ്ട്");
-  myProfile={displayName:name,username:username,createdAt:firebase.firestore.FieldValue.serverTimestamp()};
-  await db.collection("users").doc(currentUser.uid).set(myProfile);
-  openMain();
- }catch(e){errorMessage(e);}
+const name=document.getElementById("profileName").value.trim();
+const username=document.getElementById("profileUsername").value.trim().toLowerCase().replace(/^@/,"");
+
+if(name.length<2)return toast("പേര് നൽകുക");
+if(!/^[a-z0-9_]{3,20}$/.test(username))return toast("Username 3-20 അക്ഷരങ്ങൾ വേണം");
+
+try{
+const found=await db.collection("users").where("username","==",username).limit(1).get();
+
+if(!found.empty && found.docs[0].id!==currentUser.uid){
+return toast("ഈ Username ഉപയോഗത്തിലുണ്ട്");
 }
+
+myProfile={
+displayName:name,
+username:username,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+};
+
+await db.collection("users").doc(currentUser.uid).set(myProfile);
+openMain();
+}catch(e){errorMessage(e);}
+}
+
 function openMain(){
- show("mainPage");
- document.getElementById("myDisplayName").textContent=myProfile.displayName;
- document.getElementById("myUsername").textContent="@"+myProfile.username;
- document.getElementById("myAvatar").textContent=myProfile.displayName.charAt(0).toUpperCase();
- loadChats();
+show("mainPage");
+
+document.getElementById("myDisplayName").textContent=myProfile.displayName;
+document.getElementById("myUsername").textContent="@"+myProfile.username;
+document.getElementById("myAvatar").textContent=myProfile.displayName.charAt(0).toUpperCase();
+
+loadChats();
 }
+
 function showTab(tab){
- ["chats","updates","groups","profile"].forEach(x=>
-  document.getElementById("tab-"+x).classList.add("hidden"));
- document.getElementById("tab-"+tab).classList.remove("hidden");
- document.querySelectorAll(".nav div").forEach(x=>x.classList.remove("active"));
- const index={chats:0,updates:1,groups:2,profile:3}[tab];
- document.querySelectorAll(".nav div")[index].classList.add("active");
- if(tab==="updates")loadStatuses();
- if(tab==="groups")loadGroups();
+["chats","updates","groups","profile"].forEach(x=>{
+document.getElementById("tab-"+x).classList.add("hidden");
+});
+
+document.getElementById("tab-"+tab).classList.remove("hidden");
+
+document.querySelectorAll(".nav div").forEach(x=>x.classList.remove("active"));
+
+const index={chats:0,updates:1,groups:2,profile:3}[tab];
+document.querySelectorAll(".nav div")[index].classList.add("active");
+
+if(tab==="updates")loadStatuses();
+if(tab==="groups")loadGroups();
 }
+
 function loadChats(){
- if(listUnsubscribe)listUnsubscribe();
- listUnsubscribe=db.collection("chats")
-  .where("members","array-contains",currentUser.uid)
-  .onSnapshot(async snap=>{
-   myChats=snap.docs.map(d=>({id:d.id,...d.data()}));
-   renderChats();
-  },errorMessage);
+if(listUnsubscribe)listUnsubscribe();
+
+listUnsubscribe=db.collection("chats")
+.where("members","array-contains",currentUser.uid)
+.onSnapshot(snap=>{
+myChats=snap.docs.map(d=>({id:d.id,...d.data()}));
+renderChats();
+},errorMessage);
 }
+
 function renderChats(){
- const list=document.getElementById("chatList");
- const q=(document.getElementById("search").value||"").toLowerCase();
- list.innerHTML="";
- myChats.forEach(chat=>{
-  const other=chat.members.find(id=>id!==currentUser.uid);
-  const name=chat.memberNames?.[other]||"ICHU User";
-  if(!name.toLowerCase().includes(q))return;
-  const div=document.createElement("div");
-  div.className="item";
-  const avatar=document.createElement("div");
-  avatar.className="avatar";
-  avatar.textContent=name.charAt(0).toUpperCase();
-  const mid=document.createElement("div");
-  mid.className="mid";
-  const b=document.createElement("b");
-  b.textContent=name;
-  const p=document.createElement("p");
-  p.textContent=chat.lastMessage||"Tap to chat";
-  mid.append(b,p);
-  div.append(avatar,mid);
-  div.onclick=()=>openChat(chat.id,name);
-  list.append(div);
- });
- if(!list.children.length)list.innerHTML='<p style="padding:25px;color:#777">ചാറ്റുകൾ ഇല്ല. + അമർത്തി പുതിയ ചാറ്റ് തുടങ്ങുക.</p>';
+const list=document.getElementById("chatList");
+const q=document.getElementById("search").value.toLowerCase();
+
+list.innerHTML="";
+
+myChats.forEach(chat=>{
+const other=chat.members.find(id=>id!==currentUser.uid);
+const name=chat.memberNames?.[other]||"ICHU User";
+
+if(!name.toLowerCase().includes(q))return;
+
+const div=document.createElement("div");
+div.className="item";
+
+const avatar=document.createElement("div");
+avatar.className="avatar";
+avatar.textContent=name.charAt(0).toUpperCase();
+
+const mid=document.createElement("div");
+mid.className="mid";
+
+const b=document.createElement("b");
+b.textContent=name;
+
+const p=document.createElement("p");
+p.textContent=chat.lastMessage||"Tap to chat";
+
+mid.append(b,p);
+div.append(avatar,mid);
+div.onclick=()=>openChat(chat.id,name);
+list.append(div);
+});
+
+if(!list.children.length){
+list.innerHTML='<p style="padding:25px;color:#777">ചാറ്റുകൾ ഇല്ല. + അമർത്തുക.</p>';
 }
+}
+
 function filterChats(){renderChats();}
+
 async function newChat(){
- const username=prompt("ആരുമായി ചാറ്റ് ചെയ്യണം? അവരുടെ Username നൽകുക:");
- if(!username)return;
- try{
-  const q=await db.collection("users").where("username","==",username.trim().toLowerCase().replace(/^@/,"")).limit(1).get();
-  if(q.empty)return toast("ഈ Username കണ്ടെത്താനായില്ല");
-  const target=q.docs[0];
-  if(target.id===currentUser.uid)return toast("സ്വയം ചാറ്റ് ചെയ്യാനാവില്ല");
-  const ids=[currentUser.uid,target.id].sort();
-  const chatId=ids.join("_");
-  const chatRef=db.collection("chats").doc(chatId);
-  const exists=await chatRef.get();
-  if(!exists.exists){
-   await chatRef.set({
-    members:ids,
-    memberNames:{
-     [currentUser.uid]:myProfile.displayName,
-     [target.id]:target.data().displayName
-    },
-    lastMessage:"",
-    createdAt:firebase.firestore.FieldValue.serverTimestamp()
-   });
-  }
-  openChat(chatId,target.data().displayName);
- }catch(e){errorMessage(e);}
+const username=prompt("ചാറ്റ് ചെയ്യേണ്ട വ്യക്തിയുടെ Username നൽകുക:");
+if(!username)return;
+
+try{
+const q=await db.collection("users")
+.where("username","==",username.trim().toLowerCase().replace(/^@/,""))
+.limit(1).get();
+
+if(q.empty)return toast("Username കണ്ടെത്താനായില്ല");
+
+const target=q.docs[0];
+
+if(target.id===currentUser.uid)return toast("സ്വയം ചാറ്റ് ചെയ്യാനാവില്ല");
+
+const ids=[currentUser.uid,target.id].sort();
+const chatId=ids.join("_");
+const chatRef=db.collection("chats").doc(chatId);
+const exists=await chatRef.get();
+
+if(!exists.exists){
+await chatRef.set({
+members:ids,
+memberNames:{
+[currentUser.uid]:myProfile.displayName,
+[target.id]:target.data().displayName
+},
+lastMessage:"",
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
 }
+
+openChat(chatId,target.data().displayName);
+
+}catch(e){errorMessage(e);}
+}
+
 function openChat(id,name){
- currentChat=id;
- show("chatPage");
- document.getElementById("chatTitle").textContent=name;
- document.getElementById("chatAvatar").textContent=name.charAt(0).toUpperCase();
- if(chatUnsubscribe)chatUnsubscribe();
- chatUnsubscribe=db.collection("chats").doc(id).collection("messages")
-  .orderBy("createdAt","asc")
-  .limit(150)
-  .onSnapshot(snap=>{
-   const box=document.getElementById("msgs");
-   box.innerHTML="";
-   snap.forEach(doc=>{
-    const m=doc.data();
-    const bubble=document.createElement("div");
-    bubble.className="bubble "+(m.sender===currentUser.uid?"me":"other");
-    if(m.fileURL){
-     const link=document.createElement("a");
-     link.href=m.fileURL;
-     link.target="_blank";
-     link.rel="noopener";
-     link.textContent=m.fileName||"Open attachment";
-     bubble.append(link);
-     if(m.fileType?.startsWith("image/")){
-      const img=document.createElement("img");
-      img.src=m.fileURL;
-      img.style.cssText="display:block;max-width:220px;margin-top:7px;border-radius:8px";
-      bubble.append(img);
-     }
-    }else{
-     bubble.append(document.createTextNode(m.text||""));
-    }
-    const time=document.createElement("small");
-    time.textContent=m.createdAt?.toDate?m.createdAt.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
-    bubble.append(time);
-    box.append(bubble);
-   });
-   box.scrollTop=box.scrollHeight;
-  },errorMessage);
+currentChat=id;
+show("chatPage");
+
+document.getElementById("chatTitle").textContent=name;
+document.getElementById("chatAvatar").textContent=name.charAt(0).toUpperCase();
+
+if(chatUnsubscribe)chatUnsubscribe();
+
+chatUnsubscribe=db.collection("chats").doc(id)
+.collection("messages")
+.orderBy("createdAt","asc")
+.limit(150)
+.onSnapshot(snap=>{
+const box=document.getElementById("msgs");
+box.innerHTML="";
+
+snap.forEach(doc=>{
+const m=doc.data();
+
+const bubble=document.createElement("div");
+bubble.className="bubble "+(m.sender===currentUser.uid?"me":"other");
+
+if(m.fileURL){
+const link=document.createElement("a");
+link.href=m.fileURL;
+link.target="_blank";
+link.rel="noopener";
+link.textContent=m.fileName||"Open file";
+bubble.append(link);
+
+if(m.fileType?.startsWith("image/")){
+const img=document.createElement("img");
+img.src=m.fileURL;
+bubble.append(img);
+}else if(m.fileType?.startsWith("video/")){
+const video=document.createElement("video");
+video.src=m.fileURL;
+video.controls=true;
+bubble.append(video);
 }
+}else{
+bubble.append(document.createTextNode(m.text||""));
+}
+
+const time=document.createElement("small");
+time.textContent=m.createdAt?.toDate?
+m.createdAt.toDate().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}):"";
+
+bubble.append(time);
+box.append(bubble);
+});
+
+box.scrollTop=box.scrollHeight;
+},errorMessage);
+}
+
 function backChats(){
- if(chatUnsubscribe){chatUnsubscribe();chatUnsubscribe=null;}
- currentChat=null;
- show("mainPage");
+if(chatUnsubscribe){
+chatUnsubscribe();
+chatUnsubscribe=null;
 }
+currentChat=null;
+show("mainPage");
+}
+
 async function sendMessage(){
- const input=document.getElementById("messageInput");
- const text=input.value.trim();
- if(!text||!currentChat)return;
- input.value="";
- try{
-  const chatRef=db.collection("chats").doc(currentChat);
-  await chatRef.collection("messages").add({
-   text:text,
-   sender:currentUser.uid,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await chatRef.update({
-   lastMessage:text,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
- }catch(e){errorMessage(e);}
+const input=document.getElementById("messageInput");
+const message=input.value.trim();
+
+if(!message||!currentChat)return;
+
+input.value="";
+
+try{
+const ref=db.collection("chats").doc(currentChat);
+
+await ref.collection("messages").add({
+text:message,
+sender:currentUser.uid,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+await ref.update({
+lastMessage:message,
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+}catch(e){errorMessage(e);}
 }
+
 async function uploadFile(input){
- const file=input.files[0];
- if(!file||!currentChat)return;
- if(file.size>15*1024*1024){
-  toast("15 MB-ൽ താഴെയുള്ള ഫയൽ തിരഞ്ഞെടുക്കുക");
-  input.value="";
-  return;
- }
- try{
-  toast("ഫയൽ Upload ചെയ്യുന്നു...");
-  const safeName=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
-  const path="chats/"+currentChat+"/"+safeName;
-  const ref=storage.ref(path);
-  await ref.put(file);
-  const url=await ref.getDownloadURL();
-  await db.collection("chats").doc(currentChat).collection("messages").add({
-   sender:currentUser.uid,
-   text:"",
-   fileURL:url,
-   fileName:file.name,
-   fileType:file.type,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  await db.collection("chats").doc(currentChat).update({
-   lastMessage:"📎 "+file.name,
-   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  toast("ഫയൽ അയച്ചു");
- }catch(e){errorMessage(e);}
- input.value="";
+const file=input.files[0];
+
+if(!file||!currentChat)return;
+
+if(file.size>15*1024*1024){
+toast("15 MB-ൽ താഴെയുള്ള ഫയൽ തിരഞ്ഞെടുക്കുക");
+input.value="";
+return;
 }
+
+try{
+toast("ഫയൽ Upload ചെയ്യുന്നു...");
+
+const safeName=Date.now()+"_"+file.name.replace(/[^a-zA-Z0-9._-]/g,"_");
+const path="chats/"+currentChat+"/"+safeName;
+
+const ref=storage.ref(path);
+await ref.put(file);
+
+const url=await ref.getDownloadURL();
+
+const chatRef=db.collection("chats").doc(currentChat);
+
+await chatRef.collection("messages").add({
+sender:currentUser.uid,
+text:"",
+fileURL:url,
+fileName:file.name,
+fileType:file.type,
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+await chatRef.update({
+lastMessage:"📎 "+file.name,
+updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+toast("ഫയൽ അയച്ചു");
+
+}catch(e){errorMessage(e);}
+
+input.value="";
+}
+
 async function addStatus(){
- const text=prompt("നിങ്ങളുടെ Status എഴുതുക:");
- if(!text)return;
- try{
-  await db.collection("statuses").add({
-   uid:currentUser.uid,
-   username:myProfile.username,
-   displayName:myProfile.displayName,
-   text:text,
-   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
-   expiresAt:firebase.firestore.Timestamp.fromDate(new Date(Date.now()+24*60*60*1000))
-  });
-  toast("Status ചേർത്തു");
-  loadStatuses();
- }catch(e){errorMessage(e);}
+const text=prompt("നിങ്ങളുടെ Status എഴുതുക:");
+if(!text)return;
+
+try{
+await db.collection("statuses").add({
+uid:currentUser.uid,
+username:myProfile.username,
+displayName:myProfile.displayName,
+text:text,
+createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+expiresAt:firebase.firestore.Timestamp.fromDate(new Date(Date.now()+86400000))
+});
+
+toast("Status ചേർത്തു");
+loadStatuses();
+
+}catch(e){errorMessage(e);}
 }
+
 async function loadStatuses(){
- const box=document.getElementById("statusList");
- box.innerHTML="<p>Loading...</p>";
- try{
-  const snap=await db.collection("statuses").where("expiresAt",">",firebase.firestore.Timestamp.now()).get();
-  box.innerHTML="";
-  snap.forEach(doc=>{
-   const s=doc.data();
-   const item=document.createElement("div");
-   item.className="item";
-   const avatar=document.createElement("div");
-   avatar.className="statusCircle";
-   avatar.textContent=s.displayName.charAt(0);
-   const mid=document.createElement("div");
-   mid.className="mid";
-   const b=document.createElement("b");
-   b.textContent=s.displayName;
-   const p=document.createElement("p");
-   p.textContent=s.text;
-   mid.append(b,p);
-   item.append(avatar,mid);
-   box.append(item);
-  });
- }catch(e){errorMessage(e);}
+const box=document.getElementById("statusList");
+box.innerHTML="<p>Loading...</p>";
+
+try{
+const snap=await db.collection("statuses")
+.where("expiresAt",">",firebase.firestore.Timestamp.now())
+.get();
+
+box.innerHTML="";
+
+snap.forEach(doc=>{
+const s=doc.data();
+
+const item=document.createElement("div");
+item.className="item";
+
+const avatar=document.createElement("div");
+avatar.className="statusCircle";
+avatar.textContent=(s.displayName||"?").charAt(0);
+
+const mid=document.createElement("div");
+mid.className="mid";
+
+const b=document.createElement("b");
+b.textContent=s.displayName||"User";
+
+const p=document.createElement("p");
+p.textContent=s.text||"";
+
+mid.append(b,p);
+item.append(avatar,mid);
+box.append(item);
+});
+
+}catch(e){errorMessage(e);}
 }
+
 async function newGroup(){
- const name=prompt("Group name:");
- if(!name)return;
- try{
-  await db.collection("groups").add({
-   name:name,
-   owner:currentUser.uid,
-   members:[currentUser.uid],
-   createdAt:firebase.firestore.FieldValue.serverTimestamp()
-  });
-  toast("Group ഉണ്ടാക്കി");
-  loadGroups();
- }catch(e){errorMessage(e);}
+const name=prompt("Group name:");
+if(!name)return;
+
+try{
+await db.collection("groups").add({
+name:name,
+owner:currentUser.uid,
+members:[currentUser.uid],
+createdAt:firebase.firestore.FieldValue.serverTimestamp()
+});
+
+toast("Group ഉണ്ടാക്കി");
+loadGroups();
+
+}catch(e){errorMessage(e);}
 }
+
 async function loadGroups(){
- const box=document.getElementById("groupList");
- box.innerHTML="";
- try{
-  const snap=await db.collection("groups").where("members","array-contains",currentUser.uid).get();
-  snap.forEach(doc=>{
-   const d=doc.data();
-   const item=document.createElement("div");
-   item.className="item";
-   item.textContent="👥 "+d.name;
-   box.append(item);
-  });
- }catch(e){errorMessage(e);}
+const box=document.getElementById("groupList");
+box.innerHTML="";
+
+try{
+const snap=await db.collection("groups")
+.where("members","array-contains",currentUser.uid).get();
+
+snap.forEach(doc=>{
+const d=doc.data();
+const item=document.createElement("div");
+item.className="item";
+item.textContent="👥 "+d.name;
+box.append(item);
+});
+
+}catch(e){errorMessage(e);}
 }
+
 async function editProfile(){
- const name=prompt("പുതിയ പേര്:",myProfile.displayName);
- if(!name)return;
- try{
-  await db.collection("users").doc(currentUser.uid).update({displayName:name});
-  myProfile.displayName=name;
-  openMain();
- }catch(e){errorMessage(e);}
+const name=prompt("പുതിയ പേര്:",myProfile.displayName);
+if(!name)return;
+
+try{
+await db.collection("users").doc(currentUser.uid).update({
+displayName:name
+});
+
+myProfile.displayName=name;
+openMain();
+
+}catch(e){errorMessage(e);}
 }
+
 async function logout(){
- if(!confirm("Log out ചെയ്യണോ?"))return;
- try{
-  if(chatUnsubscribe)chatUnsubscribe();
-  if(listUnsubscribe)listUnsubscribe();
-  await auth.signOut();
- }catch(e){errorMessage(e);}
+if(!confirm("Logout ചെയ്യണോ?"))return;
+
+try{
+if(chatUnsubscribe)chatUnsubscribe();
+if(listUnsubscribe)listUnsubscribe();
+await auth.signOut();
+}catch(e){errorMessage(e);}
 }
 </script>
 </body>
