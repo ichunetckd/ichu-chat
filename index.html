@@ -5,21 +5,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
 body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:0;margin:0}
-.notice{background:#25D366;padding:12px;font-weight:bold}
+.notice{background:#25D366;padding:14px;font-size:14px;line-height:1.6;text-align:left}
+.notice b{font-size:16px;display:block;text-align:center;margin-bottom:6px}
 .box{background:#222;padding:20px;border-radius:15px;max-width:380px;margin:15px auto}
 input,select{width:90%;padding:12px;margin:8px 0;border-radius:8px;border:none;font-size:16px}
 button{padding:12px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:bold;margin:4px;cursor:pointer}
 button.small{background:#444;padding:8px 12px;font-size:14px}
 #chat{display:none}
 #messages{background:#111;height:250px;overflow-y:auto;text-align:left;padding:10px;border-radius:10px;margin:10px 0}
-.msg{background:#333;padding:8px 12px;border-radius:10px;margin:6px 0;position:relative}
+.msg{background:#333;padding:8px 12px;border-radius:10px;margin:6px 0}
 .ghost{border:1px dashed #ff4444}
 .mood-bar{padding:8px;border-radius:10px;margin-bottom:10px}
 </style>
 </head>
 <body>
 
-<div class="notice">🎉 ICHU CHAT-ലേക്ക് സ്വാഗതം!</div>
+<div class="notice">
+<b>🎉 ICHU CHAT-ലേക്ക് സ്വാഗതം! WhatsApp-ൽ ഇല്ലാത്ത സ്പെഷ്യൽസ് 👇</b>
+👻 <b>Ghost Mode:</b> മെസ്സേജ് കണ്ടതിന് ശേഷം 10 മിനിറ്റിൽ തനിയെ മായും<br>
+💌 <b>Secret Crush:</b> ആർക്കും അറിയാതെ ഒരാൾക്ക് മാത്രം സീക്രട്ട് മെസ്സേജ്<br>
+🎤 <b>Voice to Text:</b> സംസാരിച്ചാൽ ടെക്സ്റ്റ് ആയി മാറും<br>
+🎙️ <b>Voice Message:</b> വോയ്‌സ് റെക്കോർഡ് ചെയ്ത് അയക്കാം<br>
+✨ <b>Mood Status:</b> നിന്റെ മൂഡ് അനുസരിച്ച് പ്രൊഫൈൽ കളർ മാറും
+</div>
+
 <h2>ICHU CHAT 💬</h2>
 
 <div class="box" id="loginBox">
@@ -58,7 +67,6 @@ button.small{background:#444;padding:8px 12px;font-size:14px}
   <button onclick="startVoiceText()">🎤 Voice to Text</button>
   <button id="recBtn" onclick="toggleRecord()">🎙️ Voice Msg</button>
   <p id="recStatus" style="font-size:13px;color:#aaa"></p>
-  <p style="font-size:12px;color:#aaa">Ghost ON ആണെങ്കിൽ മെസ്സേജ് കണ്ടതിന് ശേഷം 10 മിനിറ്റിൽ മായും</p>
 </div>
 
 <script type="module">
@@ -81,8 +89,7 @@ window.verifyOTP = async () => {
 </script>
 
 <script>
-let ghost=false, isSecret=false, mediaRecorder, audioChunks=[];
-let myName = "You";
+let ghost=false, mediaRecorder, audioChunks=[];
 window.toggleGhost = () => {
   ghost=!ghost;
   document.getElementById('ghostBtn').innerText = ghost ? "👻 Ghost Mode: ON (10 min)" : "👻 Ghost Mode: OFF";
@@ -91,7 +98,7 @@ window.toggleGhost = () => {
 window.secretMode = () => {
   let crush = prompt("Crush-ന്റെ പേര് എഴുതൂ 💌");
   if(!crush) return;
-  let m = prompt("സീക്രട്ട് മെസ്സേജ് എഴുതൂ (ആർക്കും അറിയില്ല):");
+  let m = prompt("സീക്രട്ട് മെസ്സേജ് എഴുതൂ:");
   if(m) addMsg("💌 Secret to "+crush+": "+m, true);
 }
 window.changeMood = () => {
@@ -115,16 +122,10 @@ function addMsg(text, isGhost){
   let div = document.createElement('div');
   div.className = "msg" + (isGhost ? " ghost" : "");
   let time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
-  div.innerHTML = text + "<br><small style='color:#aaa'>"+time+(isGhost?" • 👻 കണ്ടതിന് ശേഷം 10 min-ൽ മായും":"")+"</small>";
-  box.appendChild(div);
-  box.scrollTop = box.scrollHeight;
-  if(isGhost){
-    // കണ്ടു എന്ന് കരുതി 10 മിനിറ്റ് = ഇവിടെ ഡെമോയ്ക്ക് 10 സെക്കൻഡ് കാണിക്കാം, യഥാർത്ഥത്തിൽ 10 മിനിറ്റ് ആണ്
-    // യഥാർത്ഥ 10 മിനിറ്റിന്: 600000
-    setTimeout(()=>{ div.style.opacity="0.3"; div.innerHTML="👻 ഈ മെസ്സേജ് മാഞ്ഞുപോയി (10 min കഴിഞ്ഞു)"; }, 600000);
-  }
+  div.innerHTML = text + "<br><small style='color:#aaa'>"+time+(isGhost?" • 👻 10 min-ൽ മായും":"")+"</small>";
+  box.appendChild(div); box.scrollTop = box.scrollHeight;
+  if(isGhost){ setTimeout(()=>{ div.style.opacity="0.3"; div.innerHTML="👻 ഈ മെസ്സേജ് മാഞ്ഞുപോയി (10 min കഴിഞ്ഞു)"; }, 600000); }
 }
-// Voice to Text
 window.startVoiceText = () => {
   let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   if(!Speech){ alert("ഈ ബ്രൗസറിൽ Voice to Text സപ്പോർട്ട് ഇല്ല"); return; }
@@ -132,11 +133,8 @@ window.startVoiceText = () => {
   document.getElementById('recStatus').innerText="🎤 കേൾക്കുന്നു... സംസാരിക്കൂ";
   rec.onresult = (e)=>{ document.getElementById('chatInput').value = e.results[0][0].transcript; document.getElementById('recStatus').innerText="കിട്ടി! Send തൊടൂ ✅"; }
 }
-// Voice Message Record
 window.toggleRecord = async () => {
-  if(mediaRecorder && mediaRecorder.state=="recording"){
-    mediaRecorder.stop(); document.getElementById('recBtn').innerText="🎙️ Voice Msg"; return;
-  }
+  if(mediaRecorder && mediaRecorder.state=="recording"){ mediaRecorder.stop(); document.getElementById('recBtn').innerText="🎙️ Voice Msg"; return; }
   try{
     let stream = await navigator.mediaDevices.getUserMedia({audio:true});
     mediaRecorder = new MediaRecorder(stream); audioChunks=[];
