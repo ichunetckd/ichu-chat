@@ -1,71 +1,159 @@
 <!DOCTYPE html>
 <html>
 <head>
-<title>ICHU CHAT - OTP Login</title>
+<title>ICHU CHAT</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>
-body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:20px}
-.box{background:#222;padding:20px;border-radius:15px;max-width:350px;margin:auto}
-input{width:90%;padding:12px;margin:8px 0;border-radius:8px;border:none;font-size:16px}
-button{width:95%;padding:12px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:17px;font-weight:bold}
+body{font-family:sans-serif;background:#111;color:#fff;text-align:center;padding:0;margin:0}
+.notice{background:#25D366;padding:12px;font-weight:bold}
+.box{background:#222;padding:20px;border-radius:15px;max-width:380px;margin:15px auto}
+input,select{width:90%;padding:12px;margin:8px 0;border-radius:8px;border:none;font-size:16px}
+button{padding:12px;background:#25D366;color:#fff;border:none;border-radius:8px;font-size:16px;font-weight:bold;margin:4px;cursor:pointer}
+button.small{background:#444;padding:8px 12px;font-size:14px}
 #chat{display:none}
+#messages{background:#111;height:250px;overflow-y:auto;text-align:left;padding:10px;border-radius:10px;margin:10px 0}
+.msg{background:#333;padding:8px 12px;border-radius:10px;margin:6px 0;position:relative}
+.ghost{border:1px dashed #ff4444}
+.mood-bar{padding:8px;border-radius:10px;margin-bottom:10px}
 </style>
 </head>
 <body>
 
+<div class="notice">🎉 ICHU CHAT-ലേക്ക് സ്വാഗതം!</div>
 <h2>ICHU CHAT 💬</h2>
 
 <div class="box" id="loginBox">
-  <h3>OTP Login</h3>
-  <input id="phone" placeholder="+91 9876543210" value="+91 ">
+  <input id="userName" placeholder="നിന്റെ പേര്">
+  <input id="phone" placeholder="+91 " value="+91 ">
   <div id="recaptcha"></div><br>
   <button onclick="sendOTP()">Send OTP</button><br><br>
-  <input id="otp" placeholder="Enter 6-digit OTP">
+  <input id="otp" placeholder="Enter OTP">
   <button onclick="verifyOTP()">Verify & Login</button>
   <p id="msg"></p>
 </div>
 
 <div class="box" id="chat">
-  <h3>Welcome! 🎉</h3>
-  <p id="userPhone"></p>
-  <p>നീ ലോഗിൻ ആയി! ഇനി ഇവിടെ ചാറ്റ് വരും.</p>
+  <div id="moodBar" class="mood-bar" style="background:#333">
+    <b id="showName">Hi 👋</b><br>
+    Mood: <select id="mood" onchange="changeMood()">
+      <option value="😍 Happy">😍 Happy</option>
+      <option value="😎 Cool">😎 Cool</option>
+      <option value="😴 Sleepy">😴 Sleepy</option>
+      <option value="😡 Angry">😡 Angry</option>
+      <option value="💔 Sad">💔 Sad</option>
+    </select>
+    <p id="moodShow">Mood: 😍 Happy</p>
+  </div>
+
+  <div>
+    <button class="small" id="ghostBtn" onclick="toggleGhost()">👻 Ghost Mode: OFF</button>
+    <button class="small" onclick="secretMode()">💌 Secret Crush</button>
+  </div>
+
+  <div id="messages"></div>
+
+  <input id="chatInput" placeholder="Message...">
+  <br>
+  <button onclick="sendMsg()">Send ➤</button>
+  <button onclick="startVoiceText()">🎤 Voice to Text</button>
+  <button id="recBtn" onclick="toggleRecord()">🎙️ Voice Msg</button>
+  <p id="recStatus" style="font-size:13px;color:#aaa"></p>
+  <p style="font-size:12px;color:#aaa">Ghost ON ആണെങ്കിൽ മെസ്സേജ് കണ്ടതിന് ശേഷം 10 മിനിറ്റിൽ മായും</p>
 </div>
 
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";
 import { getAuth, RecaptchaVerifier, signInWithPhoneNumber } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-auth.js";
-
-const firebaseConfig = {
-  apiKey: "AIzaSyAklpytcq7tkp-Qv5yDkcxFa8F54CcJCk8",
-  authDomain: "ichu-d73c7.firebaseapp.com",
-  projectId: "ichu-d73c7",
-  storageBucket: "ichu-d73c7.firebasestorage.app",
-  messagingSenderId: "271043850543",
-  appId: "1:271043850543:web:ece287c0e5ce315f9e71da"
-};
-
+const firebaseConfig = { apiKey: "AIzaSyAklpytcq7tkp-Qv5yDkcxFa8F54CcJCk8", authDomain: "ichu-d73c7.firebaseapp.com", projectId: "ichu-d73c7", storageBucket: "ichu-d73c7.firebasestorage.app", messagingSenderId: "271043850543", appId: "1:271043850543:web:ece287c0e5ce315f9e71da" };
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
-auth.languageCode = 'en';
-
 window.recaptchaVerifier = new RecaptchaVerifier(auth, 'recaptcha', { 'size': 'normal' });
-
 let confirmationResult;
 window.sendOTP = async () => {
-  const phone = document.getElementById('phone').value;
-  try {
-    confirmationResult = await signInWithPhoneNumber(auth, phone, window.recaptchaVerifier);
-    document.getElementById('msg').innerText = "OTP Sent! ✅";
-  } catch(e){ document.getElementById('msg').innerText = e.message; }
+  try{ confirmationResult = await signInWithPhoneNumber(auth, document.getElementById('phone').value, window.recaptchaVerifier); document.getElementById('msg').innerText="OTP Sent! ✅"; }catch(e){ document.getElementById('msg').innerText=e.message; }
 }
 window.verifyOTP = async () => {
-  const code = document.getElementById('otp').value;
-  try {
-    const res = await confirmationResult.confirm(code);
-    document.getElementById('loginBox').style.display='none';
-    document.getElementById('chat').style.display='block';
-    document.getElementById('userPhone').innerText = "Number: " + res.user.phoneNumber;
-  } catch(e){ document.getElementById('msg').innerText = "Wrong OTP!"; }
+  try{ const res = await confirmationResult.confirm(document.getElementById('otp').value);
+    document.getElementById('loginBox').style.display='none'; document.getElementById('chat').style.display='block';
+    document.getElementById('showName').innerText = "Hi " + (document.getElementById('userName').value || "Friend") + " 👋";
+  }catch(e){ document.getElementById('msg').innerText="Wrong OTP!"; }
+}
+</script>
+
+<script>
+let ghost=false, isSecret=false, mediaRecorder, audioChunks=[];
+let myName = "You";
+window.toggleGhost = () => {
+  ghost=!ghost;
+  document.getElementById('ghostBtn').innerText = ghost ? "👻 Ghost Mode: ON (10 min)" : "👻 Ghost Mode: OFF";
+  document.getElementById('ghostBtn').style.background = ghost ? "#ff4444" : "#444";
+}
+window.secretMode = () => {
+  let crush = prompt("Crush-ന്റെ പേര് എഴുതൂ 💌");
+  if(!crush) return;
+  let m = prompt("സീക്രട്ട് മെസ്സേജ് എഴുതൂ (ആർക്കും അറിയില്ല):");
+  if(m) addMsg("💌 Secret to "+crush+": "+m, true);
+}
+window.changeMood = () => {
+  let mood = document.getElementById('mood').value;
+  document.getElementById('moodShow').innerText = "Mood: " + mood;
+  let bar = document.getElementById('moodBar');
+  if(mood.includes("Happy")) bar.style.background="#ff6b9d";
+  if(mood.includes("Cool")) bar.style.background="#00bfff";
+  if(mood.includes("Sleepy")) bar.style.background="#6a5acd";
+  if(mood.includes("Angry")) bar.style.background="#ff4444";
+  if(mood.includes("Sad")) bar.style.background="#555";
+}
+window.sendMsg = () => {
+  let input = document.getElementById('chatInput');
+  if(!input.value) return;
+  addMsg(input.value, ghost);
+  input.value="";
+}
+function addMsg(text, isGhost){
+  let box = document.getElementById('messages');
+  let div = document.createElement('div');
+  div.className = "msg" + (isGhost ? " ghost" : "");
+  let time = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  div.innerHTML = text + "<br><small style='color:#aaa'>"+time+(isGhost?" • 👻 കണ്ടതിന് ശേഷം 10 min-ൽ മായും":"")+"</small>";
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+  if(isGhost){
+    // കണ്ടു എന്ന് കരുതി 10 മിനിറ്റ് = ഇവിടെ ഡെമോയ്ക്ക് 10 സെക്കൻഡ് കാണിക്കാം, യഥാർത്ഥത്തിൽ 10 മിനിറ്റ് ആണ്
+    // യഥാർത്ഥ 10 മിനിറ്റിന്: 600000
+    setTimeout(()=>{ div.style.opacity="0.3"; div.innerHTML="👻 ഈ മെസ്സേജ് മാഞ്ഞുപോയി (10 min കഴിഞ്ഞു)"; }, 600000);
+  }
+}
+// Voice to Text
+window.startVoiceText = () => {
+  let Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!Speech){ alert("ഈ ബ്രൗസറിൽ Voice to Text സപ്പോർട്ട് ഇല്ല"); return; }
+  let rec = new Speech(); rec.lang='ml-IN'; rec.start();
+  document.getElementById('recStatus').innerText="🎤 കേൾക്കുന്നു... സംസാരിക്കൂ";
+  rec.onresult = (e)=>{ document.getElementById('chatInput').value = e.results[0][0].transcript; document.getElementById('recStatus').innerText="കിട്ടി! Send തൊടൂ ✅"; }
+}
+// Voice Message Record
+window.toggleRecord = async () => {
+  if(mediaRecorder && mediaRecorder.state=="recording"){
+    mediaRecorder.stop(); document.getElementById('recBtn').innerText="🎙️ Voice Msg"; return;
+  }
+  try{
+    let stream = await navigator.mediaDevices.getUserMedia({audio:true});
+    mediaRecorder = new MediaRecorder(stream); audioChunks=[];
+    mediaRecorder.ondataavailable = e=>audioChunks.push(e.data);
+    mediaRecorder.onstop = ()=>{
+      let blob = new Blob(audioChunks, {type:'audio/webm'});
+      let url = URL.createObjectURL(blob);
+      let box = document.getElementById('messages');
+      let div = document.createElement('div'); div.className="msg";
+      div.innerHTML = "🎙️ Voice Message<br><audio controls src='"+url+"'></audio>";
+      box.appendChild(div); box.scrollTop=box.scrollHeight;
+      document.getElementById('recStatus').innerText="Voice Message അയച്ചു ✅";
+    }
+    mediaRecorder.start();
+    document.getElementById('recBtn').innerText="⏹️ Stop";
+    document.getElementById('recStatus').innerText="🔴 റെക്കോർഡിംഗ്... Stop തൊടൂ";
+  }catch(e){ alert("Mic Permission കൊടുക്കണം!"); }
 }
 </script>
 </body>
