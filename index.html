@@ -20,7 +20,7 @@ header h2{font-size:21px}
 button{border:0;border-radius:7px;padding:10px 14px;background:#075e54;color:white;cursor:pointer}
 button:disabled{opacity:.5}
 input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;font-size:15px;outline:none}
-#login{max-width:420px;margin:70px auto;padding:20px;text-align:center}
+#login{max-width:420px;margin:45px auto;padding:20px;text-align:center}
 #login h1{color:#075e54;margin-bottom:15px}
 #login p{margin:15px 0;color:#555}
 #app{display:none;max-width:850px;margin:auto;background:white;min-height:100vh}
@@ -43,9 +43,9 @@ input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;f
 #sendArea button{min-width:65px}
 #typing{font-size:12px;color:#555;padding:4px 15px}
 .profile{padding:15px;background:#f5f5f5;border-radius:10px;margin-bottom:15px}
-.profile img{width:65px;height:65px;border-radius:50%;margin-bottom:8px}
 .status{background:#f4f4f4;padding:12px;border-radius:8px;margin:8px 0}
 .hidden{display:none!important}
+.authLink{color:#075e54;font-weight:bold;text-decoration:none}
 </style>
 </head>
 
@@ -53,8 +53,29 @@ input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;f
 
 <div id="login">
 <h1>ICHU CHAT</h1>
-<p>നിങ്ങളുടെ Google അക്കൗണ്ട് ഉപയോഗിച്ച് പ്രവേശിക്കുക</p>
-<button onclick="googleLogin()">Google ഉപയോഗിച്ച് Login ചെയ്യുക</button>
+<p>Username ഉപയോഗിച്ച് Login ചെയ്യുക</p>
+
+<div id="registerFields" class="hidden">
+<input id="regName" placeholder="നിങ്ങളുടെ പേര്" style="margin:8px 0">
+<input id="regUsername" placeholder="പുതിയ Username (ichu123)" style="margin:8px 0">
+</div>
+
+<input id="loginUsername" placeholder="Username" style="margin:8px 0">
+<input id="loginPassword" type="password" placeholder="Password" style="margin:8px 0">
+
+<button id="loginButton" onclick="loginAccount()" style="width:100%;margin-top:12px">
+Login ചെയ്യുക
+</button>
+
+<button id="registerButton" class="hidden" onclick="registerAccount()" style="width:100%;margin-top:12px">
+അക്കൗണ്ട് തുടങ്ങുക
+</button>
+
+<p id="switchText">
+പുതിയ ആളാണോ?
+<a class="authLink" href="#" onclick="showRegister();return false">അക്കൗണ്ട് തുടങ്ങുക</a>
+</p>
+
 <p id="loginError" style="color:red"></p>
 </div>
 
@@ -101,14 +122,10 @@ input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;f
 
 <section id="profile" class="page">
 <div class="profile">
-<div id="profilePhoto"></div>
 <h3 id="profileName"></h3>
-<p id="profileEmail" class="small"></p>
+<p id="profileUsername" class="small"></p>
 </div>
-<h3>Username സജ്ജമാക്കുക</h3>
-<input id="myUsername" placeholder="ഉദാ: ichu123" style="margin:12px 0">
-<button onclick="saveUsername()">Save Username</button>
-<p id="profileMessage" class="small"></p>
+<p class="small">Username മാറ്റാൻ കഴിയില്ല. ഇത് നിങ്ങളുടെ Login തിരിച്ചറിയലാണ്.</p>
 </section>
 </div>
 
@@ -117,7 +134,7 @@ input,textarea{width:100%;padding:12px;border:1px solid #ccc;border-radius:8px;f
 <button onclick="closeChat()" style="background:#064e46">←</button>
 <div>
 <strong id="chatTitle">Chat</strong>
-<div id="chatStatus" style="font-size:12px"> </div>
+<div id="chatStatus" style="font-size:12px"></div>
 </div>
 </div>
 <div id="messages"></div>
@@ -155,20 +172,121 @@ let typingListener=null;
 let presenceRef=null;
 let presenceListener=null;
 let typingTimer=null;
-let chatCache={};
-let groupCache={};
 
 function el(id){return document.getElementById(id)}
-function safeText(s){return String(s||"")}
-function usernameClean(s){return String(s||"").trim().toLowerCase().replace(/^@/,"")}
+function usernameClean(s){
+ return String(s||"").trim().toLowerCase().replace(/^@/,"");
+}
 
-function googleLogin(){
- const provider=new firebase.auth.GoogleAuthProvider();
- provider.setCustomParameters({prompt:"select_account"});
+/* Username login - internal Firebase identity */
+function internalEmail(username){
+ return usernameClean(username)+"@ichuchat.invalid";
+}
+
+function showRegister(){
+ el("registerFields").classList.remove("hidden");
+ el("loginButton").classList.add("hidden");
+ el("registerButton").classList.remove("hidden");
+ el("switchText").innerHTML='നേരത്തെ അക്കൗണ്ട് ഉണ്ടോ? <a class="authLink" href="#" onclick="showLogin();return false">Login ചെയ്യുക</a>';
  el("loginError").textContent="";
- auth.signInWithRedirect(provider).catch(e=>{
-  el("loginError").textContent=e.message;
- });
+}
+
+function showLogin(){
+ el("registerFields").classList.add("hidden");
+ el("loginButton").classList.remove("hidden");
+ el("registerButton").classList.add("hidden");
+ el("switchText").innerHTML='പുതിയ ആളാണോ? <a class="authLink" href="#" onclick="showRegister();return false">അക്കൗണ്ട് തുടങ്ങുക</a>';
+ el("loginError").textContent="";
+}
+
+async function registerAccount(){
+ const name=el("regName").value.trim();
+ const username=usernameClean(el("regUsername").value);
+ const password=el("loginPassword").value;
+
+ if(!name||!username||!password){
+  el("loginError").textContent="എല്ലാ വിവരങ്ങളും നൽകുക.";
+  return;
+ }
+
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){
+  el("loginError").textContent="Username 3-20 അക്ഷരങ്ങൾ വേണം. English, നമ്പർ, _ മാത്രം.";
+  return;
+ }
+
+ if(password.length<6){
+  el("loginError").textContent="Password കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം.";
+  return;
+ }
+
+ let newUser=null;
+
+ try{
+  el("loginError").textContent="അക്കൗണ്ട് സൃഷ്ടിക്കുന്നു...";
+
+  const credential=await auth.createUserWithEmailAndPassword(
+   internalEmail(username),password
+  );
+
+  newUser=credential.user;
+  await newUser.updateProfile({displayName:name});
+
+  await db.runTransaction(async tx=>{
+   const nameRef=db.collection("usernames").doc(username);
+   const userRef=db.collection("users").doc(newUser.uid);
+   const nameSnap=await tx.get(nameRef);
+
+   if(nameSnap.exists){
+    throw new Error("ഈ Username മറ്റൊരാൾ ഉപയോഗിക്കുന്നു.");
+   }
+
+   tx.set(nameRef,{
+    uid:newUser.uid,
+    username:username,
+    displayName:name
+   });
+
+   tx.set(userRef,{
+    uid:newUser.uid,
+    displayName:name,
+    email:"",
+    photoURL:"",
+    username:username,
+    createdAt:Field.serverTimestamp()
+   },{merge:true});
+  });
+
+  el("loginError").style.color="green";
+  el("loginError").textContent="അക്കൗണ്ട് വിജയകരമായി സൃഷ്ടിച്ചു!";
+ }catch(e){
+  if(newUser){
+   try{await newUser.delete()}catch(ignore){}
+  }
+  el("loginError").style.color="red";
+  el("loginError").textContent="പ്രശ്നം: "+e.message;
+ }
+}
+
+async function loginAccount(){
+ const username=usernameClean(el("loginUsername").value);
+ const password=el("loginPassword").value;
+
+ if(!username||!password){
+  el("loginError").textContent="Username, Password നൽകുക.";
+  return;
+ }
+
+ if(!/^[a-z0-9_]{3,20}$/.test(username)){
+  el("loginError").textContent="ശരിയായ Username നൽകുക.";
+  return;
+ }
+
+ try{
+  el("loginError").textContent="Login ചെയ്യുന്നു...";
+  await auth.signInWithEmailAndPassword(internalEmail(username),password);
+ }catch(e){
+  el("loginError").textContent="Login പരാജയപ്പെട്ടു. Username അല്ലെങ്കിൽ Password പരിശോധിക്കുക.";
+ }
 }
 
 function logout(){
@@ -189,25 +307,24 @@ auth.onAuthStateChanged(async user=>{
 
  try{
   const ref=db.collection("users").doc(me.uid);
-  const snap=await ref.get();
+  let snap=await ref.get();
 
   if(!snap.exists){
+   const username=(me.email||"").split("@")[0];
    await ref.set({
     uid:me.uid,
     displayName:me.displayName||"User",
-    email:me.email||"",
-    photoURL:me.photoURL||"",
-    username:"",
+    email:"",
+    photoURL:"",
+    username:username,
     createdAt:Field.serverTimestamp()
    });
+   snap=await ref.get();
   }
 
-  const profile=(await ref.get()).data()||{};
+  const profile=snap.data()||{};
   el("profileName").textContent=profile.displayName||me.displayName||"User";
-  el("profileEmail").textContent=me.email||"";
-  el("profilePhoto").innerHTML=me.photoURL?
-   '<img src="'+me.photoURL+'" alt="Profile">':"";
-  el("myUsername").value=profile.username||"";
+  el("profileUsername").textContent="@"+(profile.username||"");
 
   setupPresence();
   loadChats();
@@ -225,58 +342,14 @@ function showPage(id,btn){
  btn.classList.add("active");
 }
 
-async function saveUsername(){
- const username=usernameClean(el("myUsername").value);
-
- if(!/^[a-z0-9_]{3,20}$/.test(username)){
-  el("profileMessage").textContent="3-20 അക്ഷരങ്ങൾ ഉപയോഗിക്കുക. English, നമ്പർ, _ മാത്രം.";
-  return;
- }
-
- try{
-  await db.runTransaction(async tx=>{
-   const userRef=db.collection("users").doc(me.uid);
-   const nameRef=db.collection("usernames").doc(username);
-   const userSnap=await tx.get(userRef);
-   const nameSnap=await tx.get(nameRef);
-
-   if(nameSnap.exists && nameSnap.data().uid!==me.uid){
-    throw new Error("ഈ Username മറ്റൊരാൾ ഉപയോഗിക്കുന്നു.");
-   }
-
-   const old=userSnap.exists?userSnap.data().username:"";
-   if(old && old!==username){
-    const oldRef=db.collection("usernames").doc(old);
-    const oldSnap=await tx.get(oldRef);
-    if(oldSnap.exists && oldSnap.data().uid===me.uid) tx.delete(oldRef);
-   }
-
-   tx.set(nameRef,{
-    uid:me.uid,
-    username:username,
-    displayName:me.displayName||"User"
-   });
-
-   tx.set(userRef,{
-    uid:me.uid,
-    displayName:me.displayName||"User",
-    email:me.email||"",
-    photoURL:me.photoURL||"",
-    username:username
-   },{merge:true});
-  });
-
-  el("profileMessage").textContent="Username വിജയകരമായി Save ചെയ്തു.";
- }catch(e){
-  el("profileMessage").textContent=e.message;
- }
-}
-
 async function findUser(){
  const username=usernameClean(el("searchUser").value);
  el("searchResult").textContent="Searching...";
 
- if(!username){el("searchResult").textContent="Username നൽകുക";return}
+ if(!username){
+  el("searchResult").textContent="Username നൽകുക";
+  return;
+ }
 
  try{
   const snap=await db.collection("usernames").doc(username).get();
@@ -287,6 +360,7 @@ async function findUser(){
   }
 
   const data=snap.data();
+
   if(data.uid===me.uid){
    el("searchResult").textContent="ഇത് നിങ്ങളുടെ സ്വന്തം Username ആണ്.";
    return;
@@ -294,15 +368,19 @@ async function findUser(){
 
   const div=document.createElement("div");
   div.className="item";
+
   const name=document.createElement("strong");
   name.textContent=data.displayName||username;
+
   const sub=document.createElement("div");
   sub.className="small";
   sub.textContent="@"+username;
+
   const btn=document.createElement("button");
   btn.textContent="Message";
   btn.style.marginTop="8px";
   btn.onclick=()=>openDirectChat(data.uid,data.displayName||username);
+
   div.append(name,sub,btn);
   el("searchResult").replaceChildren(div);
  }catch(e){
@@ -323,6 +401,7 @@ async function openDirectChat(uid,name){
   if(!snap.exists){
    const mySnap=await db.collection("users").doc(me.uid).get();
    const myData=mySnap.data()||{};
+
    await ref.set({
     members:[me.uid,uid],
     memberNames:{
@@ -348,7 +427,6 @@ function loadChats(){
  .onSnapshot(snapshot=>{
   const list=el("chatList");
   list.innerHTML="";
-  chatCache={};
 
   if(snapshot.empty){
    list.textContent="ഇതുവരെ Chats ഇല്ല.";
@@ -363,16 +441,19 @@ function loadChats(){
 
   docs.forEach(doc=>{
    const d=doc.data();
-   chatCache[doc.id]=d;
    const other=d.members.find(x=>x!==me.uid);
    const name=d.memberNames?.[other]||"Chat";
+
    const div=document.createElement("div");
    div.className="item";
+
    const title=document.createElement("strong");
    title.textContent=name;
+
    const sub=document.createElement("div");
    sub.className="small";
    sub.textContent=d.lastMessage||"പുതിയ Chat";
+
    div.append(title,sub);
    div.onclick=()=>openConversation(doc.id,"chat",name);
    list.appendChild(div);
@@ -390,13 +471,16 @@ async function createGroup(){
  try{
   const members=[me.uid];
   const memberNames={};
+
   const mySnap=await db.collection("users").doc(me.uid).get();
   memberNames[me.uid]=mySnap.data()?.displayName||me.displayName||"Me";
 
   for(const username of names){
    const snap=await db.collection("usernames").doc(username).get();
    if(!snap.exists)throw new Error("@"+username+" കണ്ടെത്തിയില്ല");
+
    const d=snap.data();
+
    if(!members.includes(d.uid)){
     members.push(d.uid);
     memberNames[d.uid]=d.displayName||username;
@@ -417,7 +501,9 @@ async function createGroup(){
   el("groupMembers").value="";
   alert("Group സൃഷ്ടിച്ചു!");
   openConversation(ref.id,"group",name);
- }catch(e){alert(e.message)}
+ }catch(e){
+  alert(e.message);
+ }
 }
 
 function loadGroups(){
@@ -425,20 +511,24 @@ function loadGroups(){
  .onSnapshot(snapshot=>{
   const list=el("groupList");
   list.innerHTML="";
-  groupCache={};
 
-  if(snapshot.empty){list.textContent="Groups ഇല്ല.";return}
+  if(snapshot.empty){
+   list.textContent="Groups ഇല്ല.";
+   return;
+  }
 
   snapshot.docs.forEach(doc=>{
    const d=doc.data();
-   groupCache[doc.id]=d;
    const div=document.createElement("div");
    div.className="item";
+
    const title=document.createElement("strong");
    title.textContent="👥 "+d.name;
+
    const sub=document.createElement("div");
    sub.className="small";
    sub.textContent=d.lastMessage||"Group Chat";
+
    div.append(title,sub);
    div.onclick=()=>openConversation(doc.id,"group",d.name);
    list.appendChild(div);
@@ -449,6 +539,7 @@ function loadGroups(){
 async function openConversation(id,type,name){
  currentChat=id;
  currentType=type;
+
  el("chatTitle").textContent=name;
  el("chatView").style.display="flex";
  el("messages").innerHTML="";
@@ -466,6 +557,7 @@ async function openConversation(id,type,name){
  .onSnapshot(snapshot=>{
   const box=el("messages");
   box.innerHTML="";
+
   snapshot.forEach(doc=>{
    const d=doc.data();
    const div=document.createElement("div");
@@ -473,18 +565,23 @@ async function openConversation(id,type,name){
 
    const sender=document.createElement("strong");
    sender.textContent=d.sender===me.uid?"You":(d.senderName||"User");
+
    const body=document.createElement("div");
    body.textContent=d.text||"";
+
    const time=document.createElement("small");
    time.textContent=d.createdAt?.toDate?.().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})||"";
+
    div.append(sender,body,time);
    box.appendChild(div);
   });
+
   box.scrollTop=box.scrollHeight;
  },e=>alert("Messages: "+e.message));
 
  typingListener=ref.onSnapshot(snap=>{
   const d=snap.data()||{};
+
   if(d.typingUid && d.typingUid!==me.uid && d.typingAt &&
      Date.now()-d.typingAt.toMillis()<5000){
    el("typing").textContent="✍ Typing...";
@@ -520,11 +617,14 @@ async function sendMessage(){
   });
 
   el("messageInput").value="";
- }catch(e){alert("Message അയക്കാനായില്ല: "+e.message)}
+ }catch(e){
+  alert("Message അയക്കാനായില്ല: "+e.message);
+ }
 }
 
 function typingNow(){
- if(!currentChat||currentType==="")return;
+ if(!currentChat)return;
+
  const collection=currentType==="group"?"groups":"chats";
  const ref=db.collection(collection).doc(currentChat);
 
@@ -534,6 +634,7 @@ function typingNow(){
  }).catch(()=>{});
 
  clearTimeout(typingTimer);
+
  typingTimer=setTimeout(()=>{
   ref.update({typingUid:""}).catch(()=>{});
  },2500);
@@ -541,14 +642,20 @@ function typingNow(){
 
 function closeChat(){
  el("chatView").style.display="none";
+
  if(messageListener){messageListener();messageListener=null}
  if(typingListener){typingListener();typingListener=null}
+
  currentChat=null;
 }
 
 async function postStatus(){
  const text=el("statusText").value.trim();
- if(!text){alert("Status എഴുതുക");return}
+
+ if(!text){
+  alert("Status എഴുതുക");
+  return;
+ }
 
  try{
   await db.collection("statuses").add({
@@ -557,33 +664,44 @@ async function postStatus(){
    text:text,
    createdAt:Field.serverTimestamp()
   });
+
   el("statusText").value="";
   alert("Status Post ചെയ്തു");
- }catch(e){alert(e.message)}
+ }catch(e){
+  alert(e.message);
+ }
 }
 
 function loadStatuses(){
  db.collection("statuses").onSnapshot(snapshot=>{
   const list=el("statusList");
   list.innerHTML="";
+
   const docs=snapshot.docs.sort((a,b)=>
    (b.data().createdAt?.toMillis?.()||0)-
    (a.data().createdAt?.toMillis?.()||0)
   );
 
-  if(!docs.length){list.textContent="Status ഒന്നുമില്ല.";return}
+  if(!docs.length){
+   list.textContent="Status ഒന്നുമില്ല.";
+   return;
+  }
 
   docs.forEach(doc=>{
    const d=doc.data();
    const div=document.createElement("div");
    div.className="status";
+
    const title=document.createElement("strong");
    title.textContent=d.name||"User";
+
    const body=document.createElement("p");
    body.textContent=d.text||"";
+
    const time=document.createElement("div");
    time.className="small";
    time.textContent=d.createdAt?.toDate?.().toLocaleString()||"";
+
    div.append(title,body,time);
    list.appendChild(div);
   });
@@ -621,5 +739,4 @@ window.addEventListener("beforeunload",()=>{
 });
 </script>
 </body>
-  </html>
-  
+</html>
