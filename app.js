@@ -832,3 +832,133 @@ async function startApp() {
 }
 
 startApp();
+
+/* ===== ICHU GROUP MANAGEMENT ===== */
+
+$("chatMenuBtn").onclick = async () => {
+  if (!activeChat) return;
+
+  const { data: group, error } = await db
+    .from("chats")
+    .select("*")
+    .eq("id", activeChat)
+    .single();
+
+  if (error) {
+    note(error.message);
+    return;
+  }
+
+  if (group.chat_type !== "group") {
+    note("ഇത് ഒരു Group Chat അല്ല");
+    return;
+  }
+
+  if (group.created_by !== currentUser.id) {
+    note("Group Admin-ന് മാത്രമേ നിയന്ത്രിക്കാനാകൂ");
+    return;
+  }
+
+  const choice = prompt(
+    "GROUP ADMIN\n\n" +
+    "1 - ഗ്രൂപ്പിന്റെ പേര് മാറ്റുക\n" +
+    "2 - അംഗത്തെ ചേർക്കുക\n" +
+    "3 - അംഗത്തെ നീക്കം ചെയ്യുക\n" +
+    "4 - അംഗങ്ങളെ കാണുക\n\n" +
+    "നമ്പർ നൽകുക"
+  );
+
+  if (choice === "1") {
+    const title = prompt("പുതിയ ഗ്രൂപ്പ് പേര് നൽകുക");
+    if (!title?.trim()) return;
+
+    const { error } = await db
+      .from("chats")
+      .update({ title: title.trim() })
+      .eq("id", activeChat);
+
+    if (error) return note(error.message);
+
+    $("chatTitle").textContent = title.trim();
+    note("ഗ്രൂപ്പ് പേര് മാറ്റി");
+    await refreshGroups();
+  }
+
+  if (choice === "2") {
+    const phone = prompt("അംഗത്തിന്റെ രജിസ്റ്റർ ചെയ്ത ഫോൺ നമ്പർ നൽകുക");
+    if (!phone) return;
+
+    const username = phoneUsername(phone);
+
+    const { data: person, error } = await db
+      .from("profiles")
+      .select("id,full_name")
+      .eq("username", username)
+      .maybeSingle();
+
+    if (error) return note(error.message);
+    if (!person) return note("അംഗത്തെ കണ്ടെത്തിയില്ല");
+
+    const { error: addError } = await db
+      .from("chat_members")
+      .insert({
+        chat_id: activeChat,
+        user_id: person.id
+      });
+
+    if (addError) return note(addError.message);
+
+    note("അംഗത്തെ ഗ്രൂപ്പിൽ ചേർത്തു");
+  }
+
+  if (choice === "3") {
+    const phone = prompt("നീക്കം ചെയ്യേണ്ട അംഗത്തിന്റെ ഫോൺ നമ്പർ നൽകുക");
+    if (!phone) return;
+
+    const { data: person, error } = await db
+      .from("profiles")
+      .select("id,full_name")
+      .eq("username", phoneUsername(phone))
+      .maybeSingle();
+
+    if (error) return note(error.message);
+    if (!person) return note("അംഗത്തെ കണ്ടെത്തിയില്ല");
+
+    if (person.id === currentUser.id) {
+      return note("Admin-ന് സ്വയം നീക്കം ചെയ്യാനാവില്ല");
+    }
+
+    const { error: removeError } = await db
+      .from("chat_members")
+      .delete()
+      .eq("chat_id", activeChat)
+      .eq("user_id", person.id);
+
+    if (removeError) return note(removeError.message);
+
+    note("അംഗത്തെ നീക്കം ചെയ്തു");
+  }
+
+  if (choice === "4") {
+    const { data: members, error } = await db
+      .from("chat_members")
+      .select("user_id")
+      .eq("chat_id", activeChat);
+
+    if (error) return note(error.message);
+
+    const ids = (members || []).map(m => m.user_id);
+
+    const { data: people } = await db
+      .from("profiles")
+      .select("full_name,username")
+      .in("id", ids);
+
+    const list = (people || [])
+      .map(p => (p.full_name || "Member") +
+        " — " + (p.username || ""))
+      .join("\n");
+
+    alert("GROUP MEMBERS\n\n" + (list || "അംഗങ്ങളില്ല"));
+  }
+};
