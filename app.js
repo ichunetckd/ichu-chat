@@ -1179,5 +1179,3 @@ async function ichuAddGroupMember(phone) {
   }
 
   note((person.full_name || "അംഗം") + " ഗ്രൂപ്പിൽ ചേർന്നു");
-       }
-     
