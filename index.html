@@ -22,7 +22,8 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
 .field{margin:14px 0}.field label{display:block;font-size:12px;color:#b7d2c8;margin-bottom:7px}
 .field input{width:100%;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:#071f1c;color:white;outline:none}
 .field input:focus{border-color:#28d7a0}
-.primary{width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(145deg,#42e8b1,#0da77a);color:#04291f;font-weight:900;margin-top:10px}
+.primary{border:0;border-radius:14px;padding:13px 16px;background:linear-gradient(145deg,#42e8b1,#0da77a);color:#04291f;font-weight:900}
+.auth-card .primary{width:100%;margin-top:10px}
 .notice{font-size:11px;color:#88a99e;line-height:1.6;margin-top:16px}
 .error{font-size:12px;color:#ff9c9c;margin-top:12px;line-height:1.5}
 .app{width:min(1440px,100%);height:min(900px,100vh);min-height:650px;margin:auto;padding:18px;display:grid;grid-template-columns:76px 350px minmax(0,1fr);gap:14px}
@@ -30,7 +31,7 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
 .rail{border-radius:24px;display:flex;align-items:center;flex-direction:column;padding:18px 10px;gap:18px}
 .brand{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#41e8b2,#087c60);display:grid;place-items:center;color:#042a22;font-weight:900}
 .rail-btn{width:46px;height:46px;border:0;border-radius:15px;background:transparent;color:#8daea3;font-size:20px}
-.rail-btn:hover{background:#16483d;color:var(--green)}
+.rail-btn:hover,.rail-btn.active{background:#16483d;color:var(--green)}
 .rail-spacer{flex:1}
 .avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f4c58b,#b66d44);color:#3a1d10;font-weight:800;flex-shrink:0}
 .sidebar{border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
@@ -53,7 +54,7 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
 .person-top{display:flex;justify-content:space-between;gap:8px}
 .person-name{font-size:14px;font-weight:750}
 .time{font-size:10px;color:#83a69a}
-.preview{font-size:12px;color:#8eaaa1;margin-top:5px}
+.preview{font-size:12px;color:#8eaaa1;margin-top:5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .chat{border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0;background:linear-gradient(160deg,#0d2d27,#071b19)}
 .chat-head{height:82px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
 .chat-user{display:flex;align-items:center;gap:13px}
@@ -62,11 +63,14 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
 .chat-tools{display:flex;gap:9px}
 .chat-tools button{width:40px;height:40px;border:1px solid var(--line);border-radius:14px;background:#153b34;color:#c8e7dc;font-size:17px}
 .messages{flex:1;overflow:auto;padding:30px;display:flex;flex-direction:column;gap:15px}
-.msg{max-width:75%;padding:12px 15px;border-radius:17px;background:#143c34;font-size:13px;line-height:1.55}
+.msg{max-width:75%;padding:12px 15px;border-radius:17px;background:#143c34;font-size:13px;line-height:1.55;overflow-wrap:anywhere}
 .msg.mine{align-self:flex-end;background:linear-gradient(145deg,#08765d,#075343)}
+.msg-meta{font-size:9px;color:#a9d3c4;margin-top:5px;text-align:right}
+.msg-sender{font-size:10px;color:#75e9bd;font-weight:800;margin-bottom:4px}
 .composer-wrap{padding:15px 22px 20px;border-top:1px solid var(--line);background:#09231f}
 .composer{display:flex;align-items:center;gap:10px;background:#12352e;border:1px solid #ffffff12;border-radius:18px;padding:8px 10px}
 .composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:9px}
+.composer input::placeholder{color:#91aea4}
 .hint{text-align:center;color:#55796d;font-size:9px;margin-top:10px}
 .profile-panel{border-radius:24px;padding:30px;max-width:600px;width:calc(100% - 30px);margin:auto}
 .profile-top{display:flex;align-items:center;gap:18px;margin-bottom:25px}
@@ -76,7 +80,10 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
 .profile-line{padding:15px 0;border-top:1px solid var(--line);font-size:13px}
 .profile-line span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
 .logout{border:1px solid #ff777744;color:#ffaaaa;background:#441e20;border-radius:12px;padding:11px 16px;margin-top:20px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e7fff5;color:#07352a;padding:11px 18px;border-radius:12px;font-size:12px;display:none;z-index:5}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e7fff5;color:#07352a;padding:11px 18px;border-radius:12px;font-size:12px;display:none;z-index:9;max-width:90%;text-align:center}
+.empty-state{margin:auto;text-align:center;color:#9bb7ae;padding:20px}
+.empty-state .symbol{font-size:48px;color:#28d7a0}
+.back-btn{display:none}
 @media(max-width:900px){.app{grid-template-columns:62px 300px minmax(0,1fr);padding:9px;gap:8px}}
 @media(max-width:650px){
  .app{height:100dvh;min-height:0;padding:0;display:block}
@@ -84,6 +91,8 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
  .brand,.rail-spacer,.rail .avatar{display:none}
  .sidebar{height:calc(100dvh - 67px);border:0;border-radius:0}
  .chat{display:none;height:calc(100dvh - 67px);border:0;border-radius:0}
+ .app.chat-open .sidebar{display:none}
+ .app.chat-open .chat{display:flex}
  .app.show-profile .sidebar,.app.show-profile .chat{display:none}
  .app.show-profile .profile-panel{display:block!important;height:calc(100dvh - 67px);overflow:auto;border:0;border-radius:0;width:100%;margin:0}
  .chat-head{height:70px;padding:0 14px}
@@ -92,6 +101,7 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
  .side-head{padding:19px 17px 14px}
  .search{margin:0 14px 14px}
  .tabs{padding-left:14px}
+ .back-btn{display:inline-block}
 }
 </style>
 </head>
@@ -102,12 +112,10 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
   <div class="logo">IC</div>
   <h1>ICHU <span>CHAT</span></h1>
   <div class="sub">നിങ്ങളുടെ സ്വന്തം ചാറ്റ് ലോകത്തിലേക്ക് സ്വാഗതം.</div>
-
   <div class="auth-tabs">
    <button id="loginTab" class="active" onclick="setMode('login')">ലോഗിൻ</button>
    <button id="registerTab" onclick="setMode('register')">പുതിയ അക്കൗണ്ട്</button>
   </div>
-
   <form id="authForm">
    <div class="field hidden" id="nameField">
     <label>നിങ്ങളുടെ പേര്</label>
@@ -123,22 +131,18 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
    </div>
    <button class="primary" id="authButton" type="submit">ലോഗിൻ ചെയ്യുക</button>
   </form>
-
   <div id="authMessage" class="error"></div>
-  <div class="notice">
-   OTP ആവശ്യമില്ല. ഫോൺ നമ്പർ ഉപയോഗിച്ചാണ് അക്കൗണ്ട് സൃഷ്ടിക്കുന്നത്.
-   ഫോൺ നമ്പറിന്റെ ഉടമസ്ഥാവകാശം ഇതിലൂടെ പരിശോധിക്കപ്പെടുന്നില്ല.
-  </div>
+  <div class="notice">OTP ആവശ്യമില്ല. ഫോൺ നമ്പർ ഉപയോഗിച്ചാണ് അക്കൗണ്ട് സൃഷ്ടിക്കുന്നത്. ഫോൺ നമ്പറിന്റെ ഉടമസ്ഥാവകാശം ഇതിലൂടെ പരിശോധിക്കപ്പെടുന്നില്ല.</div>
  </div>
 </div>
 
 <div id="app" class="app hidden">
  <nav class="rail">
   <div class="brand">IC</div>
-  <button class="rail-btn">▤</button>
-  <button class="rail-btn" onclick="showToast('Public Chat പിന്നീട് ബന്ധിപ്പിക്കും')">◎</button>
-  <button class="rail-btn" onclick="showToast('Groups പിന്നീട് ബന്ധിപ്പിക്കും')">♧</button>
-  <button class="rail-btn" onclick="showToast('Status പിന്നീട് ബന്ധിപ്പിക്കും')">◉</button>
+  <button class="rail-btn active" title="Public Chat" onclick="openPublic()">▤</button>
+  <button class="rail-btn" title="Private Chat" onclick="focusSearch()">◎</button>
+  <button class="rail-btn" title="Groups" onclick="showToast('ഗ്രൂപ്പ് ചാറ്റ് അടുത്ത ഘട്ടത്തിൽ')">♧</button>
+  <button class="rail-btn" title="Status" onclick="showToast('Status അടുത്ത ഘട്ടത്തിൽ')">◉</button>
   <div class="rail-spacer"></div>
   <button class="rail-btn" onclick="showSection('profile')">⚙</button>
   <div class="avatar" id="railAvatar">IC</div>
@@ -153,32 +157,24 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
    <button class="icon-btn" onclick="showSection('profile')">⋯</button>
   </div>
   <div class="search">
-   <input placeholder="പേര് തിരയുക..." oninput="filterChats(this.value)">
+   <input id="searchInput" placeholder="ആളുകളെ തിരയുക..." oninput="searchPeople(this.value)">
   </div>
   <div class="tabs">
-   <button class="tab active">എല്ലാം</button>
-   <button class="tab" onclick="showToast('പിന്നീട് ലഭ്യമാകും')">വായിക്കാത്തത്</button>
-   <button class="tab" onclick="showToast('ഗ്രൂപ്പുകൾ പിന്നീട് ലഭ്യമാകും')">ഗ്രൂപ്പുകൾ</button>
+   <button class="tab active" id="publicTab" onclick="openPublic()">Public</button>
+   <button class="tab" id="privateTab" onclick="showRecentChats()">Private</button>
   </div>
-  <div class="section-label">സമീപകാല സംഭാഷണങ്ങൾ</div>
-  <div class="chat-list">
-   <div class="person selected">
-    <div class="avatar">IC</div>
-    <div class="person-info">
-     <div class="person-top"><span class="person-name">ICHU CHAT</span><span class="time">ഇപ്പോൾ</span></div>
-     <div class="preview">നിങ്ങളുടെ അക്കൗണ്ട് സജീവമാണ്</div>
-    </div>
-   </div>
-  </div>
+  <div class="section-label" id="listHeading">പൊതു സംഭാഷണം</div>
+  <div class="chat-list" id="chatList"></div>
  </aside>
 
  <main class="chat">
   <header class="chat-head">
    <div class="chat-user">
+    <button class="icon-btn back-btn" onclick="backToList()">‹</button>
     <div class="avatar" id="chatAvatar">IC</div>
     <div>
-     <div class="chat-name">ICHU CHAT</div>
-     <div class="online">● ലോഗിൻ വിജയിച്ചു</div>
+     <div class="chat-name" id="chatTitle">ICHU CHAT Public</div>
+     <div class="online" id="chatSubtitle">● എല്ലാവർക്കും കാണാവുന്ന ചാറ്റ്</div>
     </div>
    </div>
    <div class="chat-tools">
@@ -187,19 +183,18 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
     <button onclick="showSection('profile')">⋯</button>
    </div>
   </header>
-  <section class="messages">
-   <div style="margin:auto;text-align:center;color:#9bb7ae">
-    <div style="font-size:48px;color:#28d7a0">✦</div>
-    <h2 style="color:#effaf6">സ്വാഗതം, <span id="welcomeName">സുഹൃത്തേ</span>!</h2>
-    <p>നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറായി.</p>
-    <p>അടുത്ത ഘട്ടത്തിൽ യഥാർത്ഥ ചാറ്റ് സംവിധാനം ബന്ധിപ്പിക്കാം.</p>
+  <section class="messages" id="messages">
+   <div class="empty-state">
+    <div class="symbol">✦</div>
+    <h2 style="color:#effaf6">ICHU CHAT</h2>
+    <p>നിങ്ങളുടെ ചാറ്റ് ലോകത്തിലേക്ക് സ്വാഗതം.</p>
    </div>
   </section>
   <div class="composer-wrap">
-   <div class="composer">
-    <input placeholder="ചാറ്റ് സംവിധാനം അടുത്ത ഘട്ടത്തിൽ ലഭ്യമാകും" disabled>
-    <button class="primary" style="width:auto;margin:0">➤</button>
-   </div>
+   <form class="composer" id="messageForm">
+    <input id="messageInput" maxlength="2000" placeholder="സന്ദേശം എഴുതുക..." autocomplete="off">
+    <button class="primary" type="submit">➤</button>
+   </form>
    <div class="hint">ICHU CHAT • നിങ്ങളുടെ ഡിജിറ്റൽ ഇടം</div>
   </div>
  </main>
@@ -229,6 +224,7 @@ h1{font-size:27px;margin:0}h1 span{color:var(--green)}
 
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-firestore-compat.js"></script>
 
 <script>
 const firebaseConfig = {
@@ -244,15 +240,25 @@ const firebaseConfig = {
 
 firebase.initializeApp(firebaseConfig);
 const auth = firebase.auth();
+const db = firebase.firestore();
 
 let mode = "login";
 let currentUser = null;
+let currentName = "";
+let activeMode = "public";
+let activeChatId = null;
+let activePerson = null;
+let messageUnsubscribe = null;
+let chatsUnsubscribe = null;
+let searchTimer = null;
+let searchVersion = 0;
 
 function setMode(m){
  mode = m;
  document.getElementById("loginTab").classList.toggle("active",m==="login");
  document.getElementById("registerTab").classList.toggle("active",m==="register");
  document.getElementById("nameField").classList.toggle("hidden",m!=="register");
+ document.getElementById("name").required = m==="register";
  document.getElementById("authButton").textContent =
   m==="login" ? "ലോഗിൻ ചെയ്യുക" : "അക്കൗണ്ട് സൃഷ്ടിക്കുക";
  document.getElementById("authMessage").textContent = "";
@@ -290,13 +296,11 @@ document.getElementById("authForm").addEventListener("submit",async function(e){
   out.textContent = "ശരിയായ 10 അക്ക ഇന്ത്യൻ മൊബൈൽ നമ്പർ നൽകുക.";
   return;
  }
-
  if(password.length < 6){
   out.textContent = "പാസ്‌വേഡ് കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം.";
   return;
  }
-
- if(mode === "register" && !name){
+ if(mode==="register" && !name){
   out.textContent = "നിങ്ങളുടെ പേര് നൽകുക.";
   return;
  }
@@ -306,14 +310,11 @@ document.getElementById("authForm").addEventListener("submit",async function(e){
  out.textContent = "";
 
  try{
-  if(mode === "register"){
+  if(mode==="register"){
    const cred = await auth.createUserWithEmailAndPassword(phoneEmail(phone),password);
    await cred.user.updateProfile({displayName:name});
-   await cred.user.reload();
-   showApp(auth.currentUser);
   }else{
-   const cred = await auth.signInWithEmailAndPassword(phoneEmail(phone),password);
-   showApp(cred.user);
+   await auth.signInWithEmailAndPassword(phoneEmail(phone),password);
   }
  }catch(err){
   out.textContent = authError(err);
@@ -323,25 +324,55 @@ document.getElementById("authForm").addEventListener("submit",async function(e){
  }
 });
 
-auth.onAuthStateChanged(user=>{
+auth.onAuthStateChanged(async user=>{
  if(user){
   currentUser = user;
-  showApp(user);
+  try{
+   await ensureUserProfile(user);
+   showApp(user);
+   startChatList();
+   openPublic();
+  }catch(e){
+   showToast("പ്രൊഫൈൽ ലോഡ് ചെയ്യാനായില്ല: "+e.message);
+  }
  }else{
   currentUser = null;
+  stopListeners();
   document.getElementById("authScreen").classList.remove("hidden");
   document.getElementById("app").classList.add("hidden");
  }
 });
 
+async function ensureUserProfile(user){
+ const ref = db.collection("users").doc(user.uid);
+ const snap = await ref.get();
+ const name = user.displayName || (snap.exists && snap.data().name) || "ICHU CHAT അംഗം";
+
+ if(!snap.exists){
+  await ref.set({
+   uid:user.uid,
+   name:name,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+ }else if(snap.data().name !== name){
+  await ref.update({
+   name:name,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
+ }
+ currentName = name;
+}
+
 function showApp(user){
  document.getElementById("authScreen").classList.add("hidden");
  document.getElementById("app").classList.remove("hidden");
 
- const name = user.displayName || "ICHU CHAT അംഗം";
+ const name = user.displayName || currentName || "ICHU CHAT അംഗം";
  const phone = (user.email || "").replace("@ichuchat.invalid","");
 
- document.getElementById("welcomeName").textContent = name;
+ currentName = name;
+ document.getElementById("welcomeName")?.textContent;
  document.getElementById("profileName").textContent = name;
  document.getElementById("profileNameLine").textContent = name;
  document.getElementById("profilePhone").textContent = phone;
@@ -352,9 +383,340 @@ function showApp(user){
  document.getElementById("railAvatar").textContent = initial;
 }
 
-async function saveProfile(){
- const name = document.getElementById("newDisplayName").value.trim();
+function stopListeners(){
+ if(messageUnsubscribe){messageUnsubscribe();messageUnsubscribe=null;}
+ if(chatsUnsubscribe){chatsUnsubscribe();chatsUnsubscribe=null;}
+}
 
+function stopMessageListener(){
+ if(messageUnsubscribe){messageUnsubscribe();messageUnsubscribe=null;}
+}
+
+function startChatList(){
+ if(chatsUnsubscribe) chatsUnsubscribe();
+
+ chatsUnsubscribe = db.collection("chats")
+  .where("members","array-contains",currentUser.uid)
+  .limit(50)
+  .onSnapshot(snapshot=>{
+   if(activeMode==="private" && !document.getElementById("searchInput").value.trim()){
+    renderRecentChats(snapshot);
+   }
+  },err=>{
+   console.error(err);
+   showToast("ചാറ്റ് ലിസ്റ്റ് ലോഡ് ചെയ്യാനായില്ല: "+err.message);
+  });
+}
+
+function openPublic(){
+ if(!currentUser) return;
+ activeMode = "public";
+ activeChatId = null;
+ activePerson = null;
+ document.getElementById("app").classList.remove("show-profile");
+ document.getElementById("app").classList.add("chat-open");
+ document.getElementById("profilePanel").classList.add("hidden");
+ document.getElementById("publicTab").classList.add("active");
+ document.getElementById("privateTab").classList.remove("active");
+ document.getElementById("listHeading").textContent = "പൊതു സംഭാഷണം";
+ document.getElementById("chatTitle").textContent = "ICHU CHAT Public";
+ document.getElementById("chatSubtitle").textContent = "● എല്ലാവർക്കും കാണാവുന്ന ചാറ്റ്";
+ document.getElementById("chatAvatar").textContent = "IC";
+ document.getElementById("messageInput").placeholder = "Public Chat-ൽ സന്ദേശം എഴുതുക...";
+ document.getElementById("chatList").innerHTML = "";
+ stopMessageListener();
+ listenMessages("public");
+}
+
+function listenMessages(type,chatId){
+ stopMessageListener();
+ const box = document.getElementById("messages");
+ box.innerHTML = '<div class="empty-state">സന്ദേശങ്ങൾ ലോഡ് ചെയ്യുന്നു...</div>';
+
+ let query;
+ if(type==="public"){
+  query = db.collection("rooms").doc("public").collection("messages")
+   .orderBy("createdAt","desc").limit(100);
+ }else{
+  query = db.collection("chats").doc(chatId).collection("messages")
+   .orderBy("createdAt","desc").limit(100);
+ }
+
+ messageUnsubscribe = query.onSnapshot(snapshot=>{
+  box.innerHTML = "";
+  if(snapshot.empty){
+   box.innerHTML = '<div class="empty-state"><div class="symbol">✦</div><h3>ആദ്യ സന്ദേശം അയക്കൂ!</h3><p>നിങ്ങളുടെ സംഭാഷണം ഇവിടെ തുടങ്ങട്ടെ.</p></div>';
+   return;
+  }
+  const docs = snapshot.docs.slice().reverse();
+  docs.forEach(doc=>{
+   const data = doc.data();
+   const mine = data.senderId===currentUser.uid;
+   const bubble = document.createElement("div");
+   bubble.className = "msg" + (mine ? " mine" : "");
+
+   if(type==="public" && !mine){
+    const sender = document.createElement("div");
+    sender.className = "msg-sender";
+    sender.textContent = data.senderName || "അംഗം";
+    bubble.appendChild(sender);
+   }
+
+   const content = document.createElement("div");
+   content.textContent = data.text || "";
+   bubble.appendChild(content);
+
+   const meta = document.createElement("div");
+   meta.className = "msg-meta";
+   meta.textContent = formatTime(data.createdAt);
+   bubble.appendChild(meta);
+   box.appendChild(bubble);
+  });
+  box.scrollTop = box.scrollHeight;
+ },err=>{
+  console.error(err);
+  box.innerHTML = '<div class="empty-state">സന്ദേശങ്ങൾ തുറക്കാനായില്ല.<br>Firebase Rules പരിശോധിക്കുക.</div>';
+  showToast("ചാറ്റ് പിശക്: "+err.message);
+ });
+}
+
+function formatTime(timestamp){
+ if(!timestamp || !timestamp.toDate) return "ഇപ്പോൾ";
+ return timestamp.toDate().toLocaleTimeString("ml-IN",{hour:"2-digit",minute:"2-digit"});
+}
+
+document.getElementById("messageForm").addEventListener("submit",async e=>{
+ e.preventDefault();
+ if(!currentUser) return;
+
+ const input = document.getElementById("messageInput");
+ const text = input.value.trim();
+ if(!text) return;
+ if(text.length>2000){
+  showToast("സന്ദേശം 2000 അക്ഷരത്തിൽ താഴെയായിരിക്കണം.");
+  return;
+ }
+
+ input.disabled = true;
+ try{
+  const message = {
+   senderId:currentUser.uid,
+   senderName:currentName,
+   text:text,
+   createdAt:firebase.firestore.FieldValue.serverTimestamp()
+  };
+
+  if(activeMode==="public"){
+   await db.collection("rooms").doc("public").collection("messages").add(message);
+  }else if(activeMode==="private" && activeChatId){
+   await db.collection("chats").doc(activeChatId).collection("messages").add(message);
+   await db.collection("chats").doc(activeChatId).update({
+    lastMessage:text,
+    lastAt:firebase.firestore.FieldValue.serverTimestamp(),
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  }else{
+   showToast("ആദ്യം ഒരു ചാറ്റ് തിരഞ്ഞെടുക്കുക.");
+   return;
+  }
+  input.value = "";
+ }catch(err){
+  console.error(err);
+  showToast("സന്ദേശം അയക്കാനായില്ല: "+err.message);
+ }finally{
+  input.disabled = false;
+  input.focus();
+ }
+});
+
+function focusSearch(){
+ document.getElementById("app").classList.remove("show-profile");
+ document.getElementById("profilePanel").classList.add("hidden");
+ document.getElementById("searchInput").focus();
+ showRecentChats();
+}
+
+function showRecentChats(){
+ if(!currentUser) return;
+ activeMode = "private";
+ document.getElementById("publicTab").classList.remove("active");
+ document.getElementById("privateTab").classList.add("active");
+ document.getElementById("listHeading").textContent = "സ്വകാര്യ സംഭാഷണങ്ങൾ";
+ document.getElementById("chatList").innerHTML = '<div class="section-label">പേരുപയോഗിച്ച് ആളുകളെ തിരയുക</div>';
+ document.getElementById("app").classList.remove("show-profile");
+ document.getElementById("profilePanel").classList.add("hidden");
+
+ if(chatsUnsubscribe){
+  db.collection("chats").where("members","array-contains",currentUser.uid).limit(50).get()
+   .then(renderRecentChats).catch(err=>showToast(err.message));
+ }
+}
+
+function renderRecentChats(snapshot){
+ const list = document.getElementById("chatList");
+ if(activeMode!=="private" || document.getElementById("searchInput").value.trim()) return;
+ list.innerHTML = "";
+
+ const docs = snapshot.docs.slice().sort((a,b)=>{
+  const at = a.data().updatedAt?.toMillis?.() || 0;
+  const bt = b.data().updatedAt?.toMillis?.() || 0;
+  return bt-at;
+ });
+
+ if(!docs.length){
+  list.innerHTML = '<div class="empty-state">സ്വകാര്യ ചാറ്റുകൾ ഇതുവരെ ഇല്ല.<br>മുകളിൽ പേര് തിരയൂ.</div>';
+  return;
+ }
+
+ docs.forEach(doc=>{
+  const data = doc.data();
+  const members = data.members || [];
+  const otherUid = members.find(id=>id!==currentUser.uid);
+  const names = data.memberNames || {};
+  const otherName = names[otherUid] || "ICHU CHAT അംഗം";
+  const item = makePerson(otherName,data.lastMessage || "സംഭാഷണം ആരംഭിക്കൂ",()=>{
+   openPrivate(otherUid,otherName);
+  });
+  list.appendChild(item);
+ });
+}
+
+function makePerson(name,preview,callback){
+ const item = document.createElement("div");
+ item.className = "person";
+ item.onclick = callback;
+
+ const avatar = document.createElement("div");
+ avatar.className = "avatar";
+ avatar.textContent = (name.trim()[0] || "I").toUpperCase();
+
+ const info = document.createElement("div");
+ info.className = "person-info";
+
+ const top = document.createElement("div");
+ top.className = "person-top";
+
+ const title = document.createElement("span");
+ title.className = "person-name";
+ title.textContent = name;
+
+ const time = document.createElement("span");
+ time.className = "time";
+ time.textContent = "ICHU";
+
+ top.append(title,time);
+
+ const desc = document.createElement("div");
+ desc.className = "preview";
+ desc.textContent = preview;
+
+ info.append(top,desc);
+ item.append(avatar,info);
+ return item;
+}
+
+async function searchPeople(value){
+ if(!currentUser) return;
+ activeMode = "private";
+ document.getElementById("publicTab").classList.remove("active");
+ document.getElementById("privateTab").classList.add("active");
+ document.getElementById("listHeading").textContent = "അംഗങ്ങളെ തിരയുക";
+
+ const list = document.getElementById("chatList");
+ const term = value.trim();
+ const version = ++searchVersion;
+
+ if(!term){
+  showRecentChats();
+  return;
+ }
+
+ list.innerHTML = '<div class="empty-state">തിരയുന്നു...</div>';
+
+ clearTimeout(searchTimer);
+ searchTimer = setTimeout(async()=>{
+  try{
+   const result = await db.collection("users")
+    .orderBy("name")
+    .startAt(term)
+    .endAt(term+"\uf8ff")
+    .limit(25)
+    .get();
+
+   if(version!==searchVersion) return;
+   list.innerHTML = "";
+
+   const matches = result.docs.filter(doc=>doc.id!==currentUser.uid);
+   if(!matches.length){
+    list.innerHTML = '<div class="empty-state">ഈ പേരിൽ അംഗങ്ങളെ കണ്ടെത്തിയില്ല.</div>';
+    return;
+   }
+
+   matches.forEach(doc=>{
+    const data = doc.data();
+    const name = data.name || "ICHU CHAT അംഗം";
+    list.appendChild(makePerson(name,"സ്വകാര്യ സന്ദേശം അയക്കുക",()=>{
+     openPrivate(doc.id,name);
+    }));
+   });
+  }catch(err){
+   console.error(err);
+   list.innerHTML = '<div class="empty-state">തിരയാൻ കഴിഞ്ഞില്ല.</div>';
+   showToast("തിരച്ചിൽ പിശക്: "+err.message);
+  }
+ },350);
+}
+
+async function openPrivate(otherUid,otherName){
+ if(!currentUser || !otherUid || otherUid===currentUser.uid) return;
+
+ activeMode = "private";
+ activePerson = {uid:otherUid,name:otherName};
+ document.getElementById("app").classList.remove("show-profile");
+ document.getElementById("app").classList.add("chat-open");
+ document.getElementById("profilePanel").classList.add("hidden");
+ document.getElementById("chatTitle").textContent = otherName;
+ document.getElementById("chatSubtitle").textContent = "● സ്വകാര്യ സംഭാഷണം";
+ document.getElementById("chatAvatar").textContent = (otherName[0]||"I").toUpperCase();
+ document.getElementById("messageInput").placeholder = otherName+"-ന് സന്ദേശം എഴുതുക...";
+
+ const members = [currentUser.uid,otherUid].sort();
+ const chatId = members.join("_");
+ activeChatId = chatId;
+
+ try{
+  const ref = db.collection("chats").doc(chatId);
+  const snap = await ref.get();
+
+  if(!snap.exists){
+   const memberNames = {};
+   memberNames[currentUser.uid] = currentName;
+   memberNames[otherUid] = otherName;
+
+   await ref.set({
+    members:members,
+    memberNames:memberNames,
+    lastMessage:"",
+    createdAt:firebase.firestore.FieldValue.serverTimestamp(),
+    lastAt:firebase.firestore.FieldValue.serverTimestamp(),
+    updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+   });
+  }
+
+  if(activeChatId===chatId) listenMessages("private",chatId);
+ }catch(err){
+  console.error(err);
+  showToast("സ്വകാര്യ ചാറ്റ് തുറക്കാനായില്ല: "+err.message);
+ }
+}
+
+function backToList(){
+ document.getElementById("app").classList.remove("chat-open");
+}
+
+async function saveProfile(){
+ if(!currentUser) return;
+ const name = document.getElementById("newDisplayName").value.trim();
  if(!name){
   showToast("പേര് നൽകുക");
   return;
@@ -362,11 +724,16 @@ async function saveProfile(){
 
  try{
   await currentUser.updateProfile({displayName:name});
+  await db.collection("users").doc(currentUser.uid).update({
+   name:name,
+   updatedAt:firebase.firestore.FieldValue.serverTimestamp()
+  });
   await currentUser.reload();
+  currentName = name;
   showApp(auth.currentUser);
   showToast("പേര് അപ്ഡേറ്റ് ചെയ്തു");
  }catch(e){
-  showToast("പേര് മാറ്റാൻ കഴിഞ്ഞില്ല: " + e.message);
+  showToast("പേര് മാറ്റാൻ കഴിഞ്ഞില്ല: "+e.message);
  }
 }
 
@@ -384,8 +751,8 @@ async function logout(){
 function showSection(section){
  const app = document.getElementById("app");
  const panel = document.getElementById("profilePanel");
-
- if(section === "profile"){
+ if(section==="profile"){
+  app.classList.remove("chat-open");
   app.classList.add("show-profile");
   panel.classList.remove("hidden");
  }else{
@@ -398,13 +765,7 @@ function showToast(message){
  const el = document.getElementById("toast");
  el.textContent = message;
  el.style.display = "block";
- setTimeout(()=>el.style.display="none",2400);
-}
-
-function filterChats(q){
- document.querySelectorAll(".person").forEach(p=>{
-  p.style.display = p.textContent.toLowerCase().includes(q.toLowerCase()) ? "flex" : "none";
- });
+ setTimeout(()=>el.style.display="none",3000);
 }
 </script>
 </body>
