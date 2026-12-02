@@ -1179,3 +1179,116 @@ async function ichuAddGroupMember(phone) {
   }
 
   note((person.full_name || "അംഗം") + " ഗ്രൂപ്പിൽ ചേർന്നു");
+
+/* ===== ICHU GROUP CONTACT PICKER ===== */
+
+$("createGroupBtn").onclick = async () => {
+  const title = prompt("Group Name നൽകുക");
+  if (!title?.trim()) return;
+
+  let memberIds = [currentUser.id];
+
+  const addMore = confirm(
+    "📇 Contacts-ൽ നിന്ന് ഗ്രൂപ്പ് അംഗങ്ങളെ തിരഞ്ഞെടുക്കണോ?"
+  );
+
+  if (addMore) {
+    let count = 0;
+
+    while (count < 20) {
+      const phone = await ichuPickContact();
+
+      if (phone) {
+        const digits = phone.replace(/\D/g, "");
+
+        if (!/^\d{10,15}$/.test(digits)) {
+          note("ശരിയായ ഫോൺ നമ്പർ അല്ല");
+        } else {
+          const { data: person, error } = await db
+            .from("profiles")
+            .select("id")
+            .eq("username", phoneUsername(digits))
+            .maybeSingle();
+
+          if (error) {
+            note(error.message);
+          } else if (!person) {
+            note("ഈ നമ്പറിൽ ICHU CHAT അക്കൗണ്ട് കണ്ടെത്തിയില്ല");
+          } else if (!memberIds.includes(person.id)) {
+            memberIds.push(person.id);
+            note("അംഗത്തെ തിരഞ്ഞെടുത്തു");
+          } else {
+            note("ഈ അംഗം ഇതിനകം തിരഞ്ഞെടുത്തിട്ടുണ്ട്");
+          }
+        }
+      }
+
+      count++;
+
+      if (!confirm("മറ്റൊരു അംഗത്തെ കൂടി ചേർക്കണോ?")) {
+        break;
+      }
+    }
+  } else {
+    const phoneList = prompt(
+      "അംഗങ്ങളുടെ ഫോൺ നമ്പറുകൾ കോമ ഉപയോഗിച്ച് നൽകുക"
+    );
+
+    const phones = (phoneList || "")
+      .split(",")
+      .map(x => x.trim())
+      .filter(Boolean);
+
+    for (const phone of phones) {
+      const digits = phone.replace(/\D/g, "");
+
+      if (!/^\d{10,15}$/.test(digits)) continue;
+
+      const { data: person, error } = await db
+        .from("profiles")
+        .select("id")
+        .eq("username", phoneUsername(digits))
+        .maybeSingle();
+
+      if (error) {
+        note(error.message);
+      } else if (person && !memberIds.includes(person.id)) {
+        memberIds.push(person.id);
+      }
+    }
+  }
+
+  const { data: group, error } = await db
+    .from("chats")
+    .insert({
+      chat_type: "group",
+      title: title.trim(),
+      created_by: currentUser.id
+    })
+    .select()
+    .single();
+
+  if (error) {
+    note("Group: " + error.message);
+    return;
+  }
+
+  const members = memberIds.map(id => ({
+    chat_id: group.id,
+    user_id: id
+  }));
+
+  const { error: memberError } = await db
+    .from("chat_members")
+    .insert(members);
+
+  if (memberError) {
+    note("Members: " + memberError.message);
+    return;
+  }
+
+  note("ഗ്രൂപ്പ് വിജയകരമായി സൃഷ്ടിച്ചു!");
+  await refreshGroups();
+  await refreshChats();
+};
+   
