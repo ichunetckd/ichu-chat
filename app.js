@@ -962,3 +962,222 @@ $("chatMenuBtn").onclick = async () => {
     alert("GROUP MEMBERS\n\n" + (list || "അംഗങ്ങളില്ല"));
   }
 };
+
+/* ===== ICHU CHAT CONTACT PICKER ===== */
+
+async function ichuPickContact() {
+  try {
+    if (!("contacts" in navigator) ||
+        !navigator.contacts.select) {
+      note("ഈ ബ്രൗസറിൽ Contact Picker ലഭ്യമല്ല. നമ്പർ സ്വയം നൽകാം.");
+      return null;
+    }
+
+    const contacts = await navigator.contacts.select(
+      ["name", "tel"],
+      { multiple: false }
+    );
+
+    if (!contacts || !contacts.length) {
+      note("Contact തിരഞ്ഞെടുത്തിട്ടില്ല");
+      return null;
+    }
+
+    const numbers = contacts[0].tel || [];
+
+    if (!numbers.length) {
+      note("ഈ Contact-ൽ ഫോൺ നമ്പർ ഇല്ല");
+      return null;
+    }
+
+    return numbers[0].replace(/\D/g, "");
+
+  } catch (error) {
+    note("Contact തുറക്കാനായില്ല: " + error.message);
+    return null;
+  }
+}
+
+/* PRIVATE CHAT CONTACT BUTTON */
+
+const searchBox = document.querySelector(".search-box");
+
+if (searchBox && !$("contactSearchBtn")) {
+  const contactButton = document.createElement("button");
+  contactButton.id = "contactSearchBtn";
+  contactButton.textContent = "📇";
+  contactButton.type = "button";
+  contactButton.title = "Choose Contact";
+
+  searchBox.append(contactButton);
+
+  contactButton.onclick = async () => {
+    const phone = await ichuPickContact();
+
+    if (!phone) return;
+
+    $("phoneSearch").value = phone;
+    $("searchBtn").click();
+  };
+}
+
+/* GROUP ADMIN WITH CONTACT PICKER */
+
+$("chatMenuBtn").onclick = async () => {
+  if (!activeChat) return;
+
+  const { data: group, error } = await db
+    .from("chats")
+    .select("*")
+    .eq("id", activeChat)
+    .single();
+
+  if (error) return note(error.message);
+
+  if (group.chat_type !== "group") {
+    return note("ഇത് Group Chat അല്ല");
+  }
+
+  if (group.created_by !== currentUser.id) {
+    return note("Admin-ന് മാത്രമേ നിയന്ത്രിക്കാനാകൂ");
+  }
+
+  const choice = prompt(
+    "GROUP ADMIN\n\n" +
+    "1 - പേര് മാറ്റുക\n" +
+    "2 - Contact-ൽ നിന്ന് അംഗത്തെ ചേർക്കുക\n" +
+    "3 - ഫോൺ നമ്പർ ഉപയോഗിച്ച് അംഗത്തെ നീക്കം ചെയ്യുക\n" +
+    "4 - അംഗങ്ങളെ കാണുക\n\n" +
+    "നമ്പർ നൽകുക"
+  );
+
+  if (choice === "1") {
+    const title = prompt("പുതിയ ഗ്രൂപ്പ് പേര്");
+    if (!title?.trim()) return;
+
+    const { error } = await db
+      .from("chats")
+      .update({ title: title.trim() })
+      .eq("id", activeChat);
+
+    if (error) return note(error.message);
+
+    $("chatTitle").textContent = title.trim();
+    await refreshGroups();
+    note("ഗ്രൂപ്പ് പേര് മാറ്റി");
+  }
+
+  if (choice === "2") {
+    const phone = await ichuPickContact();
+
+    if (!phone) {
+      const manual = prompt(
+        "Contact Picker ലഭ്യമല്ലെങ്കിൽ ഫോൺ നമ്പർ നൽകുക"
+      );
+      if (!manual) return;
+
+      const digits = manual.replace(/\D/g, "");
+      if (!/^\d{10,15}$/.test(digits)) {
+        return note("ശരിയായ നമ്പർ നൽകുക");
+      }
+
+      await ichuAddGroupMember(digits);
+    } else {
+      await ichuAddGroupMember(phone);
+    }
+  }
+
+  if (choice === "3") {
+    const phone = prompt("നീക്കം ചെയ്യേണ്ട അംഗത്തിന്റെ ഫോൺ നമ്പർ");
+    if (!phone) return;
+
+    const digits = phone.replace(/\D/g, "");
+    const { data: person, error } = await db
+      .from("profiles")
+      .select("id")
+      .eq("username", phoneUsername(digits))
+      .maybeSingle();
+
+    if (error) return note(error.message);
+    if (!person) return note("അംഗത്തെ കണ്ടെത്തിയില്ല");
+    if (person.id === currentUser.id) {
+      return note("സ്വയം നീക്കം ചെയ്യാനാവില്ല");
+    }
+
+    const { error: removeError } = await db
+      .from("chat_members")
+      .delete()
+      .eq("chat_id", activeChat)
+      .eq("user_id", person.id);
+
+    if (removeError) return note(removeError.message);
+
+    note("അംഗത്തെ നീക്കം ചെയ്തു");
+  }
+
+  if (choice === "4") {
+    const { data: members, error } = await db
+      .from("chat_members")
+      .select("user_id")
+      .eq("chat_id", activeChat);
+
+    if (error) return note(error.message);
+
+    const ids = (members || []).map(m => m.user_id);
+
+    const { data: people, error: peopleError } = await db
+      .from("profiles")
+      .select("full_name,username")
+      .in("id", ids);
+
+    if (peopleError) return note(peopleError.message);
+
+    alert(
+      "GROUP MEMBERS\n\n" +
+      (people || []).map(p =>
+        (p.full_name || "Member") +
+        " — " + (p.username || "")
+      ).join("\n")
+    );
+  }
+};
+
+/* ADD MEMBER FUNCTION */
+
+async function ichuAddGroupMember(phone) {
+  const digits = phone.replace(/\D/g, "");
+
+  if (!/^\d{10,15}$/.test(digits)) {
+    return note("ശരിയായ ഫോൺ നമ്പർ നൽകുക");
+  }
+
+  const { data: person, error } = await db
+    .from("profiles")
+    .select("id,full_name")
+    .eq("username", phoneUsername(digits))
+    .maybeSingle();
+
+  if (error) return note(error.message);
+  if (!person) return note("ഈ നമ്പറിൽ അക്കൗണ്ട് കണ്ടെത്തിയില്ല");
+
+  if (person.id === currentUser.id) {
+    return note("നിങ്ങൾ ഇതിനകം ഗ്രൂപ്പിലുണ്ട്");
+  }
+
+  const { error: addError } = await db
+    .from("chat_members")
+    .insert({
+      chat_id: activeChat,
+      user_id: person.id
+    });
+
+  if (addError) {
+    if (addError.code === "23505") {
+      return note("ഈ അംഗം ഇതിനകം ഗ്രൂപ്പിലുണ്ട്");
+    }
+    return note(addError.message);
+  }
+
+  note((person.full_name || "അംഗം") + " ഗ്രൂപ്പിൽ ചേർന്നു");
+       }
+     
