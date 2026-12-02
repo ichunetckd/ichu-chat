@@ -1,85 +1,411 @@
+
 <!DOCTYPE html>
 <html lang="ml">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#062f2b">
-<title>ICHU CHAT — Premium Messaging</title>
+<title>ICHU CHAT</title>
 <style>
-:root{
- --bg:#071b19;--panel:#0d2925;--panel2:#12332e;--line:rgba(255,255,255,.085);
- --text:#effaf6;--muted:#9bb7ae;--green:#28d7a0;--green2:#0fa879;
- --bubble:#16443a;--mine:#075e4d;--shadow:0 22px 70px rgba(0,0,0,.28);
-}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at 20% 0%,#123d35 0,transparent 38%),var(--bg);color:var(--text);font-family:Inter,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
-button,input{font:inherit}button{cursor:pointer}
+:root{--bg:#071b19;--panel:#0d2925;--line:#ffffff16;--text:#effaf6;--muted:#9bb7ae;--green:#28d7a0}
+*{box-sizing:border-box}
+body{margin:0;background:radial-gradient(ellipse at 20% 0%,#123d35,transparent 38%),var(--bg);color:var(--text);font-family:system-ui,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.hidden{display:none!important}
+.auth-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
+.auth-card{width:min(440px,100%);padding:30px;border:1px solid var(--line);border-radius:28px;background:linear-gradient(150deg,#10362f,#09231f);box-shadow:0 25px 80px #0008}
+.logo{width:58px;height:58px;border-radius:19px;background:linear-gradient(145deg,#41e8b2,#087c60);display:grid;place-items:center;color:#042a22;font-weight:950;font-size:21px;margin-bottom:20px}
+h1{font-size:27px;margin:0}h1 span{color:var(--green)}
+.sub{color:var(--muted);font-size:13px;line-height:1.6;margin:8px 0 24px}
+.auth-tabs{display:flex;background:#071e1a;border-radius:14px;padding:4px;margin-bottom:20px}
+.auth-tabs button{flex:1;border:0;border-radius:11px;padding:11px;background:transparent;color:var(--muted);font-weight:700}
+.auth-tabs button.active{background:#17483d;color:#6af0c0}
+.field{margin:14px 0}.field label{display:block;font-size:12px;color:#b7d2c8;margin-bottom:7px}
+.field input{width:100%;padding:14px 15px;border:1px solid var(--line);border-radius:13px;background:#071f1c;color:white;outline:none}
+.field input:focus{border-color:#28d7a0}
+.primary{width:100%;border:0;border-radius:14px;padding:14px;background:linear-gradient(145deg,#42e8b1,#0da77a);color:#04291f;font-weight:900;margin-top:10px}
+.notice{font-size:11px;color:#88a99e;line-height:1.6;margin-top:16px}
+.error{font-size:12px;color:#ff9c9c;margin-top:12px;line-height:1.5}
 .app{width:min(1440px,100%);height:min(900px,100vh);min-height:650px;margin:auto;padding:18px;display:grid;grid-template-columns:76px 350px minmax(0,1fr);gap:14px}
-.rail,.sidebar,.chat{background:rgba(10,35,31,.92);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(18px)}
+.rail,.sidebar,.chat,.profile-panel{background:rgba(10,35,31,.92);border:1px solid var(--line);box-shadow:0 22px 70px #0005;backdrop-filter:blur(18px)}
 .rail{border-radius:24px;display:flex;align-items:center;flex-direction:column;padding:18px 10px;gap:18px}
-.brand{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#41e8b2,#087c60);display:grid;place-items:center;color:#042a22;font-weight:900;font-size:18px;box-shadow:0 8px 25px #16bb8b40}
-.rail-btn{width:46px;height:46px;border:0;border-radius:15px;background:transparent;color:#8daea3;font-size:20px;position:relative}
-.rail-btn.active,.rail-btn:hover{background:#16483d;color:var(--green)}
-.rail-spacer{flex:1}.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f4c58b,#b66d44);color:#3a1d10;font-weight:800;flex-shrink:0}
+.brand{width:46px;height:46px;border-radius:16px;background:linear-gradient(145deg,#41e8b2,#087c60);display:grid;place-items:center;color:#042a22;font-weight:900}
+.rail-btn{width:46px;height:46px;border:0;border-radius:15px;background:transparent;color:#8daea3;font-size:20px}
+.rail-btn:hover{background:#16483d;color:var(--green)}
+.rail-spacer{flex:1}
+.avatar{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#f4c58b,#b66d44);color:#3a1d10;font-weight:800;flex-shrink:0}
 .sidebar{border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
 .side-head{padding:23px 21px 16px;display:flex;align-items:center;justify-content:space-between}
-.brand-title{font-size:22px;font-weight:850;letter-spacing:-.8px}.brand-title span{color:var(--green)}
-.eyebrow{font-size:10px;color:var(--muted);letter-spacing:2px;text-transform:uppercase;margin-top:4px}
-.head-actions{display:flex;gap:8px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:13px;background:#173b34;color:#c7e5db;font-size:17px}
-.search{margin:0 18px 17px;position:relative}.search input{width:100%;border:1px solid var(--line);outline:0;background:#071f1c;color:var(--text);padding:13px 15px 13px 42px;border-radius:14px}.search:before{content:"⌕";position:absolute;left:15px;top:6px;font-size:25px;color:#8fb6a8}
-.tabs{display:flex;gap:6px;padding:0 18px 14px;border-bottom:1px solid var(--line);overflow:auto}.tab{border:0;background:transparent;color:var(--muted);padding:9px 12px;border-radius:11px;font-size:12px;white-space:nowrap}.tab.active{background:#16483d;color:#65edbd;font-weight:700}
+.brand-title{font-size:22px;font-weight:850;letter-spacing:-.8px}
+.brand-title span{color:var(--green)}
+.eyebrow{font-size:10px;color:var(--muted);letter-spacing:2px;margin-top:4px}
+.icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:13px;background:#173b34;color:#c7e5db;font-size:17px}
+.search{margin:0 18px 17px}
+.search input{width:100%;border:1px solid var(--line);outline:0;background:#071f1c;color:var(--text);padding:13px 15px;border-radius:14px}
+.tabs{display:flex;gap:6px;padding:0 18px 14px;border-bottom:1px solid var(--line);overflow:auto}
+.tab{border:0;background:transparent;color:var(--muted);padding:9px 12px;border-radius:11px;font-size:12px;white-space:nowrap}
+.tab.active{background:#16483d;color:#65edbd;font-weight:700}
 .section-label{padding:17px 20px 9px;color:#78998e;font-size:10px;letter-spacing:1.6px;font-weight:800}
-.chat-list{overflow:auto;padding:0 9px 12px}.person{display:flex;align-items:center;gap:12px;padding:12px 11px;border-radius:16px;cursor:pointer;transition:.18s}.person:hover,.person.selected{background:#153b34}.person .avatar{width:48px;height:48px;font-size:14px}.person-info{min-width:0;flex:1}.person-top{display:flex;justify-content:space-between;gap:8px;align-items:center}.person-name{font-size:14px;font-weight:750}.time{font-size:10px;color:#83a69a;white-space:nowrap}.preview{font-size:12px;color:#8eaaa1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:5px}.unread{background:var(--green);color:#05251e;font-size:10px;font-weight:900;min-width:19px;height:19px;border-radius:20px;display:grid;place-items:center}
-.chat{border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0;position:relative;background:linear-gradient(160deg,rgba(13,45,39,.96),rgba(7,27,25,.98))}
-.chat-head{height:82px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line);background:#0b2824cc}.chat-user{display:flex;align-items:center;gap:13px}.chat-user .avatar{width:44px;height:44px}.chat-name{font-weight:800;font-size:15px}.online{font-size:11px;color:var(--green);margin-top:4px}.chat-tools{display:flex;gap:9px}.chat-tools button{width:40px;height:40px;border:1px solid var(--line);border-radius:14px;background:#153b34;color:#c8e7dc;font-size:17px}
-.messages{flex:1;overflow:auto;padding:30px clamp(16px,5vw,70px);display:flex;flex-direction:column;gap:15px;background-image:radial-gradient(#b2ffdf08 1px,transparent 1px);background-size:22px 22px}
-.day{text-align:center;color:#82a69a;font-size:10px;letter-spacing:1px;margin:3px 0 8px}.msg{max-width:min(72%,520px);padding:12px 15px;border-radius:17px;background:#143c34;border:1px solid #ffffff0a;font-size:13px;line-height:1.55;box-shadow:0 7px 18px #00000012}.msg.mine{align-self:flex-end;background:linear-gradient(145deg,#08765d,#075343);border-bottom-right-radius:5px}.msg.theirs{align-self:flex-start;border-bottom-left-radius:5px}.msg small{display:block;text-align:right;color:#a7d5c6;font-size:9px;margin-top:5px}.msg .sender{font-size:10px;color:#75e9bb;font-weight:800;margin-bottom:4px}
-.composer-wrap{padding:15px 22px 20px;border-top:1px solid var(--line);background:#09231f}.composer{display:flex;align-items:center;gap:10px;background:#12352e;border:1px solid #ffffff12;border-radius:18px;padding:8px 10px}.composer button{border:0;background:transparent;color:#9dc4b6;font-size:20px;width:34px;height:36px}.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:9px 2px;font-size:13px}.send{background:linear-gradient(145deg,#42e8b1,#0da77a)!important;color:#04291f!important;border-radius:13px!important;font-weight:900}.hint{text-align:center;color:#55796d;font-size:9px;margin-top:10px}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e7fff5;color:#07352a;padding:11px 18px;border-radius:12px;font-size:12px;font-weight:700;box-shadow:var(--shadow);display:none;z-index:5}
-.back{display:none}
-@media(max-width:900px){.app{grid-template-columns:62px 300px minmax(0,1fr);padding:9px;gap:8px}.rail{border-radius:19px}.sidebar,.chat{border-radius:19px}}
-@media(max-width:650px){body{background:#071b19}.app{height:100dvh;min-height:0;padding:0;display:block}.rail{position:fixed;z-index:4;bottom:0;left:0;right:0;height:67px;border-radius:18px 18px 0 0;flex-direction:row;justify-content:space-around;padding:7px 10px;border-left:0;border-right:0;border-bottom:0}.brand,.rail-spacer,.rail .avatar{display:none}.rail-btn{width:48px;height:48px}.sidebar{height:calc(100dvh - 67px);border:0;border-radius:0;display:flex}.chat{display:none;height:calc(100dvh - 67px);border:0;border-radius:0}.app.show-chat .sidebar{display:none}.app.show-chat .chat{display:flex}.chat-head{height:70px;padding:0 14px}.messages{padding:20px 14px}.msg{max-width:88%}.composer-wrap{padding:11px 10px 13px}.side-head{padding:19px 17px 14px}.search{margin:0 14px 14px}.tabs{padding-left:14px}.back{display:block!important}}
+.chat-list{overflow:auto;padding:0 9px 12px}
+.person{display:flex;align-items:center;gap:12px;padding:12px 11px;border-radius:16px;cursor:pointer}
+.person:hover,.person.selected{background:#153b34}
+.person .avatar{width:48px;height:48px;font-size:14px}
+.person-info{min-width:0;flex:1}
+.person-top{display:flex;justify-content:space-between;gap:8px}
+.person-name{font-size:14px;font-weight:750}
+.time{font-size:10px;color:#83a69a}
+.preview{font-size:12px;color:#8eaaa1;margin-top:5px}
+.chat{border-radius:24px;overflow:hidden;display:flex;flex-direction:column;min-width:0;background:linear-gradient(160deg,#0d2d27,#071b19)}
+.chat-head{height:82px;padding:0 25px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+.chat-user{display:flex;align-items:center;gap:13px}
+.chat-name{font-weight:800;font-size:15px}
+.online{font-size:11px;color:var(--green);margin-top:4px}
+.chat-tools{display:flex;gap:9px}
+.chat-tools button{width:40px;height:40px;border:1px solid var(--line);border-radius:14px;background:#153b34;color:#c8e7dc;font-size:17px}
+.messages{flex:1;overflow:auto;padding:30px;display:flex;flex-direction:column;gap:15px}
+.msg{max-width:75%;padding:12px 15px;border-radius:17px;background:#143c34;font-size:13px;line-height:1.55}
+.msg.mine{align-self:flex-end;background:linear-gradient(145deg,#08765d,#075343)}
+.composer-wrap{padding:15px 22px 20px;border-top:1px solid var(--line);background:#09231f}
+.composer{display:flex;align-items:center;gap:10px;background:#12352e;border:1px solid #ffffff12;border-radius:18px;padding:8px 10px}
+.composer input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;padding:9px}
+.hint{text-align:center;color:#55796d;font-size:9px;margin-top:10px}
+.profile-panel{border-radius:24px;padding:30px;max-width:600px;width:calc(100% - 30px);margin:auto}
+.profile-top{display:flex;align-items:center;gap:18px;margin-bottom:25px}
+.profile-avatar{width:72px;height:72px;border-radius:25px;background:linear-gradient(145deg,#41e8b2,#087c60);display:grid;place-items:center;color:#042a22;font-size:24px;font-weight:900}
+.profile-panel h2{margin:0 0 5px}
+.profile-panel p{color:var(--muted);font-size:12px;margin:0}
+.profile-line{padding:15px 0;border-top:1px solid var(--line);font-size:13px}
+.profile-line span{display:block;color:var(--muted);font-size:11px;margin-bottom:5px}
+.logout{border:1px solid #ff777744;color:#ffaaaa;background:#441e20;border-radius:12px;padding:11px 16px;margin-top:20px}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#e7fff5;color:#07352a;padding:11px 18px;border-radius:12px;font-size:12px;display:none;z-index:5}
+@media(max-width:900px){.app{grid-template-columns:62px 300px minmax(0,1fr);padding:9px;gap:8px}}
+@media(max-width:650px){
+ .app{height:100dvh;min-height:0;padding:0;display:block}
+ .rail{position:fixed;z-index:4;bottom:0;left:0;right:0;height:67px;border-radius:18px 18px 0 0;flex-direction:row;justify-content:space-around;padding:7px 10px}
+ .brand,.rail-spacer,.rail .avatar{display:none}
+ .sidebar{height:calc(100dvh - 67px);border:0;border-radius:0}
+ .chat{display:none;height:calc(100dvh - 67px);border:0;border-radius:0}
+ .app.show-profile .sidebar,.app.show-profile .chat{display:none}
+ .app.show-profile .profile-panel{display:block!important;height:calc(100dvh - 67px);overflow:auto;border:0;border-radius:0;width:100%;margin:0}
+ .chat-head{height:70px;padding:0 14px}
+ .messages{padding:20px 14px}
+ .composer-wrap{padding:11px 10px 13px}
+ .side-head{padding:19px 17px 14px}
+ .search{margin:0 14px 14px}
+ .tabs{padding-left:14px}
+}
 </style>
 </head>
 <body>
-<div class="app" id="app">
+
+<div id="authScreen" class="auth-wrap">
+ <div class="auth-card">
+  <div class="logo">IC</div>
+  <h1>ICHU <span>CHAT</span></h1>
+  <div class="sub">നിങ്ങളുടെ സ്വന്തം ചാറ്റ് ലോകത്തിലേക്ക് സ്വാഗതം.</div>
+
+  <div class="auth-tabs">
+   <button id="loginTab" class="active" onclick="setMode('login')">ലോഗിൻ</button>
+   <button id="registerTab" onclick="setMode('register')">പുതിയ അക്കൗണ്ട്</button>
+  </div>
+
+  <form id="authForm">
+   <div class="field hidden" id="nameField">
+    <label>നിങ്ങളുടെ പേര്</label>
+    <input id="name" type="text" placeholder="പേര് നൽകുക">
+   </div>
+   <div class="field">
+    <label>ഫോൺ നമ്പർ</label>
+    <input id="phone" type="tel" inputmode="numeric" placeholder="10 അക്ക ഫോൺ നമ്പർ" maxlength="10" required>
+   </div>
+   <div class="field">
+    <label>പാസ്‌വേഡ്</label>
+    <input id="password" type="password" placeholder="കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ" minlength="6" required>
+   </div>
+   <button class="primary" id="authButton" type="submit">ലോഗിൻ ചെയ്യുക</button>
+  </form>
+
+  <div id="authMessage" class="error"></div>
+  <div class="notice">
+   OTP ആവശ്യമില്ല. ഫോൺ നമ്പർ ഉപയോഗിച്ചാണ് അക്കൗണ്ട് സൃഷ്ടിക്കുന്നത്.
+   ഫോൺ നമ്പറിന്റെ ഉടമസ്ഥാവകാശം ഇതിലൂടെ പരിശോധിക്കപ്പെടുന്നില്ല.
+  </div>
+ </div>
+</div>
+
+<div id="app" class="app hidden">
  <nav class="rail">
   <div class="brand">IC</div>
-  <button class="rail-btn active" title="Chats" onclick="showToast('Chats')">▤</button>
-  <button class="rail-btn" title="Public" onclick="showToast('Public Chat അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കും')">◎</button>
-  <button class="rail-btn" title="Groups" onclick="showToast('Groups അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കും')">♧</button>
-  <button class="rail-btn" title="Status" onclick="showToast('Status അടുത്ത ഘട്ടത്തിൽ ബന്ധിപ്പിക്കും')">◉</button>
+  <button class="rail-btn">▤</button>
+  <button class="rail-btn" onclick="showToast('Public Chat പിന്നീട് ബന്ധിപ്പിക്കും')">◎</button>
+  <button class="rail-btn" onclick="showToast('Groups പിന്നീട് ബന്ധിപ്പിക്കും')">♧</button>
+  <button class="rail-btn" onclick="showToast('Status പിന്നീട് ബന്ധിപ്പിക്കും')">◉</button>
   <div class="rail-spacer"></div>
-  <button class="rail-btn" title="Settings" onclick="showToast('Settings അടുത്ത ഘട്ടത്തിൽ വരും')">⚙</button>
-  <div class="avatar">IC</div>
+  <button class="rail-btn" onclick="showSection('profile')">⚙</button>
+  <div class="avatar" id="railAvatar">IC</div>
  </nav>
+
  <aside class="sidebar">
-  <div class="side-head"><div><div class="brand-title">ICHU <span>CHAT</span></div><div class="eyebrow">Connect beyond limits</div></div><div class="head-actions"><button class="icon-btn" onclick="showToast('പുതിയ Chat — അടുത്ത ഘട്ടം')">＋</button><button class="icon-btn" onclick="showToast('കൂടുതൽ ഓപ്ഷനുകൾ ഉടൻ')">⋯</button></div></div>
-  <div class="search"><input id="search" placeholder="പേര് അല്ലെങ്കിൽ സന്ദേശം തിരയുക..." oninput="filterChats()"></div>
-  <div class="tabs"><button class="tab active" onclick="selectTab(this,'എല്ലാം')">എല്ലാം</button><button class="tab" onclick="selectTab(this,'വായിക്കാത്തത്')">വായിക്കാത്തത്</button><button class="tab" onclick="selectTab(this,'ഗ്രൂപ്പുകൾ')">ഗ്രൂപ്പുകൾ</button></div>
+  <div class="side-head">
+   <div>
+    <div class="brand-title">ICHU <span>CHAT</span></div>
+    <div class="eyebrow">Connect beyond limits</div>
+   </div>
+   <button class="icon-btn" onclick="showSection('profile')">⋯</button>
+  </div>
+  <div class="search">
+   <input placeholder="പേര് തിരയുക..." oninput="filterChats(this.value)">
+  </div>
+  <div class="tabs">
+   <button class="tab active">എല്ലാം</button>
+   <button class="tab" onclick="showToast('പിന്നീട് ലഭ്യമാകും')">വായിക്കാത്തത്</button>
+   <button class="tab" onclick="showToast('ഗ്രൂപ്പുകൾ പിന്നീട് ലഭ്യമാകും')">ഗ്രൂപ്പുകൾ</button>
+  </div>
   <div class="section-label">സമീപകാല സംഭാഷണങ്ങൾ</div>
-  <div class="chat-list" id="chatList">
-   <div class="person selected" data-name="അമീൻ" onclick="openChat('അമീൻ','AM','ഇപ്പോൾ ഓൺലൈനിൽ',this)"><div class="avatar">AM</div><div class="person-info"><div class="person-top"><span class="person-name">അമീൻ</span><span class="time">10:24</span></div><div class="preview">ശരി, പിന്നെ സംസാരിക്കാം 👋</div></div><span class="unread">2</span></div>
-   <div class="person" data-name="ഫാമിലി ഗ്രൂപ്പ്" onclick="openChat('ഫാമിലി ഗ്രൂപ്പ്','FG','8 അംഗങ്ങൾ',this)"><div class="avatar" style="background:linear-gradient(145deg,#9cc9e9,#426f9e);color:#102d46">FG</div><div class="person-info"><div class="person-top"><span class="person-name">ഫാമിലി ഗ്രൂപ്പ്</span><span class="time">09:48</span></div><div class="preview">നാളെ എല്ലാവരും വരണം ❤️</div></div><span class="unread">5</span></div>
-   <div class="person" data-name="മുഹമ്മദ്" onclick="openChat('മുഹമ്മദ്','MH','ഇന്നലെ സജീവം',this)"><div class="avatar" style="background:linear-gradient(145deg,#e8b6d2,#a45c85);color:#451d36">MH</div><div class="person-info"><div class="person-top"><span class="person-name">മുഹമ്മദ്</span><span class="time">ഇന്നലെ</span></div><div class="preview">ഫോട്ടോ അയച്ചിട്ടുണ്ട്</div></div></div>
-   <div class="person" data-name="ICHU CHAT Community" onclick="openChat('ICHU CHAT Community','IC','പൊതു ചാനൽ',this)"><div class="avatar" style="background:linear-gradient(145deg,#6ee8bd,#138b6c);color:#043d2c">IC</div><div class="person-info"><div class="person-top"><span class="person-name">ICHU CHAT Community</span><span class="time">തിങ്കൾ</span></div><div class="preview">സ്വാഗതം! പുതിയ അപ്ഡേറ്റുകൾ ഇവിടെ</div></div></div>
-   <div class="person" data-name="ഷഫീഖ്" onclick="openChat('ഷഫീഖ്','SH','ഓൺലൈൻ',this)"><div class="avatar" style="background:linear-gradient(145deg,#f2d38c,#ad8741);color:#45320e">SH</div><div class="person-info"><div class="person-top"><span class="person-name">ഷഫീഖ്</span><span class="time">ഞായർ</span></div><div class="preview">Voice message</div></div></div>
+  <div class="chat-list">
+   <div class="person selected">
+    <div class="avatar">IC</div>
+    <div class="person-info">
+     <div class="person-top"><span class="person-name">ICHU CHAT</span><span class="time">ഇപ്പോൾ</span></div>
+     <div class="preview">നിങ്ങളുടെ അക്കൗണ്ട് സജീവമാണ്</div>
+    </div>
+   </div>
   </div>
  </aside>
- <main class="chat" id="chat">
-  <header class="chat-head"><div class="chat-user"><button class="icon-btn back" onclick="backToList()">‹</button><div class="avatar" id="chatAvatar">AM</div><div><div class="chat-name" id="chatName">അമീൻ</div><div class="online" id="chatStatus">● ഇപ്പോൾ ഓൺലൈനിൽ</div></div></div><div class="chat-tools"><button title="തിരയുക" onclick="showToast('ചാറ്റിനുള്ളിലെ തിരച്ചിൽ ഉടൻ')">⌕</button><button title="ഓഡിയോ കോൾ" onclick="showToast('ഓഡിയോ കോൾ സംവിധാനം അടുത്ത ഘട്ടത്തിൽ')">♧</button><button title="വീഡിയോ കോൾ" onclick="showToast('വീഡിയോ കോൾ സംവിധാനം അടുത്ത ഘട്ടത്തിൽ')">▣</button><button title="കൂടുതൽ" onclick="showToast('കൂടുതൽ ഓപ്ഷനുകൾ ഉടൻ')">⋯</button></div></header>
-  <section class="messages" id="messages"><div class="day">ഇന്ന്</div><div class="msg theirs">അസ്സലാമു അലൈക്കും! സുഖമാണോ?<small>10:18</small></div><div class="msg mine">വ അലൈക്കും സലാം. അൽഹംദുലില്ലാഹ്, സുഖം 😊<small>10:20 ✓✓</small></div><div class="msg theirs">ICHU CHAT എങ്ങനെയുണ്ട്? പുതിയ ഡിസൈൻ നല്ലതാണ്!<small>10:22</small></div><div class="msg mine">നന്ദി! കൂടുതൽ മികച്ച ഫീച്ചറുകൾ ഉടൻ വരും.<small>10:23 ✓✓</small></div><div class="msg theirs">ശരി, പിന്നെ സംസാരിക്കാം 👋<small>10:24</small></div></section>
-  <div class="composer-wrap"><div class="composer"><button onclick="showToast('ഫയൽ പങ്കിടൽ അടുത്ത ഘട്ടത്തിൽ')">＋</button><button onclick="showToast('സ്റ്റിക്കറുകൾ ഉടൻ')">☺</button><input id="messageInput" placeholder="ഒരു സന്ദേശം എഴുതുക..." onkeydown="if(event.key==='Enter')sendMessage()"><button onclick="showToast('Voice message അടുത്ത ഘട്ടത്തിൽ')">♬</button><button class="send" onclick="sendMessage()">➤</button></div><div class="hint">നിങ്ങളുടെ സ്വകാര്യ സംഭാഷണങ്ങൾ സുരക്ഷിതമാക്കുക • ICHU CHAT</div></div>
+
+ <main class="chat">
+  <header class="chat-head">
+   <div class="chat-user">
+    <div class="avatar" id="chatAvatar">IC</div>
+    <div>
+     <div class="chat-name">ICHU CHAT</div>
+     <div class="online">● ലോഗിൻ വിജയിച്ചു</div>
+    </div>
+   </div>
+   <div class="chat-tools">
+    <button onclick="showToast('ഓഡിയോ കോൾ അടുത്ത ഘട്ടത്തിൽ')">♧</button>
+    <button onclick="showToast('വീഡിയോ കോൾ അടുത്ത ഘട്ടത്തിൽ')">▣</button>
+    <button onclick="showSection('profile')">⋯</button>
+   </div>
+  </header>
+  <section class="messages">
+   <div style="margin:auto;text-align:center;color:#9bb7ae">
+    <div style="font-size:48px;color:#28d7a0">✦</div>
+    <h2 style="color:#effaf6">സ്വാഗതം, <span id="welcomeName">സുഹൃത്തേ</span>!</h2>
+    <p>നിങ്ങളുടെ അക്കൗണ്ട് തയ്യാറായി.</p>
+    <p>അടുത്ത ഘട്ടത്തിൽ യഥാർത്ഥ ചാറ്റ് സംവിധാനം ബന്ധിപ്പിക്കാം.</p>
+   </div>
+  </section>
+  <div class="composer-wrap">
+   <div class="composer">
+    <input placeholder="ചാറ്റ് സംവിധാനം അടുത്ത ഘട്ടത്തിൽ ലഭ്യമാകും" disabled>
+    <button class="primary" style="width:auto;margin:0">➤</button>
+   </div>
+   <div class="hint">ICHU CHAT • നിങ്ങളുടെ ഡിജിറ്റൽ ഇടം</div>
+  </div>
  </main>
+
+ <section id="profilePanel" class="profile-panel hidden">
+  <div class="profile-top">
+   <div class="profile-avatar" id="profileInitial">IC</div>
+   <div>
+    <h2 id="profileName">പേര്</h2>
+    <p>ICHU CHAT അംഗം</p>
+   </div>
+  </div>
+  <div class="profile-line"><span>പേര്</span><strong id="profileNameLine"></strong></div>
+  <div class="profile-line"><span>ഫോൺ നമ്പർ</span><strong id="profilePhone"></strong></div>
+  <div class="profile-line"><span>അക്കൗണ്ട്</span><strong>സജീവം</strong></div>
+  <div class="field">
+   <label>പേര് മാറ്റുക</label>
+   <input id="newDisplayName" placeholder="പുതിയ പേര്">
+  </div>
+  <button class="primary" onclick="saveProfile()">പേര് അപ്ഡേറ്റ് ചെയ്യുക</button>
+  <br>
+  <button class="logout" onclick="logout()">ലോഗ് ഔട്ട്</button>
+ </section>
 </div>
-<div class="toast" id="toast"></div>
+
+<div id="toast" class="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.5/firebase-auth-compat.js"></script>
+
 <script>
-let toastTimer;
-function showToast(t){const el=document.getElementById('toast');el.textContent=t;el.style.display='block';clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.style.display='none',2300)}
-function filterChats(){let q=document.getElementById('search').value.toLowerCase();document.querySelectorAll('.person').forEach(p=>p.style.display=p.dataset.name.toLowerCase().includes(q)?'flex':'none')}
-function selectTab(el,name){document.querySelectorAll('.tab').forEach(x=>x.classList.remove('active'));el.classList.add('active');showToast(name+' — ഡാറ്റ ബന്ധിപ്പിച്ചിട്ടില്ല')}
-function openChat(name,initial,status,person){document.getElementById('chatName').textContent=name;document.getElementById('chatAvatar').textContent=initial;document.getElementById('chatStatus').textContent='● '+status;document.querySelectorAll('.person').forEach(p=>p.classList.remove('selected'));if(person)person.classList.add('selected');document.getElementById('app').classList.add('show-chat')}
-function backToList(){document.getElementById('app').classList.remove('show-chat')}
-function sendMessage(){const input=document.getElementById('messageInput');const value=input.value.trim();if(!value)return;const msg=document.createElement('div');msg.className='msg mine';msg.textContent=value;const time=document.createElement('small');time.textContent='ഇപ്പോൾ ✓';msg.appendChild(time);document.getElementById('messages').appendChild(msg);input.value='';document.getElementById('messages').scrollTop=document.getElementById('messages').scrollHeight;showToast('ഡെമോ സന്ദേശം ചേർത്തു — Firebase-ൽ സേവ് ചെയ്യുന്നില്ല')}
+const firebaseConfig = {
+ apiKey: "AIzaSyA8zIVgGPrM8KQnpkAhaM-V9i7rjOsi0mw",
+ authDomain: "ichu-chat.firebaseapp.com",
+ databaseURL: "https://ichu-chat-default-rtdb.asia-southeast1.firebasedatabase.app",
+ projectId: "ichu-chat",
+ storageBucket: "ichu-chat.firebasestorage.app",
+ messagingSenderId: "1011612051726",
+ appId: "1:1011612051726:web:45eae0b78871ab092e0f5f",
+ measurementId: "G-3HHMK5C8S4"
+};
+
+firebase.initializeApp(firebaseConfig);
+const auth = firebase.auth();
+
+let mode = "login";
+let currentUser = null;
+
+function setMode(m){
+ mode = m;
+ document.getElementById("loginTab").classList.toggle("active",m==="login");
+ document.getElementById("registerTab").classList.toggle("active",m==="register");
+ document.getElementById("nameField").classList.toggle("hidden",m!=="register");
+ document.getElementById("authButton").textContent =
+  m==="login" ? "ലോഗിൻ ചെയ്യുക" : "അക്കൗണ്ട് സൃഷ്ടിക്കുക";
+ document.getElementById("authMessage").textContent = "";
+}
+
+function phoneEmail(phone){
+ return phone + "@ichuchat.invalid";
+}
+
+function authError(e){
+ const map = {
+  "auth/invalid-email":"ഫോൺ നമ്പർ ശരിയല്ല.",
+  "auth/user-not-found":"ഈ നമ്പറിൽ അക്കൗണ്ട് കണ്ടെത്തിയില്ല. ആദ്യം രജിസ്റ്റർ ചെയ്യുക.",
+  "auth/wrong-password":"പാസ്‌വേഡ് തെറ്റാണ്.",
+  "auth/invalid-credential":"ഫോൺ നമ്പറോ പാസ്‌വേഡോ തെറ്റാണ്.",
+  "auth/email-already-in-use":"ഈ നമ്പറിൽ അക്കൗണ്ട് നിലവിലുണ്ട്. ലോഗിൻ ചെയ്യുക.",
+  "auth/weak-password":"കുറഞ്ഞത് 6 അക്ഷരമുള്ള പാസ്‌വേഡ് നൽകുക.",
+  "auth/too-many-requests":"വളരെ അധികം ശ്രമിച്ചു. കുറച്ച് കഴിഞ്ഞ് വീണ്ടും ശ്രമിക്കുക.",
+  "auth/network-request-failed":"ഇന്റർനെറ്റ് കണക്ഷൻ പരിശോധിക്കുക.",
+  "auth/operation-not-allowed":"Firebase-ൽ Email/Password Login Enable ചെയ്യുക."
+ };
+ return map[e.code] || ("പ്രശ്നം: " + e.message);
+}
+
+document.getElementById("authForm").addEventListener("submit",async function(e){
+ e.preventDefault();
+
+ const phone = document.getElementById("phone").value.replace(/\D/g,"");
+ const password = document.getElementById("password").value;
+ const name = document.getElementById("name").value.trim();
+ const out = document.getElementById("authMessage");
+ const btn = document.getElementById("authButton");
+
+ if(!/^[6-9]\d{9}$/.test(phone)){
+  out.textContent = "ശരിയായ 10 അക്ക ഇന്ത്യൻ മൊബൈൽ നമ്പർ നൽകുക.";
+  return;
+ }
+
+ if(password.length < 6){
+  out.textContent = "പാസ്‌വേഡ് കുറഞ്ഞത് 6 അക്ഷരങ്ങൾ വേണം.";
+  return;
+ }
+
+ if(mode === "register" && !name){
+  out.textContent = "നിങ്ങളുടെ പേര് നൽകുക.";
+  return;
+ }
+
+ btn.disabled = true;
+ btn.textContent = "കാത്തിരിക്കൂ...";
+ out.textContent = "";
+
+ try{
+  if(mode === "register"){
+   const cred = await auth.createUserWithEmailAndPassword(phoneEmail(phone),password);
+   await cred.user.updateProfile({displayName:name});
+   await cred.user.reload();
+   showApp(auth.currentUser);
+  }else{
+   const cred = await auth.signInWithEmailAndPassword(phoneEmail(phone),password);
+   showApp(cred.user);
+  }
+ }catch(err){
+  out.textContent = authError(err);
+ }finally{
+  btn.disabled = false;
+  btn.textContent = mode==="login" ? "ലോഗിൻ ചെയ്യുക" : "അക്കൗണ്ട് സൃഷ്ടിക്കുക";
+ }
+});
+
+auth.onAuthStateChanged(user=>{
+ if(user){
+  currentUser = user;
+  showApp(user);
+ }else{
+  currentUser = null;
+  document.getElementById("authScreen").classList.remove("hidden");
+  document.getElementById("app").classList.add("hidden");
+ }
+});
+
+function showApp(user){
+ document.getElementById("authScreen").classList.add("hidden");
+ document.getElementById("app").classList.remove("hidden");
+
+ const name = user.displayName || "ICHU CHAT അംഗം";
+ const phone = (user.email || "").replace("@ichuchat.invalid","");
+
+ document.getElementById("welcomeName").textContent = name;
+ document.getElementById("profileName").textContent = name;
+ document.getElementById("profileNameLine").textContent = name;
+ document.getElementById("profilePhone").textContent = phone;
+ document.getElementById("newDisplayName").value = name;
+
+ const initial = (name.trim()[0] || "I").toUpperCase();
+ document.getElementById("profileInitial").textContent = initial;
+ document.getElementById("railAvatar").textContent = initial;
+}
+
+async function saveProfile(){
+ const name = document.getElementById("newDisplayName").value.trim();
+
+ if(!name){
+  showToast("പേര് നൽകുക");
+  return;
+ }
+
+ try{
+  await currentUser.updateProfile({displayName:name});
+  await currentUser.reload();
+  showApp(auth.currentUser);
+  showToast("പേര് അപ്ഡേറ്റ് ചെയ്തു");
+ }catch(e){
+  showToast("പേര് മാറ്റാൻ കഴിഞ്ഞില്ല: " + e.message);
+ }
+}
+
+async function logout(){
+ try{
+  await auth.signOut();
+  document.getElementById("app").classList.add("hidden");
+  document.getElementById("authScreen").classList.remove("hidden");
+  showToast("ലോഗ് ഔട്ട് ചെയ്തു");
+ }catch(e){
+  showToast(e.message);
+ }
+}
+
+function showSection(section){
+ const app = document.getElementById("app");
+ const panel = document.getElementById("profilePanel");
+
+ if(section === "profile"){
+  app.classList.add("show-profile");
+  panel.classList.remove("hidden");
+ }else{
+  app.classList.remove("show-profile");
+  panel.classList.add("hidden");
+ }
+}
+
+function showToast(message){
+ const el = document.getElementById("toast");
+ el.textContent = message;
+ el.style.display = "block";
+ setTimeout(()=>el.style.display="none",2400);
+}
+
+function filterChats(q){
+ document.querySelectorAll(".person").forEach(p=>{
+  p.style.display = p.textContent.toLowerCase().includes(q.toLowerCase()) ? "flex" : "none";
+ });
+}
 </script>
 </body>
 </html>
