@@ -1,324 +1,540 @@
 
-/* =====================================
-   ICHU CHAT - COMPACT APP ENGINE
+/* =================================
+   ICHU CHAT - FIXED APP ENGINE
    Existing Supabase Database
-===================================== */
+================================= */
 
 const SUPABASE_URL = "https://vgnxiqsyupcqdojbwrlq.supabase.co";
 const SUPABASE_KEY = "sb_publishable_1drJCBu9oa_is9CVrCZXMA_J7M3nCLB";
+
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
-let user = null, profile = null, currentChat = null, channel = null;
-let publicChatId = null;
+let me = null, activeChat = null, realtime = null;
+let registering = false;
 
-const phone = v => String(v || "").replace(/\D/g, "");
-const email = v => phone(v) + "@ichuchat.invalid";
-const safe = v => String(v ?? "").replace(/[&<>"']/g, c =>
-  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c])
-);
-const note = msg => {
-  if ($("toast")) {
-    $("toast").textContent = msg;
-    $("toast").style.display = "block";
-    setTimeout(() => $("toast").style.display = "none", 3000);
-  } else alert(msg);
-};
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
+  ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 
-async function run(q) {
-  const {data,error} = await q;
-  if (error) throw error;
-  return data;
+const phoneDigits = s => String(s || "").replace(/\D/g, "");
+const loginEmail = p => phoneDigits(p) + "@ichuchat.invalid";
+
+function visible(id, yes) {
+  const el = $(id);
+  if (!el) return;
+  el.classList.toggle("hidden", !yes);
+  el.style.display = yes ? "" : "none";
 }
 
-function show(id) {
-  ["authScreen","mainScreen","chatScreen"].forEach(x => {
-    if ($(x)) $(x).style.display = x === id ? "block" : "none";
-  });
-}
-
-async function loadProfile() {
-  profile = await run(db.from("profiles").select("*").eq("id",user.id).maybeSingle());
-  if (!profile) {
-    profile = await run(db.from("profiles").insert({
-      id:user.id, full_name:user.user_metadata?.full_name || "ICHU User",
-      username: phone(user.email?.split("@")[0])
-    }).select().single());
+function note(message) {
+  const el = $("authMessage");
+  if (el) el.textContent = message;
+  const toast = $("toast");
+  if (toast) {
+    toast.textContent = message;
+    toast.style.display = "block";
+    clearTimeout(note.timer);
+    note.timer = setTimeout(() => toast.style.display = "none", 3000);
   }
-  if ($("welcomeName")) $("welcomeName").textContent = profile.full_name;
-  if ($("profileInfo")) $("profileInfo").innerHTML =
-    `<h3>${safe(profile.full_name)}</h3><p>${safe(profile.username)}</p>`;
 }
 
-async function ensurePublicChat() {
-  let c = await run(db.from("chats").select("*")
-    .eq("chat_type","public").limit(1).maybeSingle());
-  if (!c) c = await run(db.from("chats").insert({
-    chat_type:"public", title:"ICHU CHAT PUBLIC", created_by:user.id
-  }).select().single());
-  publicChatId = c.id;
-  return c.id;
+function showTab(tab) {
+  ["chats", "groups", "status", "profile"].forEach(name =>
+    visible(name + "Tab", name === tab)
+  );
 }
+
+async function refreshHome() {
+  await Promise.all([loadChats(), loadGroups(), loadStatuses(), loadProfile()]);
+}
+
+async function showApp() {
+  visible("authScreen", !me);
+  visible("mainScreen", !!me);
+  visible("chatScreen", false);
+  visible("homeScreen", true);
+  visible("bottomNav", true);
+
+  if (me) {
+    if ($("welcomeName")) $("welcomeName").textContent =
+      "Hello, " + (me.full_name || me.phone || "ICHU");
+    showTab("chats");
+    await refreshHome();
+  }
+}
+
+/* REGISTER */
 
 async function register() {
-  const name = $("fullName")?.value.trim();
-  const ph = phone($("phone")?.value);
-  const pass = $("password")?.value;
-  if (!name || ph.length < 6 || !pass || pass.length < 6)
-    return note("പേരും ശരിയായ ഫോൺ നമ്പറും 6 അക്കമെങ്കിലും ഉള്ള പാസ്‌വേഡും നൽകുക");
+  if (!registering) {
+    registering = true;
+    visible("registerFields", true);
+    if ($("registerBtn")) $("registerBtn").textContent = "Create Account";
+    note("നിങ്ങളുടെ പേര് നൽകി വീണ്ടും Create Account അമർത്തുക");
+    $("fullName")?.focus();
+    return;
+  }
 
-  try {
-    const r = await db.auth.signUp({
-      email:email(ph), password:pass,
-      options:{data:{full_name:name}}
-    });
-    if (r.error) throw r.error;
-    if (!r.data.session) return note("ഇമെയിൽ സ്ഥിരീകരണം ആവശ്യമാണ്. Supabase Auth-ൽ Email Confirm ക്രമീകരിക്കുക.");
-    user = r.data.user;
-    await loadProfile();
-    await startApp();
-  } catch(e) { note(e.message); }
+  const name = $("fullName")?.value.trim();
+  const phone = phoneDigits($("phone")?.value);
+  const password = $("password")?.value;
+
+  if (!name || phone.length < 8 || !password || password.length < 6)
+    return note("പേര്, ശരിയായ ഫോൺ നമ്പർ, കുറഞ്ഞത് 6 അക്ഷരമുള്ള പാസ്‌വേഡ് നൽകുക");
+
+  const { data, error } = await db.auth.signUp({
+    email: loginEmail(phone),
+    password,
+    options: { data: { full_name: name } }
+  });
+
+  if (error) return note(error.message);
+
+  if (!data.session) {
+    return note("Email confirmation ആവശ്യമാണ്. Supabase Auth settings പരിശോധിക്കുക.");
+  }
+
+  me = { ...data.user, phone, full_name: name };
+
+  const { error: profileError } = await db.from("profiles").upsert({
+    id: me.id,
+    full_name: name,
+    username: "user" + phone
+  });
+
+  if (profileError) return note(profileError.message);
+  registering = false;
+  await showApp();
 }
+
+/* LOGIN */
 
 async function login() {
-  const ph = phone($("phone")?.value);
-  const pass = $("password")?.value;
-  if (!ph || !pass) return note("ഫോൺ നമ്പറും പാസ്‌വേഡും നൽകുക");
-  try {
-    const r = await db.auth.signInWithPassword({email:email(ph),password:pass});
-    if (r.error) throw r.error;
-    user = r.data.user;
-    await startApp();
-  } catch(e) { note("Login: " + e.message); }
+  const phone = phoneDigits($("phone")?.value);
+  const password = $("password")?.value;
+
+  if (phone.length < 8 || !password)
+    return note("ഫോൺ നമ്പറും പാസ്‌വേഡും നൽകുക");
+
+  const { data, error } = await db.auth.signInWithPassword({
+    email: loginEmail(phone), password
+  });
+
+  if (error) return note(error.message);
+
+  const { data: profile } = await db.from("profiles")
+    .select("*").eq("id", data.user.id).maybeSingle();
+
+  me = {
+    ...data.user,
+    phone,
+    full_name: profile?.full_name ||
+      data.user.user_metadata?.full_name || phone
+  };
+
+  await showApp();
 }
+
+/* LOGOUT */
 
 async function logout() {
+  if (realtime) await db.removeChannel(realtime);
+  realtime = null;
   await db.auth.signOut();
-  user = profile = currentChat = null;
-  show("authScreen");
+  me = null;
+  activeChat = null;
+  registering = false;
+  visible("registerFields", false);
+  if ($("registerBtn")) $("registerBtn").textContent = "Create New Account";
+  await showApp();
 }
 
-async function startApp() {
-  if (!user) return show("authScreen");
-  await loadProfile();
-  await ensurePublicChat();
-  show("mainScreen");
-  await loadChats();
-  await loadStatuses();
+/* PUBLIC COMMUNITY */
+
+async function publicChat() {
+  let { data, error } = await db.from("chats")
+    .select("*").eq("chat_type", "public").limit(1).maybeSingle();
+
+  if (error) return note(error.message);
+
+  if (!data) {
+    const result = await db.from("chats").insert({
+      chat_type: "public",
+      title: "ICHU CHAT PUBLIC",
+      created_by: me.id
+    }).select().single();
+
+    if (result.error) return note(result.error.message);
+    data = result.data;
+  }
+
+  await openChat(data.id, data.title, "public");
 }
 
-async function openChat(id,title,type="private") {
-  currentChat = {id,title,type};
-  if ($("chatTitle")) $("chatTitle").textContent = title;
+/* OPEN CHAT */
+
+async function openChat(id, title, type) {
+  activeChat = id;
+  if ($("chatTitle")) $("chatTitle").textContent = title || "Chat";
   if ($("chatSubtitle")) $("chatSubtitle").textContent =
-    type === "public" ? "Public Community" : "ICHU CHAT";
-  show("chatScreen");
+    type === "public" ? "Public Community" :
+    type === "group" ? "Group Chat" : "Private Chat";
+
+  visible("homeScreen", false);
+  visible("bottomNav", false);
+  visible("chatScreen", true);
+
+  if (realtime) await db.removeChannel(realtime);
+  realtime = null;
+
   await loadMessages();
-  if (channel) await db.removeChannel(channel);
-  channel = db.channel("chat-"+id)
-    .on("postgres_changes",{
-      event:"INSERT",schema:"public",table:"messages",
-      filter:"chat_id=eq."+id
-    },loadMessages).subscribe();
+
+  realtime = db.channel("chat-" + id)
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "messages",
+      filter: "chat_id=eq." + id
+    }, () => loadMessages())
+    .subscribe();
 }
+
+/* MESSAGES */
 
 async function loadMessages() {
-  if (!currentChat) return;
-  try {
-    const rows = await run(db.from("messages").select("*")
-      .eq("chat_id",currentChat.id).order("created_at"));
-    if ($("messages")) $("messages").innerHTML = rows.map(m => `
-      <div class="message ${m.sender_id===user.id?"mine":"other"}">
-        <small>${m.sender_id===user.id?"You":"Member"}</small>
-        <p>${safe(m.content)}</p>
-        <small>${new Date(m.created_at).toLocaleString()}</small>
-        <button data-react="${m.id}">❤️</button>
-      </div>`).join("");
-    $("messages")?.scrollTo(0,$("messages").scrollHeight);
+  if (!activeChat) return;
 
-    for (const m of rows) {
-      if (m.sender_id !== user.id) {
-        await db.from("message_receipts").upsert({
-          message_id:m.id,user_id:user.id,status:"read"
-        },{onConflict:"message_id,user_id"});
-      }
-    }
-  } catch(e) { note(e.message); }
+  const { data, error } = await db.from("messages")
+    .select("*").eq("chat_id", activeChat)
+    .order("created_at", { ascending: true }).limit(200);
+
+  if (error) return note(error.message);
+
+  const box = $("messages");
+  if (!box) return;
+
+  box.innerHTML = (data || []).map(m => `
+    <div class="message ${m.sender_id === me.id ? "mine" : ""}">
+      <small>${m.sender_id === me.id ? "You" : "Member"}
+      · ${new Date(m.created_at).toLocaleTimeString()}</small>
+      <div>${esc(m.content)}</div>
+      <button type="button" data-react="${m.id}">❤️</button>
+    </div>
+  `).join("");
+
+  box.scrollTop = box.scrollHeight;
 }
 
 async function sendMessage(e) {
-  e?.preventDefault();
+  e.preventDefault();
   const input = $("messageInput");
   const content = input?.value.trim();
-  if (!content || !currentChat) return;
-  try {
-    await run(db.from("messages").insert({
-      chat_id:currentChat.id, sender_id:user.id,
-      message_type:"text", content
-    }));
-    input.value = "";
-    await loadMessages();
-  } catch(e) { note(e.message); }
+
+  if (!content || !activeChat) return;
+
+  const { error } = await db.from("messages").insert({
+    chat_id: activeChat,
+    sender_id: me.id,
+    message_type: "text",
+    content
+  });
+
+  if (error) return note(error.message);
+
+  input.value = "";
+  await loadMessages();
 }
+
+/* PRIVATE CHATS */
 
 async function loadChats() {
-  try {
-    const memberships = await run(db.from("chat_members")
-      .select("chat_id").eq("user_id",user.id));
-    const ids = memberships.map(x=>x.chat_id);
-    let chats = [];
-    if (ids.length) chats = await run(db.from("chats").select("*").in("id",ids));
-    const pub = await run(db.from("chats").select("*")
-      .eq("chat_type","public").limit(1).maybeSingle());
-    if (pub && !chats.some(c=>c.id===pub.id)) chats.unshift(pub);
+  if (!me) return;
 
-    if ($("chatList")) $("chatList").innerHTML = chats.map(c=>`
-      <button class="chat-item" data-chat="${c.id}" data-title="${safe(c.title||c.chat_type)}" data-type="${c.chat_type}">
-        💬 ${safe(c.title||c.chat_type)}
-      </button>`).join("");
-  } catch(e) { note(e.message); }
+  const box = $("chatList");
+  if (!box) return;
+
+  const { data: members, error } = await db.from("chat_members")
+    .select("chat_id").eq("user_id", me.id);
+
+  if (error) return note(error.message);
+
+  const ids = [...new Set((members || []).map(x => x.chat_id))];
+
+  if (!ids.length) {
+    box.innerHTML = "സ്വകാര്യ ചാറ്റുകളില്ല";
+    return;
+  }
+
+  const { data, error: chatError } = await db.from("chats")
+    .select("*").in("id", ids).eq("chat_type", "private");
+
+  if (chatError) return note(chatError.message);
+
+  box.innerHTML = (data || []).map(c => `
+    <button data-open="${c.id}" data-title="${esc(c.title)}" data-type="private">
+      💬 ${esc(c.title || "Private Chat")}
+    </button>
+  `).join("");
 }
 
-async function findMember() {
-  const ph = phone($("phoneSearch")?.value);
-  if (!ph) return note("ഫോൺ നമ്പർ നൽകുക");
-  try {
-    const p = await run(db.from("profiles").select("*")
-      .eq("username",ph).maybeSingle());
-    if (!p) return note("ഈ നമ്പറിൽ അംഗത്തെ കണ്ടെത്താനായില്ല");
-    if (p.id === user.id) return note("ഇത് നിങ്ങളുടെ സ്വന്തം നമ്പറാണ്");
+async function searchMember() {
+  const phone = phoneDigits($("phoneSearch")?.value);
+  if (phone.length < 8) return note("ഫോൺ നമ്പർ നൽകുക");
 
-    const existing = await run(db.from("chat_members").select("chat_id")
-      .eq("user_id",user.id));
-    for (const m of existing) {
-      const members = await run(db.from("chat_members").select("user_id")
-        .eq("chat_id",m.chat_id));
-      if (members.some(x=>x.user_id===p.id)) {
-        const c = await run(db.from("chats").select("*").eq("id",m.chat_id).maybeSingle());
-        if (c?.chat_type==="private") return openChat(c.id,p.full_name);
-      }
+  const { data, error } = await db.from("profiles")
+    .select("*").eq("username", "user" + phone).maybeSingle();
+
+  if (error) return note(error.message);
+  if (!data) return note("അംഗത്തെ കണ്ടെത്താനായില്ല");
+  if (data.id === me.id) return note("ഇത് നിങ്ങളുടെ സ്വന്തം നമ്പറാണ്");
+
+  const { data: existingMembers, error: memberError } = await db
+    .from("chat_members").select("chat_id").eq("user_id", me.id);
+
+  if (memberError) return note(memberError.message);
+
+  const ids = (existingMembers || []).map(x => x.chat_id);
+  let existing = null;
+
+  if (ids.length) {
+    const { data: chats } = await db.from("chats")
+      .select("*").in("id", ids).eq("chat_type", "private");
+
+    for (const chat of chats || []) {
+      const { data: other } = await db.from("chat_members")
+        .select("user_id").eq("chat_id", chat.id).eq("user_id", data.id)
+        .maybeSingle();
+      if (other) { existing = chat; break; }
     }
+  }
 
-    const c = await run(db.from("chats").insert({
-      chat_type:"private",title:p.full_name,created_by:user.id
-    }).select().single());
-    await run(db.from("chat_members").insert([
-      {chat_id:c.id,user_id:user.id},
-      {chat_id:c.id,user_id:p.id}
-    ]));
-    await loadChats();
-    openChat(c.id,p.full_name);
-  } catch(e) { note(e.message); }
+  if (existing) return openChat(existing.id, existing.title, "private");
+
+  const { data: chat, error: createError } = await db.from("chats")
+    .insert({
+      chat_type: "private",
+      title: data.full_name || phone,
+      created_by: me.id
+    }).select().single();
+
+  if (createError) return note(createError.message);
+
+  const { error: addError } = await db.from("chat_members").insert([
+    { chat_id: chat.id, user_id: me.id },
+    { chat_id: chat.id, user_id: data.id }
+  ]);
+
+  if (addError) return note(addError.message);
+
+  await loadChats();
+  await openChat(chat.id, chat.title, "private");
 }
+
+/* GROUPS */
 
 async function createGroup() {
   const title = prompt("ഗ്രൂപ്പിന്റെ പേര് നൽകുക");
   if (!title?.trim()) return;
+
   const numbers = prompt("അംഗങ്ങളുടെ ഫോൺ നമ്പറുകൾ കോമ ഉപയോഗിച്ച് നൽകുക");
-  try {
-    const c = await run(db.from("chats").insert({
-      chat_type:"group",title:title.trim(),created_by:user.id
-    }).select().single());
-    const members = [{chat_id:c.id,user_id:user.id}];
-    if (numbers) {
-      for (const n of numbers.split(",")) {
-        const p = await run(db.from("profiles").select("id")
-          .eq("username",phone(n)).maybeSingle());
-        if (p && !members.some(m=>m.user_id===p.id))
-          members.push({chat_id:c.id,user_id:p.id});
-      }
-    }
-    await run(db.from("chat_members").insert(members));
-    await loadChats();
-    note("ഗ്രൂപ്പ് സൃഷ്ടിച്ചു");
-    openChat(c.id,title,"group");
-  } catch(e) { note(e.message); }
+  const ids = [];
+
+  for (const n of (numbers || "").split(",")) {
+    const p = phoneDigits(n);
+    if (!p) continue;
+
+    const { data } = await db.from("profiles")
+      .select("id").eq("username", "user" + p).maybeSingle();
+
+    if (data && data.id !== me.id) ids.push(data.id);
+  }
+
+  const uniqueIds = [...new Set(ids)];
+
+  const { data: chat, error } = await db.from("chats").insert({
+    chat_type: "group",
+    title: title.trim(),
+    created_by: me.id
+  }).select().single();
+
+  if (error) return note(error.message);
+
+  const rows = [me.id, ...uniqueIds].map(user_id => ({
+    chat_id: chat.id, user_id
+  }));
+
+  const { error: memberError } = await db.from("chat_members").insert(rows);
+  if (memberError) return note(memberError.message);
+
+  await loadGroups();
+  await openChat(chat.id, chat.title, "group");
 }
 
+async function loadGroups() {
+  if (!me || !$("groupList")) return;
+
+  const { data: members, error } = await db.from("chat_members")
+    .select("chat_id").eq("user_id", me.id);
+
+  if (error) return note(error.message);
+
+  const ids = [...new Set((members || []).map(x => x.chat_id))];
+
+  if (!ids.length) {
+    $("groupList").innerHTML = "ഗ്രൂപ്പുകളില്ല";
+    return;
+  }
+
+  const { data, error: groupError } = await db.from("chats")
+    .select("*").in("id", ids).eq("chat_type", "group");
+
+  if (groupError) return note(groupError.message);
+
+  $("groupList").innerHTML = (data || []).map(c => `
+    <button data-open="${c.id}" data-title="${esc(c.title)}" data-type="group">
+      👥 ${esc(c.title)}
+    </button>
+  `).join("");
+}
+
+/* STATUS */
+
 async function loadStatuses() {
-  try {
-    const rows = await run(db.from("statuses").select("*,profiles(full_name)")
-      .gt("expires_at",new Date().toISOString()).order("created_at",{ascending:false}));
-    if ($("statusList")) $("statusList").innerHTML = rows.map(s=>`
-      <div class="status-item"><b>${safe(s.profiles?.full_name||"Member")}</b>
-      <p>${safe(s.content||"")}</p>
-      <small>${new Date(s.created_at).toLocaleString()}</small></div>`).join("");
-  } catch(e) { note(e.message); }
+  if (!me || !$("statusList")) return;
+
+  const { data, error } = await db.from("statuses").select("*")
+    .gt("expires_at", new Date().toISOString())
+    .order("created_at", { ascending: false });
+
+  if (error) return note(error.message);
+
+  $("statusList").innerHTML = (data || []).map(s => `
+    <div class="status-item">
+      <b>${esc(s.content)}</b>
+      <small>${new Date(s.created_at).toLocaleString()}</small>
+    </div>
+  `).join("") || "പുതിയ സ്റ്റാറ്റസുകളില്ല";
 }
 
 async function addStatus() {
   const content = prompt("നിങ്ങളുടെ സ്റ്റാറ്റസ് എഴുതുക");
   if (!content?.trim()) return;
-  try {
-    await run(db.from("statuses").insert({
-      user_id:user.id,content:content.trim(),
-      expires_at:new Date(Date.now()+86400000).toISOString()
-    }));
-    await loadStatuses();
-    note("സ്റ്റാറ്റസ് ചേർത്തു");
-  } catch(e) { note(e.message); }
-}
 
-async function reactToMessage(id) {
-  try {
-    await run(db.from("message_reactions").insert({
-      message_id:id,user_id:user.id,reaction:"❤️"
-    }));
-    note("റിയാക്ഷൻ ചേർത്തു");
-  } catch(e) { note(e.message); }
-}
-
-async function updateProfile() {
-  const name = prompt("പുതിയ പേര്",profile?.full_name||"");
-  if (!name?.trim()) return;
-  try {
-    await run(db.from("profiles").update({full_name:name.trim()}).eq("id",user.id));
-    await loadProfile();
-    note("പ്രൊഫൈൽ പുതുക്കി");
-  } catch(e) { note(e.message); }
-}
-
-function bind(id,event,fn) {
-  $(id)?.addEventListener(event,fn);
-}
-
-bind("loginBtn","click",login);
-bind("registerBtn","click",register);
-bind("logoutBtn","click",logout);
-bind("messageForm","submit",sendMessage);
-bind("createGroupBtn","click",createGroup);
-bind("searchBtn","click",findMember);
-bind("addStatusBtn","click",addStatus);
-bind("backBtn","click",()=>show("mainScreen"));
-bind("chatMenuBtn","click",updateProfile);
-
-document.addEventListener("click",e=>{
-  const chat = e.target.closest("[data-chat]");
-  if (chat) openChat(chat.dataset.chat,chat.dataset.title,chat.dataset.type);
-  const react = e.target.closest("[data-react]");
-  if (react) reactToMessage(react.dataset.react);
-  if (e.target.closest("#publicChatBtn") && publicChatId)
-    openChat(publicChatId,"ICHU CHAT PUBLIC","public");
-});
-
-["chatsTab","groupsTab","statusTab","profileTab"].forEach(id=>{
-  bind(id,"click",async()=>{
-    if (id==="chatsTab") await loadChats();
-    if (id==="groupsTab") await loadChats();
-    if (id==="statusTab") await loadStatuses();
-    if (id==="profileTab") await updateProfile();
+  const { error } = await db.from("statuses").insert({
+    user_id: me.id,
+    content: content.trim(),
+    expires_at: new Date(Date.now() + 86400000).toISOString()
   });
-});
 
-db.auth.getSession().then(async({data})=>{
-  user = data.session?.user || null;
-  if (user) await startApp();
-  else show("authScreen");
-});
+  if (error) return note(error.message);
 
-db.auth.onAuthStateChange((_event,session)=>{
-  if (!session) {
-    user = null;
-    show("authScreen");
+  await loadStatuses();
+  note("സ്റ്റാറ്റസ് ചേർത്തു");
+}
+
+/* PROFILE */
+
+async function loadProfile() {
+  if (!me || !$("profileInfo")) return;
+
+  const { data, error } = await db.from("profiles")
+    .select("*").eq("id", me.id).maybeSingle();
+
+  if (error) return note(error.message);
+
+  $("profileInfo").innerHTML = `
+    <h3>${esc(data?.full_name || me.full_name)}</h3>
+    <p>ഫോൺ: ${esc(me.phone || "")}</p>
+    <p>Username: ${esc(data?.username || "")}</p>
+  `;
+}
+
+/* REACTIONS */
+
+async function react(id) {
+  const { error } = await db.from("message_reactions").insert({
+    message_id: id,
+    user_id: me.id,
+    reaction: "❤️"
+  });
+
+  if (error) return note(error.message);
+  note("റിയാക്ഷൻ ചേർത്തു");
+}
+
+/* NAVIGATION */
+
+document.addEventListener("click", async e => {
+  const tab = e.target.closest("[data-tab]");
+  if (tab && me) {
+    const name = tab.dataset.tab;
+    showTab(name);
+    if (name === "status") await loadStatuses();
+    if (name === "profile") await loadProfile();
+    return;
   }
+
+  const open = e.target.closest("[data-open]");
+  if (open) return openChat(
+    open.dataset.open, open.dataset.title, open.dataset.type
+  );
+
+  const reaction = e.target.closest("[data-react]");
+  if (reaction) return react(reaction.dataset.react);
 });
+
+/* BUTTONS */
+
+$("loginBtn")?.addEventListener("click", login);
+$("registerBtn")?.addEventListener("click", register);
+$("logoutBtn")?.addEventListener("click", logout);
+$("publicChatBtn")?.addEventListener("click", publicChat);
+$("searchBtn")?.addEventListener("click", searchMember);
+$("createGroupBtn")?.addEventListener("click", createGroup);
+$("addStatusBtn")?.addEventListener("click", addStatus);
+$("messageForm")?.addEventListener("submit", sendMessage);
+
+$("backBtn")?.addEventListener("click", async () => {
+  if (realtime) await db.removeChannel(realtime);
+  realtime = null;
+  activeChat = null;
+  visible("chatScreen", false);
+  visible("homeScreen", true);
+  visible("bottomNav", true);
+  await refreshHome();
+});
+
+$("settingsBtn")?.addEventListener("click", () =>
+  note("ICHU CHAT Settings")
+);
+
+$("chatMenuBtn")?.addEventListener("click", () =>
+  note("Chat Menu")
+);
+
+/* START */
+
+async function startApp() {
+  try {
+    const { data, error } = await db.auth.getSession();
+    if (error) throw error;
+
+    if (data.session) {
+      const u = data.session.user;
+      const { data: profile } = await db.from("profiles")
+        .select("*").eq("id", u.id).maybeSingle();
+
+      me = {
+        ...u,
+        phone: u.email?.split("@")[0] || "",
+        full_name: profile?.full_name ||
+          u.user_metadata?.full_name || "ICHU CHAT"
+      };
+    }
+
+    await showApp();
+  } catch (e) {
+    note("ആപ്പ് ആരംഭിക്കാൻ കഴിഞ്ഞില്ല: " + e.message);
+  }
+}
+
+startApp();
+   
