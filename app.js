@@ -99,6 +99,7 @@ async function register() {
   const { error: profileError } = await db.from("profiles").upsert({
     id: me.id,
     full_name: name,
+    phone: phone,
     username: "user" + phone
   });
 
@@ -125,11 +126,23 @@ async function login() {
   const { data: profile } = await db.from("profiles")
     .select("*").eq("id", data.user.id).maybeSingle();
 
+  const savedName = profile?.full_name ||
+    data.user.user_metadata?.full_name || phone;
+
+  // Save this account's phone number so other members can find it.
+  const { error: saveProfileError } = await db.from("profiles").upsert({
+    id: data.user.id,
+    full_name: savedName,
+    phone: phone,
+    username: profile?.username || ("user" + phone)
+  });
+
+  if (saveProfileError) return note("Profile update: " + saveProfileError.message);
+
   me = {
     ...data.user,
     phone,
-    full_name: profile?.full_name ||
-      data.user.user_metadata?.full_name || phone
+    full_name: savedName
   };
 
   await showApp();
@@ -279,10 +292,20 @@ async function searchMember() {
   const phone = phoneDigits($("phoneSearch")?.value);
   if (phone.length < 8) return note("ഫോൺ നമ്പർ നൽകുക");
 
-  const { data, error } = await db.from("profiles")
-    .select("*").eq("username", "user" + phone).maybeSingle();
+  // Find by the saved phone number first; keep legacy username lookup as fallback.
+  let { data, error } = await db.from("profiles")
+    .select("*").eq("phone", phone).maybeSingle();
 
-  if (error) return note(error.message);
+  if (error) return note("Search error: " + error.message);
+
+  if (!data) {
+    const legacy = await db.from("profiles")
+      .select("*").eq("username", "user" + phone).maybeSingle();
+    data = legacy.data;
+    error = legacy.error;
+  }
+
+  if (error) return note("Search error: " + error.message);
   if (!data) return note("അംഗത്തെ കണ്ടെത്താനായില്ല");
   if (data.id === me.id) return note("ഇത് നിങ്ങളുടെ സ്വന്തം നമ്പറാണ്");
 
@@ -522,9 +545,22 @@ async function startApp() {
       const { data: profile } = await db.from("profiles")
         .select("*").eq("id", u.id).maybeSingle();
 
+      const currentPhone = phoneDigits(u.email?.split("@")[0] || "");
+
+      // Backfill the signed-in user's own phone for accounts created before this fix.
+      if (currentPhone) {
+        const { error: backfillError } = await db.from("profiles").upsert({
+          id: u.id,
+          full_name: profile?.full_name || u.user_metadata?.full_name || currentPhone,
+          phone: currentPhone,
+          username: profile?.username || ("user" + currentPhone)
+        });
+        if (backfillError) note("Profile phone save: " + backfillError.message);
+      }
+
       me = {
         ...u,
-        phone: u.email?.split("@")[0] || "",
+        phone: currentPhone,
         full_name: profile?.full_name ||
           u.user_metadata?.full_name || "ICHU CHAT"
       };
