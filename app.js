@@ -1,8 +1,8 @@
 
-/* =====================================
-   ICHU CHAT - APP ENGINE
-   Existing Supabase database
-===================================== */
+/* =========================================
+   ICHU CHAT - PREMIUM APP ENGINE
+   Existing Supabase Database
+========================================= */
 
 const SUPABASE_URL =
   "https://vgnxiqsyupcqdojbwrlq.supabase.co";
@@ -15,11 +15,11 @@ const db = window.supabase.createClient(
   SUPABASE_KEY
 );
 
+/* APP STATE */
+
 let currentUser = null;
 let currentProfile = null;
 let activeChat = null;
-let activeChatTitle = "";
-let publicChatId = null;
 let messageChannel = null;
 let registerMode = false;
 
@@ -29,26 +29,31 @@ const $ = id => document.getElementById(id);
 
 function note(message) {
   const box = $("toast");
+  if (!box) return;
+
   box.textContent = message;
   box.style.display = "block";
 
   clearTimeout(window.toastTimer);
+
   window.toastTimer = setTimeout(() => {
     box.style.display = "none";
   }, 3500);
 }
 
-function escapeText(value) {
-  return String(value ?? "");
+function phoneDigits(phone) {
+  return String(phone || "").replace(/\D/g, "");
 }
 
 function phoneEmail(phone) {
-  return phone.replace(/\D/g, "") + "@ichuchat.invalid";
+  return phoneDigits(phone) + "@ichuchat.invalid";
 }
 
 function phoneUsername(phone) {
-  return "user" + phone.replace(/\D/g, "");
+  return "user" + phoneDigits(phone);
 }
+
+/* AUTH SCREEN */
 
 function showAuth() {
   $("authScreen").classList.remove("hidden");
@@ -60,9 +65,9 @@ function showApp() {
   $("mainScreen").classList.remove("hidden");
 }
 
-/* REGISTER / LOGIN */
+/* REGISTER MODE */
 
-$("registerBtn").onclick = async () => {
+$("registerBtn").onclick = () => {
   registerMode = !registerMode;
 
   $("registerFields").classList.toggle(
@@ -79,8 +84,10 @@ $("registerBtn").onclick = async () => {
   $("authMessage").textContent = "";
 };
 
+/* LOGIN / REGISTER */
+
 $("loginBtn").onclick = async () => {
-  const phone = $("phone").value.trim();
+  const phone = phoneDigits($("phone").value);
   const password = $("password").value;
 
   if (!/^\d{10,15}$/.test(phone)) {
@@ -95,8 +102,10 @@ $("loginBtn").onclick = async () => {
     return;
   }
 
-  $("loginBtn").disabled = true;
-  $("loginBtn").textContent = "Please wait...";
+  const button = $("loginBtn");
+
+  button.disabled = true;
+  button.textContent = "Please wait...";
 
   try {
     if (registerMode) {
@@ -108,7 +117,7 @@ $("loginBtn").onclick = async () => {
 
       const { data, error } = await db.auth.signUp({
         email: phoneEmail(phone),
-        password,
+        password: password,
         options: {
           data: {
             full_name: name,
@@ -141,37 +150,39 @@ $("loginBtn").onclick = async () => {
       if (profileError) throw profileError;
 
       note("Account വിജയകരമായി സൃഷ്ടിച്ചു!");
-      await loadApp();
 
     } else {
       const { data, error } =
         await db.auth.signInWithPassword({
           email: phoneEmail(phone),
-          password
+          password: password
         });
 
       if (error) throw error;
 
       currentUser = data.user;
-      await loadApp();
     }
+
+    await loadApp();
 
   } catch (error) {
     $("authMessage").textContent =
       error.message || "Login പരാജയപ്പെട്ടു";
+
   } finally {
-    $("loginBtn").disabled = false;
-    $("loginBtn").textContent =
+    button.disabled = false;
+
+    button.textContent =
       registerMode ? "Create Account" : "Login";
   }
 };
 
-/* SESSION */
+/* LOAD PROFILE */
 
 async function loadApp() {
   if (!currentUser) return;
 
-  let { data: profile, error } = await db
+  const { data, error } = await db
     .from("profiles")
     .select("*")
     .eq("id", currentUser.id)
@@ -179,8 +190,10 @@ async function loadApp() {
 
   if (error) throw error;
 
+  let profile = data;
+
   if (!profile) {
-    const { data, error: insertError } =
+    const { data: created, error: createError } =
       await db.from("profiles")
         .insert({
           id: currentUser.id,
@@ -188,13 +201,15 @@ async function loadApp() {
             currentUser.user_metadata?.username ||
             "member" + currentUser.id.slice(0, 8),
           full_name:
-            currentUser.user_metadata?.full_name || "ICHU Member"
+            currentUser.user_metadata?.full_name ||
+            "ICHU Member"
         })
         .select()
         .single();
 
-    if (insertError) throw insertError;
-    profile = data;
+    if (createError) throw createError;
+
+    profile = created;
   }
 
   currentProfile = profile;
@@ -208,13 +223,13 @@ async function loadApp() {
   name.textContent = profile.full_name || "Member";
 
   const username = document.createElement("p");
-  username.textContent =
-    "@" + (profile.username || "");
+  username.textContent = "@" + (profile.username || "");
 
   $("profileInfo").append(name, username);
 
   showApp();
   showTab("chats");
+
   await refreshChats();
   await refreshGroups();
   await refreshStatuses();
@@ -226,10 +241,10 @@ function showTab(tab) {
   closeChat(false);
 
   ["chats", "groups", "status", "profile"].forEach(name => {
-    const element = $(name + "Tab");
-    if (element) {
-      element.classList.toggle("hidden", name !== tab);
-    }
+    $(name + "Tab").classList.toggle(
+      "hidden",
+      name !== tab
+    );
   });
 
   document.querySelectorAll(".bottom-nav button")
@@ -245,7 +260,7 @@ document.querySelectorAll("[data-tab]").forEach(button => {
   button.onclick = () => showTab(button.dataset.tab);
 });
 
-/* PUBLIC CHAT */
+/* PUBLIC COMMUNITY */
 
 async function ensurePublicChat() {
   const { data, error } = await db
@@ -256,31 +271,47 @@ async function ensurePublicChat() {
 
   if (error) throw error;
 
+  let chat;
+
   if (data && data.length) {
-    publicChatId = data[0].id;
-    return publicChatId;
+    chat = data[0];
+  } else {
+    const { data: created, error: createError } =
+      await db.from("chats")
+        .insert({
+          chat_type: "public",
+          title: "ICHU CHAT PUBLIC",
+          created_by: currentUser.id
+        })
+        .select()
+        .single();
+
+    if (createError) throw createError;
+
+    chat = created;
   }
 
-  const { data: created, error: createError } =
-    await db.from("chats")
-      .insert({
-        chat_type: "public",
-        title: "ICHU CHAT PUBLIC",
-        created_by: currentUser.id
-      })
-      .select()
-      .single();
+  const { error: memberError } = await db
+    .from("chat_members")
+    .upsert({
+      chat_id: chat.id,
+      user_id: currentUser.id
+    }, {
+      onConflict: "chat_id,user_id",
+      ignoreDuplicates: true
+    });
 
-  if (createError) throw createError;
+  if (memberError) throw memberError;
 
-  publicChatId = created.id;
-  return publicChatId;
+  return chat.id;
 }
 
 $("publicChatBtn").onclick = async () => {
   try {
     const id = await ensurePublicChat();
+
     await openChat(id, "🌍 Public Community");
+
   } catch (error) {
     note("Public Chat: " + error.message);
   }
@@ -290,7 +321,6 @@ $("publicChatBtn").onclick = async () => {
 
 async function openChat(chatId, title) {
   activeChat = chatId;
-  activeChatTitle = title;
 
   $("homeScreen").classList.add("hidden");
   $("bottomNav").classList.add("hidden");
@@ -300,8 +330,11 @@ async function openChat(chatId, title) {
   $("chatSubtitle").textContent = "ICHU CHAT";
 
   await loadMessages();
+
   subscribeMessages();
 }
+
+/* CLOSE CHAT */
 
 function closeChat(clear = true) {
   if (clear) {
@@ -329,10 +362,12 @@ async function loadMessages() {
 
   $("messages").innerHTML = "";
 
+  const chatId = activeChat;
+
   const { data, error } = await db
     .from("messages")
     .select("*")
-    .eq("chat_id", activeChat)
+    .eq("chat_id", chatId)
     .order("created_at", { ascending: true })
     .limit(200);
 
@@ -341,11 +376,13 @@ async function loadMessages() {
     return;
   }
 
+  if (activeChat !== chatId) return;
+
   const ids = [...new Set(
-    (data || []).map(item => item.sender_id)
+    (data || []).map(m => m.sender_id)
   )];
 
-  let profiles = {};
+  const profiles = {};
 
   if (ids.length) {
     const { data: people } = await db
@@ -357,6 +394,8 @@ async function loadMessages() {
       profiles[person.id] = person.full_name;
     });
   }
+
+  if (activeChat !== chatId) return;
 
   (data || []).forEach(message => {
     renderMessage(
@@ -372,31 +411,39 @@ async function loadMessages() {
 /* MESSAGE DISPLAY */
 
 function renderMessage(message, senderName) {
+  if (!$("messages")) return;
+
   const item = document.createElement("div");
+
+  const mine = message.sender_id === currentUser.id;
 
   item.style.cssText = `
     max-width:82%;
     padding:11px 14px;
     border-radius:15px;
-    background:${message.sender_id === currentUser.id
-      ? "#075e4c" : "#12352f"};
-    align-self:${message.sender_id === currentUser.id
-      ? "flex-end" : "flex-start"};
+    background:${mine ? "#075e4c" : "#12352f"};
+    align-self:${mine ? "flex-end" : "flex-start"};
     overflow-wrap:anywhere;
+    color:#effaf6;
   `;
 
-  if (message.sender_id !== currentUser.id) {
+  if (!mine) {
     const sender = document.createElement("small");
+
     sender.textContent = senderName;
+
     sender.style.cssText =
       "display:block;color:#20dca7;margin-bottom:5px";
+
     item.append(sender);
   }
 
   const content = document.createElement("div");
-  content.textContent = escapeText(message.content);
+
+  content.textContent = String(message.content || "");
 
   const time = document.createElement("small");
+
   time.textContent = new Date(
     message.created_at
   ).toLocaleTimeString([], {
@@ -408,6 +455,7 @@ function renderMessage(message, senderName) {
     "display:block;text-align:right;color:#a8c6bb;font-size:10px;margin-top:6px";
 
   item.append(content, time);
+
   $("messages").append(item);
 }
 
@@ -420,39 +468,51 @@ $("messageForm").onsubmit = async event => {
 
   if (!content || !activeChat) return;
 
+  const chatId = activeChat;
+
   $("messageInput").value = "";
 
   const { error } = await db.from("messages").insert({
-    chat_id: activeChat,
+    chat_id: chatId,
     sender_id: currentUser.id,
     message_type: "text",
-    content
+    content: content
   });
 
   if (error) {
-    $("messageInput").value = content;
+    if (activeChat === chatId) {
+      $("messageInput").value = content;
+    }
+
     note("Message അയക്കാനായില്ല: " + error.message);
   }
 };
 
-/* REALTIME */
+/* REALTIME MESSAGES */
 
 function subscribeMessages() {
   if (messageChannel) {
     db.removeChannel(messageChannel);
+    messageChannel = null;
   }
 
+  const chatId = activeChat;
+
   messageChannel = db
-    .channel("ichu-chat-" + activeChat)
+    .channel("ichu-chat-" + chatId)
+
     .on(
       "postgres_changes",
       {
         event: "INSERT",
         schema: "public",
         table: "messages",
-        filter: "chat_id=eq." + activeChat
+        filter: "chat_id=eq." + chatId
       },
+
       async payload => {
+        if (activeChat !== chatId) return;
+
         const message = payload.new;
 
         const { data: person } = await db
@@ -460,6 +520,8 @@ function subscribeMessages() {
           .select("full_name")
           .eq("id", message.sender_id)
           .maybeSingle();
+
+        if (activeChat !== chatId) return;
 
         renderMessage(
           message,
@@ -470,6 +532,7 @@ function subscribeMessages() {
           $("messages").scrollHeight;
       }
     )
+
     .subscribe();
 }
 
@@ -478,10 +541,15 @@ function subscribeMessages() {
 async function refreshChats() {
   $("chatList").innerHTML = "";
 
-  const { data: publicChats } = await db
-    .from("chats")
-    .select("*")
-    .eq("chat_type", "public");
+  const { data: publicChats, error: publicError } =
+    await db.from("chats")
+      .select("*")
+      .eq("chat_type", "public");
+
+  if (publicError) {
+    note(publicError.message);
+    return;
+  }
 
   const { data: memberships, error } = await db
     .from("chat_members")
@@ -489,7 +557,7 @@ async function refreshChats() {
     .eq("user_id", currentUser.id);
 
   if (error) {
-    note("Chat List: " + error.message);
+    note(error.message);
     return;
   }
 
@@ -498,10 +566,15 @@ async function refreshChats() {
   let chats = [];
 
   if (ids.length) {
-    const { data } = await db
+    const { data, error: chatError } = await db
       .from("chats")
       .select("*")
       .in("id", ids);
+
+    if (chatError) {
+      note(chatError.message);
+      return;
+    }
 
     chats = data || [];
   }
@@ -525,31 +598,280 @@ async function refreshChats() {
       (chat.chat_type === "group" ? "👥 " : "💬 ") +
       (chat.title || "Chat");
 
-    button.onclick = () => openChat(
-      chat.id,
-      chat.title || "Chat"
-    );
+    button.onclick = () => {
+      openChat(chat.id, chat.title || "Chat");
+    };
 
     $("chatList").append(button);
   });
 }
 
-/* PRIVATE CHAT BY PHONE */
+/* PRIVATE CHAT SEARCH */
 
 $("searchBtn").onclick = async () => {
-  const phone = $("phoneSearch").value.trim();
+  const phone = phoneDigits($("phoneSearch").value);
 
   if (!/^\d{10,15}$/.test(phone)) {
     note("ശരിയായ ഫോൺ നമ്പർ നൽകുക");
     return;
   }
 
-  const username = phoneUsername(phone);
+  try {
+    const { data: person, error } = await db
+      .from("profiles")
+      .select("id,full_name")
+      .eq("username", phoneUsername(phone))
+      .maybeSingle();
+
+    if (error) throw error;
+
+    if (!person) {
+      note("ഈ നമ്പറിൽ ICHU CHAT അക്കൗണ്ട് കണ്ടെത്തിയില്ല");
+      return;
+    }
+
+    if (person.id === currentUser.id) {
+      note("സ്വന്തം നമ്പറിലേക്ക് ചാറ്റ് ചെയ്യാൻ കഴിയില്ല");
+      return;
+    }
+
+    const { data: myMemberships, error: membershipError } =
+      await db.from("chat_members")
+        .select("chat_id")
+        .eq("user_id", currentUser.id);
+
+    if (membershipError) throw membershipError;
+
+    const myIds = (myMemberships || []).map(x => x.chat_id);
+
+    if (myIds.length) {
+      const { data: existing, error: existingError } =
+        await db.from("chats")
+          .select("*")
+          .in("id", myIds)
+          .eq("chat_type", "private");
+
+      if (existingError) throw existingError;
+
+      for (const chat of existing || []) {
+        const { data: members, error: membersError } =
+          await db.from("chat_members")
+            .select("user_id")
+            .eq("chat_id", chat.id);
+
+        if (membersError) throw membersError;
+
+        if ((members || []).some(
+          x => x.user_id === person.id
+        )) {
+          await openChat(
+            chat.id,
+            person.full_name || "Private Chat"
+          );
+
+          return;
+        }
+      }
+    }
+
+    const { data: newChat, error: chatError } =
+      await db.from("chats")
+        .insert({
+          chat_type: "private",
+          title: person.full_name || "Private Chat",
+          created_by: currentUser.id
+        })
+        .select()
+        .single();
+
+    if (chatError) throw chatError;
+
+    const { error: memberError } =
+      await db.from("chat_members").insert([
+        {
+          chat_id: newChat.id,
+          user_id: currentUser.id
+        },
+        {
+          chat_id: newChat.id,
+          user_id: person.id
+        }
+      ]);
+
+    if (memberError) throw memberError;
+
+    await refreshChats();
+
+    await openChat(
+      newChat.id,
+      person.full_name || "Private Chat"
+    );
+
+  } catch (error) {
+    note("Private Chat: " + error.message);
+  }
+};
+
+/* CONTACT PICKER */
+
+async function ichuPickContact() {
+  try {
+    if (
+      !navigator.contacts ||
+      typeof navigator.contacts.select !== "function"
+    ) {
+      note(
+        "Contact Picker ലഭ്യമല്ല. ഫോൺ നമ്പർ സ്വയം നൽകുക."
+      );
+
+      return null;
+    }
+
+    const contacts = await navigator.contacts.select(
+      ["name", "tel"],
+      { multiple: false }
+    );
+
+    if (!contacts || !contacts.length) return null;
+
+    const numbers = contacts[0].tel || [];
+
+    if (!numbers.length) {
+      note("ഈ Contact-ൽ ഫോൺ നമ്പർ ഇല്ല");
+      return null;
+    }
+
+    return phoneDigits(numbers[0]);
+
+  } catch (error) {
+    note("Contact തുറക്കാനായില്ല");
+    return null;
+  }
+}
+
+/* CONTACT SEARCH BUTTON */
+
+const searchBox = document.querySelector(".search-box");
+
+if (searchBox && !$("contactSearchBtn")) {
+  const contactButton = document.createElement("button");
+
+  contactButton.id = "contactSearchBtn";
+  contactButton.type = "button";
+  contactButton.textContent = "📇";
+  contactButton.title = "Choose Contact";
+
+  searchBox.append(contactButton);
+
+  contactButton.onclick = async () => {
+    const phone = await ichuPickContact();
+
+    if (!phone) return;
+
+    $("phoneSearch").value = phone;
+
+    $("searchBtn").click();
+  };
+}
+
+/* CREATE GROUP */
+
+$("createGroupBtn").onclick = async () => {
+  const title = prompt("Group Name നൽകുക");
+
+  if (!title?.trim()) return;
+
+  let memberIds = [currentUser.id];
+
+  const addMore = confirm(
+    "📇 Contacts-ൽ നിന്ന് അംഗങ്ങളെ തിരഞ്ഞെടുക്കണോ?"
+  );
+
+  if (addMore) {
+    let count = 0;
+
+    while (count < 20) {
+      const phone = await ichuPickContact();
+
+      if (phone) {
+        await ichuAddGroupMemberToList(
+          phone,
+          memberIds
+        );
+      }
+
+      count++;
+
+      if (!confirm("മറ്റൊരു അംഗത്തെ കൂടി ചേർക്കണോ?")) {
+        break;
+      }
+    }
+
+  } else {
+    const phoneList = prompt(
+      "അംഗങ്ങളുടെ ഫോൺ നമ്പറുകൾ കോമ ഉപയോഗിച്ച് നൽകുക"
+    );
+
+    const phones = (phoneList || "")
+      .split(",")
+      .map(x => phoneDigits(x))
+      .filter(x => /^\d{10,15}$/.test(x));
+
+    for (const phone of phones) {
+      await ichuAddGroupMemberToList(
+        phone,
+        memberIds
+      );
+    }
+  }
+
+  try {
+    const { data: group, error } = await db
+      .from("chats")
+      .insert({
+        chat_type: "group",
+        title: title.trim(),
+        created_by: currentUser.id
+      })
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    const members = memberIds.map(id => ({
+      chat_id: group.id,
+      user_id: id
+    }));
+
+    const { error: memberError } =
+      await db.from("chat_members").insert(members);
+
+    if (memberError) throw memberError;
+
+    note("Group വിജയകരമായി സൃഷ്ടിച്ചു!");
+
+    await refreshGroups();
+    await refreshChats();
+
+  } catch (error) {
+    note("Group: " + error.message);
+  }
+};
+
+/* ADD GROUP MEMBER TO SELECTION */
+
+async function ichuAddGroupMemberToList(phone, memberIds) {
+  const digits = phoneDigits(phone);
+
+  if (!/^\d{10,15}$/.test(digits)) {
+    note("ശരിയായ ഫോൺ നമ്പർ നൽകുക");
+    return;
+  }
 
   const { data: person, error } = await db
     .from("profiles")
-    .select("id,full_name")
-    .eq("username", username)
+    .select("id")
+    .eq("username", phoneUsername(digits))
     .maybeSingle();
 
   if (error) {
@@ -562,175 +884,264 @@ $("searchBtn").onclick = async () => {
     return;
   }
 
-  if (person.id === currentUser.id) {
-    note("സ്വന്തം നമ്പറിലേക്ക് ചാറ്റ് ചെയ്യാൻ കഴിയില്ല");
-    return;
+  if (!memberIds.includes(person.id)) {
+    memberIds.push(person.id);
+    note("അംഗത്തെ തിരഞ്ഞെടുത്തു");
+  } else {
+    note("ഈ അംഗം ഇതിനകം തിരഞ്ഞെടുത്തിട്ടുണ്ട്");
   }
+}
 
-  const { data: myMemberships } = await db
-    .from("chat_members")
-    .select("chat_id")
-    .eq("user_id", currentUser.id);
-
-  const myIds = (myMemberships || []).map(x => x.chat_id);
-
-  if (myIds.length) {
-    const { data: existing } = await db
-      .from("chats")
-      .select("*")
-      .in("id", myIds)
-      .eq("chat_type", "private");
-
-    for (const chat of existing || []) {
-      const { data: members } = await db
-        .from("chat_members")
-        .select("user_id")
-        .eq("chat_id", chat.id);
-
-      if ((members || []).some(
-        x => x.user_id === person.id
-      )) {
-        await openChat(
-          chat.id,
-          person.full_name || "Private Chat"
-        );
-        return;
-      }
-    }
-  }
-
-  const { data: newChat, error: chatError } =
-    await db.from("chats")
-      .insert({
-        chat_type: "private",
-        title: person.full_name || "Private Chat",
-        created_by: currentUser.id
-      })
-      .select()
-      .single();
-
-  if (chatError) {
-    note(chatError.message);
-    return;
-  }
-
-  const { error: memberError } =
-    await db.from("chat_members").insert([
-      {
-        chat_id: newChat.id,
-        user_id: currentUser.id
-      },
-      {
-        chat_id: newChat.id,
-        user_id: person.id
-      }
-    ]);
-
-  if (memberError) {
-    note(memberError.message);
-    return;
-  }
-
-  await refreshChats();
-  await openChat(
-    newChat.id,
-    person.full_name || "Private Chat"
-  );
-};
-
-/* GROUPS */
-
-$("createGroupBtn").onclick = async () => {
-  const title = prompt("Group Name നൽകുക");
-  if (!title?.trim()) return;
-
-  const phoneList = prompt(
-    "അംഗങ്ങളുടെ ഫോൺ നമ്പറുകൾ നൽകുക (കോമ ഉപയോഗിച്ച് വേർതിരിക്കുക)"
-  );
-
-  const phones = (phoneList || "")
-    .split(",")
-    .map(x => x.trim())
-    .filter(Boolean);
-
-  let memberIds = [currentUser.id];
-
-  for (const phone of phones) {
-    const { data: person } = await db
-      .from("profiles")
-      .select("id")
-      .eq("username", phoneUsername(phone))
-      .maybeSingle();
-
-    if (person && !memberIds.includes(person.id)) {
-      memberIds.push(person.id);
-    }
-  }
-
-  const { data: group, error } = await db
-    .from("chats")
-    .insert({
-      chat_type: "group",
-      title: title.trim(),
-      created_by: currentUser.id
-    })
-    .select()
-    .single();
-
-  if (error) {
-    note("Group: " + error.message);
-    return;
-  }
-
-  const members = memberIds.map(id => ({
-    chat_id: group.id,
-    user_id: id
-  }));
-
-  const { error: memberError } =
-    await db.from("chat_members").insert(members);
-
-  if (memberError) {
-    note("Members: " + memberError.message);
-    return;
-  }
-
-  note("Group സൃഷ്ടിച്ചു!");
-  await refreshGroups();
-  await refreshChats();
-};
+/* REFRESH GROUPS */
 
 async function refreshGroups() {
   $("groupList").innerHTML = "";
 
-  const { data: memberships } = await db
+  const { data: memberships, error } = await db
     .from("chat_members")
     .select("chat_id")
     .eq("user_id", currentUser.id);
 
+  if (error) {
+    note(error.message);
+    return;
+  }
+
   const ids = (memberships || []).map(x => x.chat_id);
+
   if (!ids.length) return;
 
-  const { data: groups } = await db
-    .from("chats")
-    .select("*")
-    .in("id", ids)
-    .eq("chat_type", "group");
+  const { data: groups, error: groupError } =
+    await db.from("chats")
+      .select("*")
+      .in("id", ids)
+      .eq("chat_type", "group");
+
+  if (groupError) {
+    note(groupError.message);
+    return;
+  }
 
   (groups || []).forEach(group => {
     const button = document.createElement("button");
+
     button.className = "public-card";
     button.style.marginBottom = "10px";
+
     button.textContent = "👥 " + group.title;
-    button.onclick = () => openChat(group.id, group.title);
+
+    button.onclick = () => {
+      openChat(group.id, group.title);
+    };
+
     $("groupList").append(button);
   });
 }
 
-/* STATUS */
+/* GROUP ADMIN MENU */
+
+$("chatMenuBtn").onclick = async () => {
+  if (!activeChat) return;
+
+  try {
+    const { data: group, error } = await db
+      .from("chats")
+      .select("*")
+      .eq("id", activeChat)
+      .single();
+
+    if (error) throw error;
+
+    if (group.chat_type !== "group") {
+      note("ഇത് Group Chat അല്ല");
+      return;
+    }
+
+    if (group.created_by !== currentUser.id) {
+      note("Group Admin-ന് മാത്രമേ നിയന്ത്രിക്കാനാകൂ");
+      return;
+    }
+
+    const choice = prompt(
+      "ICHU GROUP ADMIN\n\n" +
+      "1 - ഗ്രൂപ്പിന്റെ പേര് മാറ്റുക\n" +
+      "2 - Contact വഴി അംഗത്തെ ചേർക്കുക\n" +
+      "3 - അംഗത്തെ നീക്കം ചെയ്യുക\n" +
+      "4 - അംഗങ്ങളെ കാണുക\n\n" +
+      "നമ്പർ നൽകുക"
+    );
+
+    if (choice === "1") {
+      const title = prompt("പുതിയ ഗ്രൂപ്പ് പേര് നൽകുക");
+
+      if (!title?.trim()) return;
+
+      const { error } = await db
+        .from("chats")
+        .update({ title: title.trim() })
+        .eq("id", activeChat);
+
+      if (error) throw error;
+
+      $("chatTitle").textContent = title.trim();
+
+      await refreshGroups();
+      await refreshChats();
+
+      note("ഗ്രൂപ്പ് പേര് മാറ്റി");
+    }
+
+    if (choice === "2") {
+      let phone = await ichuPickContact();
+
+      if (!phone) {
+        phone = prompt("ഫോൺ നമ്പർ നൽകുക");
+      }
+
+      if (!phone) return;
+
+      await ichuAddGroupMember(phone);
+    }
+
+    if (choice === "3") {
+      const phone = prompt(
+        "നീക്കം ചെയ്യേണ്ട അംഗത്തിന്റെ ഫോൺ നമ്പർ"
+      );
+
+      if (!phone) return;
+
+      const digits = phoneDigits(phone);
+
+      if (!/^\d{10,15}$/.test(digits)) {
+        note("ശരിയായ ഫോൺ നമ്പർ നൽകുക");
+        return;
+      }
+
+      const { data: person, error } = await db
+        .from("profiles")
+        .select("id")
+        .eq("username", phoneUsername(digits))
+        .maybeSingle();
+
+      if (error) throw error;
+
+      if (!person) {
+        note("അംഗത്തെ കണ്ടെത്തിയില്ല");
+        return;
+      }
+
+      if (person.id === currentUser.id) {
+        note("Admin-ന് സ്വയം നീക്കം ചെയ്യാനാവില്ല");
+        return;
+      }
+
+      const { error: removeError } = await db
+        .from("chat_members")
+        .delete()
+        .eq("chat_id", activeChat)
+        .eq("user_id", person.id);
+
+      if (removeError) throw removeError;
+
+      note("അംഗത്തെ നീക്കം ചെയ്തു");
+    }
+
+    if (choice === "4") {
+      const { data: members, error } = await db
+        .from("chat_members")
+        .select("user_id")
+        .eq("chat_id", activeChat);
+
+      if (error) throw error;
+
+      const ids = (members || []).map(m => m.user_id);
+
+      if (!ids.length) {
+        alert("അംഗങ്ങളില്ല");
+        return;
+      }
+
+      const { data: people, error: peopleError } =
+        await db.from("profiles")
+          .select("full_name,username")
+          .in("id", ids);
+
+      if (peopleError) throw peopleError;
+
+      const list = (people || []).map(p =>
+        (p.full_name || "Member") +
+        " — @" + (p.username || "")
+      ).join("\n");
+
+      alert("GROUP MEMBERS\n\n" + list);
+    }
+
+  } catch (error) {
+    note("Group Admin: " + error.message);
+  }
+};
+
+/* ADD GROUP MEMBER */
+
+async function ichuAddGroupMember(phone) {
+  const digits = phoneDigits(phone);
+
+  if (!/^\d{10,15}$/.test(digits)) {
+    note("ശരിയായ ഫോൺ നമ്പർ നൽകുക");
+    return;
+  }
+
+  const { data: person, error } = await db
+    .from("profiles")
+    .select("id,full_name")
+    .eq("username", phoneUsername(digits))
+    .maybeSingle();
+
+  if (error) {
+    note(error.message);
+    return;
+  }
+
+  if (!person) {
+    note("ഈ നമ്പറിൽ അക്കൗണ്ട് കണ്ടെത്തിയില്ല");
+    return;
+  }
+
+  if (person.id === currentUser.id) {
+    note("നിങ്ങൾ ഇതിനകം ഗ്രൂപ്പിലുണ്ട്");
+    return;
+  }
+
+  const { error: addError } = await db
+    .from("chat_members")
+    .insert({
+      chat_id: activeChat,
+      user_id: person.id
+    });
+
+  if (addError) {
+    if (addError.code === "23505") {
+      note("ഈ അംഗം ഇതിനകം ഗ്രൂപ്പിലുണ്ട്");
+    } else {
+      note(addError.message);
+    }
+
+    return;
+  }
+
+  note(
+    (person.full_name || "അംഗം") +
+    " ഗ്രൂപ്പിൽ ചേർന്നു"
+  );
+
+  await refreshGroups();
+}
+
+/* ADD STATUS */
 
 $("addStatusBtn").onclick = async () => {
   const content = prompt("നിങ്ങളുടെ Status എഴുതുക");
+
   if (!content?.trim()) return;
 
   const { error } = await db.from("statuses").insert({
@@ -747,8 +1158,11 @@ $("addStatusBtn").onclick = async () => {
   }
 
   note("Status ചേർത്തു!");
+
   await refreshStatuses();
 };
+
+/* REFRESH STATUS */
 
 async function refreshStatuses() {
   $("statusList").innerHTML = "";
@@ -766,55 +1180,75 @@ async function refreshStatuses() {
 
   (data || []).forEach(status => {
     const card = document.createElement("div");
+
     card.className = "public-card";
     card.style.marginBottom = "10px";
 
     const text = document.createElement("div");
+
     text.textContent = status.content || "";
 
     const time = document.createElement("small");
+
     time.textContent = new Date(
       status.created_at
     ).toLocaleString();
 
+    time.style.cssText =
+      "display:block;margin-top:8px;color:#91aaa2";
+
     card.append(text, time);
+
     $("statusList").append(card);
   });
 }
 
-/* PROFILE / LOGOUT */
+/* LOGOUT */
 
 $("logoutBtn").onclick = async () => {
-  if (messageChannel) {
-    await db.removeChannel(messageChannel);
-    messageChannel = null;
+  try {
+    if (messageChannel) {
+      await db.removeChannel(messageChannel);
+      messageChannel = null;
+    }
+
+    const { error } = await db.auth.signOut();
+
+    if (error) throw error;
+
+    currentUser = null;
+    currentProfile = null;
+    activeChat = null;
+
+    showAuth();
+
+    note("Logged out");
+
+  } catch (error) {
+    note(error.message);
   }
-
-  await db.auth.signOut();
-
-  currentUser = null;
-  currentProfile = null;
-  activeChat = null;
-
-  showAuth();
-  note("Logged out");
 };
+
+/* SETTINGS */
 
 $("settingsBtn").onclick = () => {
-  note("Settings കൂടുതൽ സൗകര്യങ്ങളോടെ പിന്നീട് ചേർക്കാം");
+  note("കൂടുതൽ Settings ഉടൻ ചേർക്കാം");
 };
+
+/* CHAT MENU DEFAULT */
 
 $("chatMenuBtn").onclick = () => {
-  note("Chat options പിന്നീട് ചേർക്കാം");
+  note("Chat Options");
 };
 
-/* RESTORE LOGIN SESSION */
+/* SESSION RESTORE */
 
 async function startApp() {
   const { data, error } = await db.auth.getSession();
 
   if (error) {
     note(error.message);
+    showAuth();
     return;
   }
 
@@ -825,470 +1259,13 @@ async function startApp() {
       await loadApp();
     } catch (error) {
       note("App: " + error.message);
+      showAuth();
     }
   } else {
     showAuth();
   }
 }
 
+/* START */
+
 startApp();
-
-/* ===== ICHU GROUP MANAGEMENT ===== */
-
-$("chatMenuBtn").onclick = async () => {
-  if (!activeChat) return;
-
-  const { data: group, error } = await db
-    .from("chats")
-    .select("*")
-    .eq("id", activeChat)
-    .single();
-
-  if (error) {
-    note(error.message);
-    return;
-  }
-
-  if (group.chat_type !== "group") {
-    note("ഇത് ഒരു Group Chat അല്ല");
-    return;
-  }
-
-  if (group.created_by !== currentUser.id) {
-    note("Group Admin-ന് മാത്രമേ നിയന്ത്രിക്കാനാകൂ");
-    return;
-  }
-
-  const choice = prompt(
-    "GROUP ADMIN\n\n" +
-    "1 - ഗ്രൂപ്പിന്റെ പേര് മാറ്റുക\n" +
-    "2 - അംഗത്തെ ചേർക്കുക\n" +
-    "3 - അംഗത്തെ നീക്കം ചെയ്യുക\n" +
-    "4 - അംഗങ്ങളെ കാണുക\n\n" +
-    "നമ്പർ നൽകുക"
-  );
-
-  if (choice === "1") {
-    const title = prompt("പുതിയ ഗ്രൂപ്പ് പേര് നൽകുക");
-    if (!title?.trim()) return;
-
-    const { error } = await db
-      .from("chats")
-      .update({ title: title.trim() })
-      .eq("id", activeChat);
-
-    if (error) return note(error.message);
-
-    $("chatTitle").textContent = title.trim();
-    note("ഗ്രൂപ്പ് പേര് മാറ്റി");
-    await refreshGroups();
-  }
-
-  if (choice === "2") {
-    const phone = prompt("അംഗത്തിന്റെ രജിസ്റ്റർ ചെയ്ത ഫോൺ നമ്പർ നൽകുക");
-    if (!phone) return;
-
-    const username = phoneUsername(phone);
-
-    const { data: person, error } = await db
-      .from("profiles")
-      .select("id,full_name")
-      .eq("username", username)
-      .maybeSingle();
-
-    if (error) return note(error.message);
-    if (!person) return note("അംഗത്തെ കണ്ടെത്തിയില്ല");
-
-    const { error: addError } = await db
-      .from("chat_members")
-      .insert({
-        chat_id: activeChat,
-        user_id: person.id
-      });
-
-    if (addError) return note(addError.message);
-
-    note("അംഗത്തെ ഗ്രൂപ്പിൽ ചേർത്തു");
-  }
-
-  if (choice === "3") {
-    const phone = prompt("നീക്കം ചെയ്യേണ്ട അംഗത്തിന്റെ ഫോൺ നമ്പർ നൽകുക");
-    if (!phone) return;
-
-    const { data: person, error } = await db
-      .from("profiles")
-      .select("id,full_name")
-      .eq("username", phoneUsername(phone))
-      .maybeSingle();
-
-    if (error) return note(error.message);
-    if (!person) return note("അംഗത്തെ കണ്ടെത്തിയില്ല");
-
-    if (person.id === currentUser.id) {
-      return note("Admin-ന് സ്വയം നീക്കം ചെയ്യാനാവില്ല");
-    }
-
-    const { error: removeError } = await db
-      .from("chat_members")
-      .delete()
-      .eq("chat_id", activeChat)
-      .eq("user_id", person.id);
-
-    if (removeError) return note(removeError.message);
-
-    note("അംഗത്തെ നീക്കം ചെയ്തു");
-  }
-
-  if (choice === "4") {
-    const { data: members, error } = await db
-      .from("chat_members")
-      .select("user_id")
-      .eq("chat_id", activeChat);
-
-    if (error) return note(error.message);
-
-    const ids = (members || []).map(m => m.user_id);
-
-    const { data: people } = await db
-      .from("profiles")
-      .select("full_name,username")
-      .in("id", ids);
-
-    const list = (people || [])
-      .map(p => (p.full_name || "Member") +
-        " — " + (p.username || ""))
-      .join("\n");
-
-    alert("GROUP MEMBERS\n\n" + (list || "അംഗങ്ങളില്ല"));
-  }
-};
-
-/* ===== ICHU CHAT CONTACT PICKER ===== */
-
-async function ichuPickContact() {
-  try {
-    if (!("contacts" in navigator) ||
-        !navigator.contacts.select) {
-      note("ഈ ബ്രൗസറിൽ Contact Picker ലഭ്യമല്ല. നമ്പർ സ്വയം നൽകാം.");
-      return null;
-    }
-
-    const contacts = await navigator.contacts.select(
-      ["name", "tel"],
-      { multiple: false }
-    );
-
-    if (!contacts || !contacts.length) {
-      note("Contact തിരഞ്ഞെടുത്തിട്ടില്ല");
-      return null;
-    }
-
-    const numbers = contacts[0].tel || [];
-
-    if (!numbers.length) {
-      note("ഈ Contact-ൽ ഫോൺ നമ്പർ ഇല്ല");
-      return null;
-    }
-
-    return numbers[0].replace(/\D/g, "");
-
-  } catch (error) {
-    note("Contact തുറക്കാനായില്ല: " + error.message);
-    return null;
-  }
-}
-
-/* PRIVATE CHAT CONTACT BUTTON */
-
-const searchBox = document.querySelector(".search-box");
-
-if (searchBox && !$("contactSearchBtn")) {
-  const contactButton = document.createElement("button");
-  contactButton.id = "contactSearchBtn";
-  contactButton.textContent = "📇";
-  contactButton.type = "button";
-  contactButton.title = "Choose Contact";
-
-  searchBox.append(contactButton);
-
-  contactButton.onclick = async () => {
-    const phone = await ichuPickContact();
-
-    if (!phone) return;
-
-    $("phoneSearch").value = phone;
-    $("searchBtn").click();
-  };
-}
-
-/* GROUP ADMIN WITH CONTACT PICKER */
-
-$("chatMenuBtn").onclick = async () => {
-  if (!activeChat) return;
-
-  const { data: group, error } = await db
-    .from("chats")
-    .select("*")
-    .eq("id", activeChat)
-    .single();
-
-  if (error) return note(error.message);
-
-  if (group.chat_type !== "group") {
-    return note("ഇത് Group Chat അല്ല");
-  }
-
-  if (group.created_by !== currentUser.id) {
-    return note("Admin-ന് മാത്രമേ നിയന്ത്രിക്കാനാകൂ");
-  }
-
-  const choice = prompt(
-    "GROUP ADMIN\n\n" +
-    "1 - പേര് മാറ്റുക\n" +
-    "2 - Contact-ൽ നിന്ന് അംഗത്തെ ചേർക്കുക\n" +
-    "3 - ഫോൺ നമ്പർ ഉപയോഗിച്ച് അംഗത്തെ നീക്കം ചെയ്യുക\n" +
-    "4 - അംഗങ്ങളെ കാണുക\n\n" +
-    "നമ്പർ നൽകുക"
-  );
-
-  if (choice === "1") {
-    const title = prompt("പുതിയ ഗ്രൂപ്പ് പേര്");
-    if (!title?.trim()) return;
-
-    const { error } = await db
-      .from("chats")
-      .update({ title: title.trim() })
-      .eq("id", activeChat);
-
-    if (error) return note(error.message);
-
-    $("chatTitle").textContent = title.trim();
-    await refreshGroups();
-    note("ഗ്രൂപ്പ് പേര് മാറ്റി");
-  }
-
-  if (choice === "2") {
-    const phone = await ichuPickContact();
-
-    if (!phone) {
-      const manual = prompt(
-        "Contact Picker ലഭ്യമല്ലെങ്കിൽ ഫോൺ നമ്പർ നൽകുക"
-      );
-      if (!manual) return;
-
-      const digits = manual.replace(/\D/g, "");
-      if (!/^\d{10,15}$/.test(digits)) {
-        return note("ശരിയായ നമ്പർ നൽകുക");
-      }
-
-      await ichuAddGroupMember(digits);
-    } else {
-      await ichuAddGroupMember(phone);
-    }
-  }
-
-  if (choice === "3") {
-    const phone = prompt("നീക്കം ചെയ്യേണ്ട അംഗത്തിന്റെ ഫോൺ നമ്പർ");
-    if (!phone) return;
-
-    const digits = phone.replace(/\D/g, "");
-    const { data: person, error } = await db
-      .from("profiles")
-      .select("id")
-      .eq("username", phoneUsername(digits))
-      .maybeSingle();
-
-    if (error) return note(error.message);
-    if (!person) return note("അംഗത്തെ കണ്ടെത്തിയില്ല");
-    if (person.id === currentUser.id) {
-      return note("സ്വയം നീക്കം ചെയ്യാനാവില്ല");
-    }
-
-    const { error: removeError } = await db
-      .from("chat_members")
-      .delete()
-      .eq("chat_id", activeChat)
-      .eq("user_id", person.id);
-
-    if (removeError) return note(removeError.message);
-
-    note("അംഗത്തെ നീക്കം ചെയ്തു");
-  }
-
-  if (choice === "4") {
-    const { data: members, error } = await db
-      .from("chat_members")
-      .select("user_id")
-      .eq("chat_id", activeChat);
-
-    if (error) return note(error.message);
-
-    const ids = (members || []).map(m => m.user_id);
-
-    const { data: people, error: peopleError } = await db
-      .from("profiles")
-      .select("full_name,username")
-      .in("id", ids);
-
-    if (peopleError) return note(peopleError.message);
-
-    alert(
-      "GROUP MEMBERS\n\n" +
-      (people || []).map(p =>
-        (p.full_name || "Member") +
-        " — " + (p.username || "")
-      ).join("\n")
-    );
-  }
-};
-
-/* ADD MEMBER FUNCTION */
-
-async function ichuAddGroupMember(phone) {
-  const digits = phone.replace(/\D/g, "");
-
-  if (!/^\d{10,15}$/.test(digits)) {
-    return note("ശരിയായ ഫോൺ നമ്പർ നൽകുക");
-  }
-
-  const { data: person, error } = await db
-    .from("profiles")
-    .select("id,full_name")
-    .eq("username", phoneUsername(digits))
-    .maybeSingle();
-
-  if (error) return note(error.message);
-  if (!person) return note("ഈ നമ്പറിൽ അക്കൗണ്ട് കണ്ടെത്തിയില്ല");
-
-  if (person.id === currentUser.id) {
-    return note("നിങ്ങൾ ഇതിനകം ഗ്രൂപ്പിലുണ്ട്");
-  }
-
-  const { error: addError } = await db
-    .from("chat_members")
-    .insert({
-      chat_id: activeChat,
-      user_id: person.id
-    });
-
-  if (addError) {
-    if (addError.code === "23505") {
-      return note("ഈ അംഗം ഇതിനകം ഗ്രൂപ്പിലുണ്ട്");
-    }
-    return note(addError.message);
-  }
-
-  note((person.full_name || "അംഗം") + " ഗ്രൂപ്പിൽ ചേർന്നു");
-
-/* ===== ICHU GROUP CONTACT PICKER ===== */
-
-$("createGroupBtn").onclick = async () => {
-  const title = prompt("Group Name നൽകുക");
-  if (!title?.trim()) return;
-
-  let memberIds = [currentUser.id];
-
-  const addMore = confirm(
-    "📇 Contacts-ൽ നിന്ന് ഗ്രൂപ്പ് അംഗങ്ങളെ തിരഞ്ഞെടുക്കണോ?"
-  );
-
-  if (addMore) {
-    let count = 0;
-
-    while (count < 20) {
-      const phone = await ichuPickContact();
-
-      if (phone) {
-        const digits = phone.replace(/\D/g, "");
-
-        if (!/^\d{10,15}$/.test(digits)) {
-          note("ശരിയായ ഫോൺ നമ്പർ അല്ല");
-        } else {
-          const { data: person, error } = await db
-            .from("profiles")
-            .select("id")
-            .eq("username", phoneUsername(digits))
-            .maybeSingle();
-
-          if (error) {
-            note(error.message);
-          } else if (!person) {
-            note("ഈ നമ്പറിൽ ICHU CHAT അക്കൗണ്ട് കണ്ടെത്തിയില്ല");
-          } else if (!memberIds.includes(person.id)) {
-            memberIds.push(person.id);
-            note("അംഗത്തെ തിരഞ്ഞെടുത്തു");
-          } else {
-            note("ഈ അംഗം ഇതിനകം തിരഞ്ഞെടുത്തിട്ടുണ്ട്");
-          }
-        }
-      }
-
-      count++;
-
-      if (!confirm("മറ്റൊരു അംഗത്തെ കൂടി ചേർക്കണോ?")) {
-        break;
-      }
-    }
-  } else {
-    const phoneList = prompt(
-      "അംഗങ്ങളുടെ ഫോൺ നമ്പറുകൾ കോമ ഉപയോഗിച്ച് നൽകുക"
-    );
-
-    const phones = (phoneList || "")
-      .split(",")
-      .map(x => x.trim())
-      .filter(Boolean);
-
-    for (const phone of phones) {
-      const digits = phone.replace(/\D/g, "");
-
-      if (!/^\d{10,15}$/.test(digits)) continue;
-
-      const { data: person, error } = await db
-        .from("profiles")
-        .select("id")
-        .eq("username", phoneUsername(digits))
-        .maybeSingle();
-
-      if (error) {
-        note(error.message);
-      } else if (person && !memberIds.includes(person.id)) {
-        memberIds.push(person.id);
-      }
-    }
-  }
-
-  const { data: group, error } = await db
-    .from("chats")
-    .insert({
-      chat_type: "group",
-      title: title.trim(),
-      created_by: currentUser.id
-    })
-    .select()
-    .single();
-
-  if (error) {
-    note("Group: " + error.message);
-    return;
-  }
-
-  const members = memberIds.map(id => ({
-    chat_id: group.id,
-    user_id: id
-  }));
-
-  const { error: memberError } = await db
-    .from("chat_members")
-    .insert(members);
-
-  if (memberError) {
-    note("Members: " + memberError.message);
-    return;
-  }
-
-  note("ഗ്രൂപ്പ് വിജയകരമായി സൃഷ്ടിച്ചു!");
-  await refreshGroups();
-  await refreshChats();
-};
-   
