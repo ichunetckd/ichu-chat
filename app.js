@@ -519,8 +519,33 @@ async function loadChats() {
   }).join("") || t("noPrivate");
 }
 
-async function searchMember() {
-  const phone = phoneDigits($("phoneSearch")?.value);
+async function pickContactForChat() {
+  if (!navigator.contacts || typeof navigator.contacts.select !== "function") {
+    return note(appLanguage === "en"
+      ? "Contact picker is not supported in this browser. Please use Chrome on Android or enter the number."
+      : "ഈ ബ്രൗസറിൽ കോൺടാക്ട് ലിസ്റ്റ് തുറക്കാൻ കഴിയില്ല. Android Chrome ഉപയോഗിക്കുക അല്ലെങ്കിൽ നമ്പർ നൽകുക.");
+  }
+
+  try {
+    const selected = await navigator.contacts.select(["name", "tel"], { multiple: false });
+    const contact = selected?.[0];
+    if (!contact) return;
+    const rawPhone = Array.isArray(contact.tel) ? contact.tel[0] : contact.tel;
+    let digits = phoneDigits(rawPhone);
+    // Most Indian contacts are saved with +91, while ICHU CHAT accounts
+    // may be stored as the 10-digit local number.
+    if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+    if (digits.length < 8) return note(t("enterPhone"));
+    if ($("phoneSearch")) $("phoneSearch").value = digits;
+    await searchMember(digits);
+  } catch (error) {
+    if (error?.name === "AbortError") return;
+    note((appLanguage === "en" ? "Could not open contacts: " : "കോൺടാക്ട് തുറക്കാനായില്ല: ") + (error?.message || ""));
+  }
+}
+
+async function searchMember(phoneOverride = "") {
+  const phone = phoneDigits(phoneOverride || $("phoneSearch")?.value);
   if (phone.length < 8) return note(t("enterPhone"));
 
   // Find by the saved phone number first; keep legacy username lookup as fallback.
@@ -1087,6 +1112,7 @@ $("communityBackBtn")?.addEventListener("click", closeCommunityPage);
 $("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
 $("joinCommunityBtn")?.addEventListener("click", publicChat);
 $("searchBtn")?.addEventListener("click", searchMember);
+$("pickContactBtn")?.addEventListener("click", pickContactForChat);
 $("createGroupBtn")?.addEventListener("click", createGroup);
 $("addStatusBtn")?.addEventListener("click", addStatus);
 $("messageForm")?.addEventListener("submit", sendMessage);
