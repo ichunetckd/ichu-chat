@@ -445,8 +445,41 @@ async function openGroupInfo() {
   if (activeChatType !== "group" || !activeChat) {
     return note("ഈ സൗകര്യം ഗ്രൂപ്പ് ചാറ്റിൽ മാത്രം ലഭ്യമാണ്");
   }
+  visible("chatMenuPanel", false);
   visible("groupInfoPanel", true);
   await loadGroupMembers();
+}
+
+function openChatMenu() {
+  if (!activeChat) return;
+  if (activeChatType === "group") return openGroupInfo();
+  const panel = $("chatMenuPanel");
+  if (!panel) return;
+  const isMuted = localStorage.getItem("ichu_chat_muted_" + activeChat) === "1";
+  const muteButton = panel.querySelector('[data-chat-action="mute"]');
+  if (muteButton) muteButton.textContent = isMuted ? "🔔 Notifications Unmute" : "🔕 Notifications Mute";
+  const willOpen = panel.classList.contains("hidden");
+  visible("chatMenuPanel", willOpen);
+  $("chatMenuBtn")?.setAttribute("aria-expanded", String(willOpen));
+}
+
+function handleChatMenuAction(action) {
+  if (!activeChat) return;
+  visible("chatMenuPanel", false);
+  $("chatMenuBtn")?.setAttribute("aria-expanded", "false");
+  if (action === "info") {
+    note(activeChatType === "public" ? "ICHU COMMUNITY · പൊതുചർച്ചാ വേദി · A Product of ICHUNETCKD" : "ICHU CHAT · സ്വകാര്യ ചാറ്റ്");
+    return;
+  }
+  if (action === "mute") {
+    const key = "ichu_chat_muted_" + activeChat;
+    const muted = localStorage.getItem(key) === "1";
+    if (muted) localStorage.removeItem(key);
+    else localStorage.setItem(key, "1");
+    note(muted ? "ഈ ചാറ്റിന്റെ mute മാറ്റി" : "ഈ ചാറ്റ് ഈ ഉപകരണത്തിൽ mute ചെയ്തു");
+    return;
+  }
+  if (action === "exit") $("backBtn")?.click();
 }
 
 async function loadGroupMembers() {
@@ -715,7 +748,11 @@ $("settingsManageList")?.addEventListener("click", e => {
   if (btn) removeMyMembership(btn.dataset.removeChat);
 });
 
-$("chatMenuBtn")?.addEventListener("click", openGroupInfo);
+$("chatMenuBtn")?.addEventListener("click", openChatMenu);
+$("chatMenuPanel")?.addEventListener("click", e => {
+  const action = e.target.closest("[data-chat-action]");
+  if (action) handleChatMenuAction(action.dataset.chatAction);
+});
 $("addGroupMemberBtn")?.addEventListener("click", addGroupMember);
 $("closeGroupInfoBtn")?.addEventListener("click", () => visible("groupInfoPanel", false));
 $("leaveGroupBtn")?.addEventListener("click", leaveCurrentGroup);
