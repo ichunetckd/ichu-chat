@@ -42,6 +42,9 @@ function showTab(tab) {
   ["chats", "groups", "status", "profile"].forEach(name =>
     visible(name + "Tab", name === tab)
   );
+  document.querySelectorAll("[data-tab]").forEach(btn =>
+    btn.classList.toggle("active", btn.dataset.tab === tab)
+  );
 }
 
 async function refreshHome() {
@@ -52,6 +55,7 @@ async function showApp() {
   visible("authScreen", !me);
   visible("mainScreen", !!me);
   visible("chatScreen", false);
+  visible("settingsScreen", false);
   visible("homeScreen", true);
   visible("bottomNav", true);
 
@@ -483,6 +487,84 @@ async function react(id) {
   note("റിയാക്ഷൻ ചേർത്തു");
 }
 
+
+/* SETTINGS AND ACCOUNT MANAGEMENT */
+async function openSettings() {
+  if (!me) return;
+  visible("homeScreen", false);
+  visible("chatScreen", false);
+  visible("bottomNav", false);
+  visible("settingsScreen", true);
+  await loadManageList();
+}
+
+async function closeSettings() {
+  visible("settingsScreen", false);
+  visible("homeScreen", true);
+  visible("bottomNav", true);
+  await refreshHome();
+}
+
+async function addNumberFromSettings() {
+  const input = $("settingsPhone");
+  const value = phoneDigits(input?.value);
+  if (value.length < 8) return note("ശരിയായ ഫോൺ നമ്പർ നൽകുക");
+  if ($("phoneSearch")) $("phoneSearch").value = value;
+  await searchMember();
+  if (input) input.value = "";
+}
+
+async function loadManageList() {
+  const box = $("settingsManageList");
+  if (!box || !me) return;
+  box.innerHTML = "<p>ലോഡ് ചെയ്യുന്നു...</p>";
+
+  const { data: memberships, error } = await db.from("chat_members")
+    .select("chat_id").eq("user_id", me.id);
+  if (error) {
+    box.innerHTML = "<p>ലിസ്റ്റ് ലഭിച്ചില്ല: " + esc(error.message) + "</p>";
+    return;
+  }
+  const ids = [...new Set((memberships || []).map(x => x.chat_id))];
+  if (!ids.length) {
+    box.innerHTML = "<p>ഇപ്പോൾ ചാറ്റുകളോ ഗ്രൂപ്പുകളോ ഇല്ല.</p>";
+    return;
+  }
+
+  const { data: chats, error: chatError } = await db.from("chats")
+    .select("id,title,chat_type,created_by").in("id", ids)
+    .in("chat_type", ["private", "group"]);
+  if (chatError) {
+    box.innerHTML = "<p>ലിസ്റ്റ് ലഭിച്ചില്ല: " + esc(chatError.message) + "</p>";
+    return;
+  }
+  box.innerHTML = (chats || []).map(c =>
+    '<div class="manage-row"><div><b>' +
+    (c.chat_type === "group" ? "👥 " : "💬 ") + esc(c.title || "Chat") +
+    '</b><small>' + (c.chat_type === "group" ? "ഗ്രൂപ്പ്" : "സ്വകാര്യ ചാറ്റ്") +
+    '</small></div><button type="button" class="remove-btn" data-remove-chat="' +
+    esc(c.id) + '">Remove</button></div>'
+  ).join("") || "<p>മാനേജ് ചെയ്യാനുള്ള ചാറ്റുകളില്ല.</p>";
+}
+
+async function removeMyMembership(chatId) {
+  if (!confirm("ഈ ചാറ്റ് നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാറ്റട്ടേ? മറ്റുള്ളവരുടെ സന്ദേശങ്ങൾ ഡിലീറ്റ് ചെയ്യില്ല.")) return;
+  const { error } = await db.from("chat_members")
+    .delete().eq("chat_id", chatId).eq("user_id", me.id);
+  if (error) return note("നീക്കം ചെയ്യാനായില്ല: " + error.message);
+  if (activeChat === chatId) {
+    if (realtime) await db.removeChannel(realtime);
+    realtime = null;
+    activeChat = null;
+    visible("chatScreen", false);
+    visible("homeScreen", true);
+    visible("bottomNav", true);
+  }
+  note("നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് നീക്കി");
+  await loadManageList();
+  await refreshHome();
+}
+
 /* NAVIGATION */
 
 document.addEventListener("click", async e => {
@@ -525,9 +607,14 @@ $("backBtn")?.addEventListener("click", async () => {
   await refreshHome();
 });
 
-$("settingsBtn")?.addEventListener("click", () =>
-  note("ICHU CHAT Settings")
-);
+$("settingsBtn")?.addEventListener("click", openSettings);
+$("settingsBackBtn")?.addEventListener("click", closeSettings);
+$("settingsAddNumberBtn")?.addEventListener("click", addNumberFromSettings);
+$("settingsCreateGroupBtn")?.addEventListener("click", createGroup);
+$("settingsManageList")?.addEventListener("click", e => {
+  const btn = e.target.closest("[data-remove-chat]");
+  if (btn) removeMyMembership(btn.dataset.removeChat);
+});
 
 $("chatMenuBtn")?.addEventListener("click", () =>
   note("Chat Menu")
