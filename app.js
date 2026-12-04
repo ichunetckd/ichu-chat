@@ -107,6 +107,7 @@ async function showApp() {
   visible("bottomNav", true);
 
   if (me) {
+    applyLanguage();
     if ($("welcomeName")) $("welcomeName").textContent =
       "Hello, " + (me.full_name || me.phone || "ICHU");
     showTab("chats");
@@ -735,6 +736,7 @@ async function openSettings() {
   visible("chatScreen", false);
   visible("bottomNav", false);
   visible("settingsScreen", true);
+  applyLanguage();
   await loadManageList();
 }
 
