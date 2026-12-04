@@ -455,3 +455,31 @@ input:focus { border-color: var(--wa-green); background: white; }
   font-size: 11px;
   text-align: center;
 }
+
+
+/* Working chat overflow menu for public and private chats */
+.chat-header { position: relative; }
+.chat-menu-panel {
+  position: absolute;
+  top: 58px;
+  right: 10px;
+  z-index: 20;
+  width: min(260px, calc(100% - 24px));
+  padding: 6px;
+  background: #fff;
+  border: 1px solid #e3e8e8;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px #0003;
+}
+.chat-menu-panel button {
+  display: block;
+  width: 100%;
+  padding: 13px 12px;
+  text-align: left;
+  color: var(--wa-text);
+  background: #fff;
+  border-radius: 8px;
+  font-size: 13px;
+}
+.chat-menu-panel button:active,
+.chat-menu-panel button:hover { background: #f0f7f4; }
