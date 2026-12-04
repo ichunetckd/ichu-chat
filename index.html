@@ -240,9 +240,16 @@
         <div id="messages" class="messages"></div>
 
         <form id="messageForm" class="message-form">
+          <div class="voice-controls">
+            <button id="recordVoiceBtn" class="voice-record-btn" type="button" aria-label="Start voice recording" title="Record voice">🎙️</button>
+            <span id="voiceRecordState" class="voice-record-state" aria-live="polite">Voice message</span>
+            <button id="cancelVoiceBtn" class="voice-cancel-btn hidden" type="button" aria-label="Cancel recording" title="Cancel">✕</button>
+            <audio id="voicePreview" class="voice-preview hidden" controls preload="metadata"></audio>
+            <button id="sendVoiceBtn" class="voice-send-btn hidden" type="button" aria-label="Send voice message" title="Send voice">➤</button>
+          </div>
           <input id="messageInput" data-i18n-placeholder="message" placeholder="Message..."
             autocomplete="off">
-          <button type="submit">➤</button>
+          <button id="sendTextBtn" type="submit" aria-label="Send message">➤</button>
         </form>
       </section>
 
