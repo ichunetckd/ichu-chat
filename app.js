@@ -1333,6 +1333,57 @@ let callLocalStream = null;
 let callRemoteStream = null;
 let currentCall = null;
 let queuedIceCandidates = [];
+let callToneContext = null;
+let callToneSource = null;
+let callToneGain = null;
+
+// Unlock browser audio after the user's first tap, then ring for incoming calls.
+function unlockCallTone() {
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!callToneContext) callToneContext = new AudioCtx();
+    if (callToneContext.state === "suspended") callToneContext.resume().catch(() => {});
+  } catch (_) {}
+}
+document.addEventListener("pointerdown", unlockCallTone, { once: true });
+document.addEventListener("touchstart", unlockCallTone, { once: true, passive: true });
+
+function startIncomingRingtone() {
+  try {
+    unlockCallTone();
+    if (!callToneContext || callToneContext.state !== "running" || callToneSource) return;
+    const sampleRate = callToneContext.sampleRate;
+    const buffer = callToneContext.createBuffer(1, sampleRate * 2, sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sampleRate;
+      const first = t < 0.32;
+      const second = t >= 0.48 && t < 0.80;
+      if (first || second) {
+        const fade = Math.min(1, (first ? t : t - 0.48) / 0.025,
+          ((first ? 0.32 : 0.80) - t) / 0.035);
+        data[i] = Math.sin(2 * Math.PI * 480 * t) * Math.max(0, fade) * 0.55;
+      }
+    }
+    callToneSource = callToneContext.createBufferSource();
+    callToneGain = callToneContext.createGain();
+    callToneSource.buffer = buffer;
+    callToneSource.loop = true;
+    callToneGain.gain.value = 0.22;
+    callToneSource.connect(callToneGain);
+    callToneGain.connect(callToneContext.destination);
+    callToneSource.start();
+  } catch (error) {
+    console.warn("Incoming ringtone unavailable:", error);
+  }
+}
+function stopIncomingRingtone() {
+  try { if (callToneSource) callToneSource.stop(); } catch (_) {}
+  try { callToneSource?.disconnect(); callToneGain?.disconnect(); } catch (_) {}
+  callToneSource = null;
+  callToneGain = null;
+}
 
 function callText(key) {
   const words = {
@@ -1351,6 +1402,7 @@ function showCallPanel(show) {
   visible("callPanel", show);
 }
 function closeCallMedia() {
+  stopIncomingRingtone();
   if (callPC) { callPC.ontrack = null; callPC.onicecandidate = null; callPC.close(); }
   callPC = null;
   [callLocalStream, callRemoteStream].forEach(stream => {
@@ -1475,9 +1527,11 @@ async function handleCallSignal(row) {
     const { data: profile } = await db.from("profiles")
       .select("full_name").eq("id", row.sender_id).maybeSingle();
     const caller = profile?.full_name || "ICHU CHAT അംഗം";
+    startIncomingRingtone();
     const accept = confirm(caller + " · " + callText("incoming") + "\n" +
       (row.payload?.mode === "video" ? callText("video") : callText("voice")) + "\n\n" +
       callText("accept") + " / " + callText("decline"));
+    stopIncomingRingtone();
     if (!accept) {
       currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id };
       try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
