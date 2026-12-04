@@ -170,44 +170,71 @@ async function register() {
 /* LOGIN */
 
 async function login() {
+  const button = $("loginBtn");
+  if (button?.disabled) return;
+
   const phone = phoneDigits($("phone")?.value);
   const password = $("password")?.value;
 
   if (phone.length < 8 || !password)
     return note(t("phonePassword"));
 
-  const { data, error } = await db.auth.signInWithPassword({
-    email: loginEmail(phone), password
-  });
+  if (button) {
+    button.disabled = true;
+    button.textContent = t("loading");
+  }
 
-  if (error) return note(error.message);
+  try {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: loginEmail(phone), password
+    });
 
-  const { data: profile } = await db.from("profiles")
-    .select("*").eq("id", data.user.id).maybeSingle();
+    if (error) throw error;
+    if (!data?.user) throw new Error("Login succeeded but no user profile was returned.");
 
-  const savedName = profile?.full_name ||
-    data.user.user_metadata?.full_name || phone;
+    // Complete the signed-in state first. Profile syncing must not block login.
+    const { data: profile, error: profileReadError } = await db.from("profiles")
+      .select("*").eq("id", data.user.id).maybeSingle();
 
-  // Save this account's phone number so other members can find it.
-  const { error: saveProfileError } = await db.from("profiles").upsert({
-    id: data.user.id,
-    full_name: savedName,
-    phone: phone,
-    username: profile?.username || ("user" + phone)
-  });
+    const savedName = profile?.full_name ||
+      data.user.user_metadata?.full_name || phone;
 
-  if (saveProfileError) return note((appLanguage==="en"?"Profile update: ":"") + saveProfileError.message);
+    me = {
+      ...data.user,
+      phone,
+      full_name: savedName
+    };
 
-  me = {
-    ...data.user,
-    phone,
-    full_name: savedName
-  };
+    let profileSyncError = profileReadError || null;
+    if (!profileSyncError) {
+      const { error: saveError } = await db.from("profiles").upsert({
+        id: data.user.id,
+        full_name: savedName,
+        phone,
+        username: profile?.username || ("user" + phone)
+      });
+      profileSyncError = saveError || null;
+    }
 
-  await showApp();
+    await showApp();
+
+    if (profileSyncError) {
+      console.warn("ICHU CHAT profile sync:", profileSyncError.message);
+      note("Login successful. Profile sync needs attention: " + profileSyncError.message);
+    }
+  } catch (e) {
+    note(e?.message || "Login failed. Please try again.");
+  } finally {
+    if (button) {
+      button.disabled = false;
+      button.textContent = t("login");
+    }
+  }
 }
 
 /* LOGOUT */
+
+
 
 async function logout() {
   if (realtime) await db.removeChannel(realtime);
