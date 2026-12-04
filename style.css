@@ -322,3 +322,21 @@ input:focus { border-color: var(--wa-green); background: white; }
 }
 .app-footer span, .app-footer strong, .app-footer small { display: block; }
 .app-footer strong { color: var(--wa-green); font-size: 12px; }
+
+
+/* Clear separation between tagline and product attribution in header */
+.topbar .brand > div {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+}
+.topbar .brand small {
+  line-height: 1.4;
+  margin-top: 4px;
+}
+.topbar .brand .brand-owner {
+  margin-top: 6px;
+  padding-top: 4px;
+  line-height: 1.4;
+}
