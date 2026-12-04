@@ -211,6 +211,16 @@
         </div>
 
         <section id="groupInfoPanel" class="group-info-panel hidden">
+          <div class="group-photo-settings">
+            <div id="groupPhotoPreview" class="group-photo-preview">👥</div>
+            <div class="group-photo-actions">
+              <b>ഗ്രൂപ്പ് ഫോട്ടോ</b>
+              <input id="groupPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+              <button id="changeGroupPhotoBtn" type="button" class="secondary-btn">ഫോട്ടോ മാറ്റുക</button>
+              <button id="removeGroupPhotoBtn" type="button" class="secondary-btn">ഫോട്ടോ നീക്കം ചെയ്യുക</button>
+              <small>JPG, PNG അല്ലെങ്കിൽ WebP · പരമാവധി 3 MB</small>
+            </div>
+          </div>
           <div class="group-info-title">
             <b data-i18n="groupMembers">ഗ്രൂപ്പ് അംഗങ്ങൾ</b>
             <button id="closeGroupInfoBtn" type="button" class="secondary-btn" data-i18n="close">Close</button>
