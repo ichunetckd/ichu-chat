@@ -483,3 +483,31 @@ input:focus { border-color: var(--wa-green); background: white; }
 }
 .chat-menu-panel button:active,
 .chat-menu-panel button:hover { background: #f0f7f4; }
+
+
+/* ICHU COMMUNITY - member region and language preferences */
+.region-preferences label {
+  display: block;
+  margin: 12px 0 6px;
+  color: var(--wa-muted);
+  font-size: 12px;
+  font-weight: 650;
+}
+.region-preferences select {
+  width: 100%;
+  padding: 12px 13px;
+  border: 1px solid #d9e0e3;
+  border-radius: 10px;
+  background: #f7f8f8;
+  color: var(--wa-text);
+  font: inherit;
+}
+.region-preferences input { margin-bottom: 2px; }
+.region-preferences .primary-btn { margin-top: 14px; }
+.region-note {
+  display: block;
+  margin-top: 10px;
+  color: var(--wa-muted);
+  font-size: 11px;
+  line-height: 1.5;
+}
