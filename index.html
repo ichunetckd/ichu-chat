@@ -207,6 +207,7 @@
             <h3 id="chatTitle">Chat</h3>
             <small id="chatSubtitle">ICHU CHAT</small>
           </div>
+          <div class="chat-call-actions"><button id="voiceCallBtn" class="icon-btn call-action-btn hidden" type="button" aria-label="Voice call" title="Voice call">📞</button><button id="videoCallBtn" class="icon-btn call-action-btn hidden" type="button" aria-label="Video call" title="Video call">📹</button></div>
           <button id="chatMenuBtn" class="icon-btn" aria-label="Chat menu" aria-expanded="false">⋮</button>
         </header>
         <div id="chatMenuPanel" class="chat-menu-panel hidden">
@@ -238,6 +239,13 @@
           <button id="leaveGroupBtn" type="button" class="secondary-btn" data-i18n="leaveGroup">Leave Group</button>
         </section>
         <div id="messages" class="messages"></div>
+        <section id="callPanel" class="call-panel hidden" aria-live="polite">
+          <div class="call-panel-title">ICHU CHAT · <span id="callStatus">Connecting...</span></div>
+          <video id="remoteCallVideo" class="call-remote-video hidden" autoplay playsinline></video>
+          <audio id="remoteCallAudio" autoplay></audio>
+          <video id="localCallVideo" class="call-local-video hidden" autoplay muted playsinline></video>
+          <button id="endCallBtn" class="call-end-btn" type="button">📵 കോൾ അവസാനിപ്പിക്കുക</button>
+        </section>
 
         <form id="messageForm" class="message-form">
           <input id="messageInput" data-i18n-placeholder="message" placeholder="Message..."
