@@ -51,7 +51,18 @@ async function loadChatHeaderAvatar(chatId, type) {
   if (!button) return;
   button.innerHTML = type === "group" || type === "public" ? "👥" : "I";
   button.removeAttribute("data-view-photo");
-  if (type !== "private") return;
+  if (type === "group" || type === "public") {
+    const { data: chat } = await db.from("chats").select("*").eq("id", chatId).maybeSingle();
+    if (chat?.avatar_url) {
+      const safeUrl = safeAvatarUrl(chat.avatar_url);
+      if (safeUrl) {
+        button.innerHTML = avatarMarkup(safeUrl, chat.title || "Group", "chat-header-avatar-image");
+        button.dataset.viewPhoto = safeUrl;
+        button.setAttribute("aria-label", chat.title || "Group photo");
+      }
+    }
+    return;
+  }
   const { data: rows, error } = await db.from("chat_members").select("user_id").eq("chat_id", chatId);
   if (error) return;
   const otherId = (rows || []).map(x => x.user_id).find(id => id !== me.id);
@@ -443,7 +454,7 @@ async function loadMessages() {
     const sender = bySender[m.sender_id];
     const name = m.sender_id === me.id ? t("you") : (sender?.full_name || t("member"));
     return `<div class="message ${m.sender_id === me.id ? "mine" : ""}">
-      ${m.sender_id !== me.id ? avatarMarkup(sender?.avatar_url, name, "message-avatar") : ""}
+      ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
       <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()}</small>
       <div>${esc(m.content)}</div>
       <div class="message-tools">
@@ -621,7 +632,7 @@ async function loadGroups() {
   if (groupError) return note(groupError.message);
   $("groupList").innerHTML = (data || []).map(c => `
     <button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(c.title)}" data-type="group">
-      ${avatarMarkup("", c.title, "list-avatar group-avatar")}<span class="chat-list-name">${esc(c.title || "Group")}</span>
+      ${avatarMarkup(c.avatar_url, c.title, "list-avatar group-avatar")}<span class="chat-list-name">${esc(c.title || "Group")}</span>
     </button>`
   ).join("") || t("noGroups");
 }
