@@ -294,8 +294,14 @@ input:focus { border-color: var(--wa-green); background: white; }
 
 /* ICHUNETCKD official brand identity */
 .brand-owner {
-  display: block; margin-top: 3px; color: #bcebd9;
-  font-size: 10px; font-weight: 700; letter-spacing: .25px;
+  display: block;
+  margin-top: 7px;
+  padding-top: 2px;
+  color: #bcebd9;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: .35px;
+  line-height: 1.45;
 }
 .auth-brand { margin: -10px 0 20px; color: var(--wa-muted); font-size: 12px; letter-spacing: .2px; }
 .auth-brand strong { color: var(--wa-green); letter-spacing: .7px; }
