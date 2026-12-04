@@ -56,6 +56,7 @@ async function showApp() {
   visible("mainScreen", !!me);
   visible("chatScreen", false);
   visible("settingsScreen", false);
+  visible("communityScreen", false);
   visible("homeScreen", true);
   visible("bottomNav", true);
 
@@ -168,6 +169,19 @@ async function logout() {
 
 /* PUBLIC COMMUNITY */
 
+function openCommunityPage() {
+  visible("homeScreen", false);
+  visible("settingsScreen", false);
+  visible("communityScreen", true);
+  visible("bottomNav", false);
+}
+
+function closeCommunityPage() {
+  visible("communityScreen", false);
+  visible("homeScreen", true);
+  visible("bottomNav", true);
+}
+
 async function publicChat() {
   let { data, error } = await db.from("chats")
     .select("*").eq("chat_type", "public").limit(1).maybeSingle();
@@ -185,6 +199,7 @@ async function publicChat() {
     data = result.data;
   }
 
+  visible("communityScreen", false);
   await openChat(data.id, data.title, "public");
 }
 
@@ -672,7 +687,10 @@ document.addEventListener("click", async e => {
 $("loginBtn")?.addEventListener("click", login);
 $("registerBtn")?.addEventListener("click", register);
 $("logoutBtn")?.addEventListener("click", logout);
-$("publicChatBtn")?.addEventListener("click", publicChat);
+$("publicChatBtn")?.addEventListener("click", openCommunityPage);
+$("communityBackBtn")?.addEventListener("click", closeCommunityPage);
+$("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
+$("joinCommunityBtn")?.addEventListener("click", publicChat);
 $("searchBtn")?.addEventListener("click", searchMember);
 $("createGroupBtn")?.addEventListener("click", createGroup);
 $("addStatusBtn")?.addEventListener("click", addStatus);
