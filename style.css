@@ -684,3 +684,42 @@ input:focus { border-color: var(--wa-green); background: white; }
   outline: 2px solid #8bdcff;
   outline-offset: 2px;
 }
+
+
+/* ICHU CHAT profile photo controls */
+.profile-avatar-wrap {
+  display: flex;
+  justify-content: center;
+  margin: 2px auto 15px;
+}
+.profile-avatar {
+  width: 112px;
+  height: 112px;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 3px solid #d9eee8;
+  background: #e8f4ef;
+  box-shadow: 0 4px 14px #075e5420;
+}
+.profile-avatar-fallback {
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: linear-gradient(145deg, #22c7b8, #2878e8);
+  font-size: 42px;
+  font-weight: 800;
+}
+#profileInfo { text-align: center; }
+.profile-photo-tools {
+  display: grid;
+  gap: 7px;
+  margin: 12px 0 16px;
+}
+.profile-photo-tools .primary-btn,
+.profile-photo-tools .secondary-btn { margin-top: 0; }
+.profile-photo-tools small {
+  color: var(--wa-muted);
+  text-align: center;
+  font-size: 11px;
+}
+.profile-photo-tools button:disabled { opacity: .55; cursor: not-allowed; }
