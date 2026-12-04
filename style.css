@@ -1043,3 +1043,33 @@ input:focus { border-color: var(--wa-green); background: white; }
 }
 .voice-preview-actions button:disabled { opacity: .55; cursor: wait; }
 .voice-preview-panel.hidden { display: none !important; }
+
+
+/* Voice playback speed control */
+.voice-player {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 390px;
+}
+.voice-player .voice-audio {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+}
+.voice-speed-btn {
+  flex: 0 0 auto;
+  width: 42px;
+  min-width: 42px;
+  height: 34px;
+  padding: 0 5px;
+  border: 1px solid #c8ddd3;
+  border-radius: 18px;
+  background: #edf7f1;
+  color: #075e54;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.voice-speed-btn:active { transform: scale(.96); }
