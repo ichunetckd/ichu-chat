@@ -601,13 +601,15 @@ async function startVoiceRecording() {
     voiceStream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
     const candidates = ["audio/webm;codecs=opus", "audio/ogg;codecs=opus", "audio/mp4"];
     const mimeType = candidates.find(type => MediaRecorder.isTypeSupported?.(type)) || "";
-    voiceRecorder = new MediaRecorder(voiceStream, mimeType ? { mimeType } : undefined);
+    const recorder = new MediaRecorder(voiceStream, mimeType ? { mimeType } : undefined);
+    voiceRecorder = recorder;
     voiceChunks = [];
-    voiceRecorder.addEventListener("dataavailable", event => {
+    recorder.addEventListener("dataavailable", event => {
       if (event.data && event.data.size) voiceChunks.push(event.data);
     });
-    voiceRecorder.addEventListener("stop", () => {
-      voiceBlob = new Blob(voiceChunks, { type: voiceRecorder?.mimeType || mimeType || "audio/webm" });
+    recorder.addEventListener("stop", () => {
+      if (voiceRecorder !== recorder) return;
+      voiceBlob = new Blob(voiceChunks, { type: recorder.mimeType || mimeType || "audio/webm" });
       if (voiceBlob.size > VOICE_MAX_BYTES) {
         resetVoiceDraft();
         return note("വോയിസ് 12 MB-ൽ താഴെയായിരിക്കണം. വീണ്ടും റെക്കോർഡ് ചെയ്യുക.");
@@ -620,7 +622,7 @@ async function startVoiceRecording() {
       visible("sendVoiceBtn", true);
       voiceStatus("Preview · " + formatVoiceDuration(voiceDuration));
     });
-    voiceRecorder.start(250);
+    recorder.start(250);
     voiceStartedAt = Date.now();
     voiceDuration = 0;
     const record = $("recordVoiceBtn");
@@ -722,7 +724,7 @@ async function loadChats() {
   (participants || []).forEach(p => { if (p.user_id !== me.id) byChat[p.chat_id] = byId[p.user_id]; });
 
   const latestRows = await Promise.all(chatIds.map(async chatId => {
-    const result = await db.from("messages").select("content,created_at,sender_id")
+    const result = await db.from("messages").select("content,message_type,created_at,sender_id")
       .eq("chat_id", chatId).order("created_at", { ascending: false }).limit(1).maybeSingle();
     if (result.error) return [chatId, null];
     return [chatId, result.data || null];
@@ -734,7 +736,8 @@ async function loadChats() {
     const title = person?.full_name || person?.username || c.title || "Private Chat";
     const latest = latestByChat[c.id];
     const preview = latest
-      ? (latest.sender_id === me.id ? t("you") + ": " : "") + latest.content
+      ? (latest.sender_id === me.id ? t("you") + ": " : "") +
+        (latest.message_type === "voice" ? "🎙️ Voice message" : latest.content)
       : t("privateChatSubtitle");
     const isOnline = !!person?.id && onlineUserIds.has(person.id);
     return `<button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private">
