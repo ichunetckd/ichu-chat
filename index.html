@@ -106,6 +106,32 @@
         </div>
       </div>
 
+      <!-- SETTINGS / MANAGEMENT -->
+      <section id="settingsScreen" class="settings-screen hidden">
+        <div class="settings-heading">
+          <button id="settingsBackBtn" class="icon-btn" aria-label="Back">←</button>
+          <div><h2>Settings</h2><small>ICHU CHAT നിയന്ത്രണങ്ങൾ</small></div>
+        </div>
+        <div class="settings-section">
+          <h3>നമ്പർ ചേർക്കുക</h3>
+          <p>ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.</p>
+          <div class="search-box">
+            <input id="settingsPhone" type="tel" inputmode="numeric" placeholder="ഫോൺ നമ്പർ">
+            <button id="settingsAddNumberBtn">Add</button>
+          </div>
+        </div>
+        <div class="settings-section">
+          <h3>ഗ്രൂപ്പ് നിയന്ത്രണം</h3>
+          <p>പുതിയ ഗ്രൂപ്പ് സൃഷ്ടിക്കാം. നിലവിലുള്ള ഗ്രൂപ്പുകൾ താഴെ കാണാം.</p>
+          <button id="settingsCreateGroupBtn" class="primary-btn">＋ Create Group</button>
+        </div>
+        <div class="settings-section">
+          <h3>ചാറ്റുകൾ / ഗ്രൂപ്പുകൾ നീക്കം ചെയ്യുക</h3>
+          <p>ഇവിടെ Remove അമർത്തിയാൽ നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാത്രം മാറും. മറ്റുള്ളവരുടെ ചാറ്റുകളോ സന്ദേശങ്ങളോ ഡിലീറ്റ് ചെയ്യില്ല.</p>
+          <div id="settingsManageList"></div>
+        </div>
+      </section>
+
       <!-- CHAT WINDOW -->
       <section id="chatScreen" class="chat-screen hidden">
         <header class="chat-header">
