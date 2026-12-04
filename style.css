@@ -640,3 +640,47 @@ input:focus { border-color: var(--wa-green); background: white; }
 }
 .refresh-btn.is-refreshing { opacity:.65; transform:rotate(180deg); }
 .refresh-btn:disabled { cursor:wait; }
+
+
+/* ICHU CHAT signature identity — original ICHUNETCKD styling */
+.brand-icon, .auth-logo {
+  background: linear-gradient(145deg, #22c7b8 0%, #2878e8 100%);
+  color: #ffffff;
+  border: 2px solid #ffffff;
+  box-shadow: 0 3px 12px #001f3d30, inset 0 0 0 2px #ffffff35;
+  letter-spacing: -1px;
+}
+.brand h2 {
+  letter-spacing: 1.15px;
+  font-weight: 800;
+}
+.brand small {
+  color: #e1f5ff;
+  letter-spacing: .2px;
+}
+.brand-owner {
+  display: block;
+  color: #bde8e4;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 1.05px;
+  margin-top: 3px;
+  text-transform: uppercase;
+}
+.auth-logo {
+  width: 80px;
+  height: 80px;
+  font-size: 43px;
+  box-shadow: 0 8px 22px #1768b533, inset 0 0 0 3px #ffffff55;
+}
+.quick-actions.whatsapp-tabs button.active::after {
+  background: linear-gradient(90deg, #22c7b8, #70c7ff);
+}
+.public-card {
+  background: linear-gradient(115deg, #075e54 0%, #087f78 58%, #1768a8 100%);
+}
+.refresh-btn:focus-visible, .menu-dots:focus-visible,
+.quick-actions.whatsapp-tabs button:focus-visible {
+  outline: 2px solid #8bdcff;
+  outline-offset: 2px;
+}
