@@ -771,7 +771,7 @@ async function loadManageList() {
   const { data: memberships, error } = await db.from("chat_members")
     .select("chat_id").eq("user_id", me.id);
   if (error) {
-    box.innerHTML = "<p>ലിസ്റ്റ് ലഭിച്ചില്ല: " + esc(error.message) + "</p>";
+    box.innerHTML = "<p>" + esc(t("listUnavailable")) + ": " + esc(error.message) + "</p>";
     return;
   }
   const ids = [...new Set((memberships || []).map(x => x.chat_id))];
@@ -784,7 +784,7 @@ async function loadManageList() {
     .select("id,title,chat_type,created_by").in("id", ids)
     .in("chat_type", ["private", "group"]);
   if (chatError) {
-    box.innerHTML = "<p>ലിസ്റ്റ് ലഭിച്ചില്ല: " + esc(chatError.message) + "</p>";
+    box.innerHTML = "<p>" + esc(t("listUnavailable")) + ": " + esc(chatError.message) + "</p>";
     return;
   }
   box.innerHTML = (chats || []).map(c =>
@@ -792,8 +792,8 @@ async function loadManageList() {
     (c.chat_type === "group" ? "👥 " : "💬 ") + esc(c.title || "Chat") +
     '</b><small>' + (c.chat_type === "group" ? t("group") : t("privateChat")) +
     '</small></div><button type="button" class="remove-btn" data-remove-chat="' +
-    esc(c.id) + '">Remove</button></div>'
-  ).join("") || "<p>മാനേജ് ചെയ്യാനുള്ള ചാറ്റുകളില്ല.</p>";
+    esc(c.id) + '">' + t("remove") + '</button></div>'
+  ).join("") || "<p>" + esc(t("noChatsGroups")) + "</p>";
 }
 
 async function removeMyMembership(chatId) {
