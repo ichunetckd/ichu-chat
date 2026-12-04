@@ -508,3 +508,20 @@ input:focus { border-color: var(--wa-green); background: white; }
   font-size: 12px;
 }
 [dir="rtl"] .brand, [dir="rtl"] .chat-header { direction: rtl; }
+
+
+/* Right-to-left language layout support */
+[dir="rtl"] body,
+[dir="rtl"] input,
+[dir="rtl"] button,
+[dir="rtl"] .settings-section,
+[dir="rtl"] .community-screen,
+[dir="rtl"] .auth-card { text-align: right; }
+[dir="rtl"] .search-box,
+[dir="rtl"] .manage-row,
+[dir="rtl"] .group-info-title { direction: rtl; }
+[dir="rtl"] .messages .message { direction: rtl; text-align: right; }
+[dir="rtl"] .messages .message small { text-align: right; }
+[dir="rtl"] .message-tools { justify-content: flex-start; }
+[dir="rtl"] .chat-menu-panel { right: auto; left: 10px; }
+[dir="rtl"] .topbar .brand > div { align-items: flex-end; }
