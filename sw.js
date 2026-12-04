@@ -13,14 +13,15 @@ self.addEventListener("push", event => {
   try { data = event.data ? event.data.json() : {}; }
   catch (_) { data = { body: event.data ? event.data.text() : "" }; }
 
-  const title = data.title || "ICHU CHAT";
+  const message = data.data || data;
+  const title = message.title || "ICHU CHAT";
   const options = {
-    body: data.body || "നിങ്ങൾക്ക് പുതിയ അറിയിപ്പുണ്ട്.",
+    body: message.body || "നിങ്ങൾക്ക് പുതിയ അറിയിപ്പുണ്ട്.",
     icon: "./icon.svg",
     badge: "./icon.svg",
-    tag: data.tag || "ichu-chat-notification",
+    tag: message.tag || "ichu-chat-notification",
     renotify: true,
-    data: { url: data.url || "./" }
+    data: { url: message.url || "./" }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
