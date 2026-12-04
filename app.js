@@ -10,7 +10,7 @@ const SUPABASE_KEY = "sb_publishable_1drJCBu9oa_is9CVrCZXMA_J7M3nCLB";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
-let me = null, activeChat = null, realtime = null;
+let me = null, activeChat = null, realtime = null, activeChatType = null;
 let registering = false;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
@@ -192,6 +192,8 @@ async function publicChat() {
 
 async function openChat(id, title, type) {
   activeChat = id;
+  activeChatType = type;
+  visible("groupInfoPanel", false);
   if ($("chatTitle")) $("chatTitle").textContent = title || "Chat";
   if ($("chatSubtitle")) $("chatSubtitle").textContent =
     type === "public" ? "Public Community" :
@@ -422,6 +424,85 @@ async function loadGroups() {
   `).join("");
 }
 
+
+/* GROUP MEMBER MANAGEMENT */
+async function openGroupInfo() {
+  if (activeChatType !== "group" || !activeChat) {
+    return note("ഈ സൗകര്യം ഗ്രൂപ്പ് ചാറ്റിൽ മാത്രം ലഭ്യമാണ്");
+  }
+  visible("groupInfoPanel", true);
+  await loadGroupMembers();
+}
+
+async function loadGroupMembers() {
+  const box = $("groupMemberList");
+  if (!box || !activeChat) return;
+  box.innerHTML = "<p>അംഗങ്ങളെ ലോഡ് ചെയ്യുന്നു...</p>";
+  const { data: rows, error } = await db.from("chat_members")
+    .select("user_id").eq("chat_id", activeChat);
+  if (error) {
+    box.innerHTML = "<p>" + esc(error.message) + "</p>";
+    return;
+  }
+  const ids = [...new Set((rows || []).map(x => x.user_id))];
+  if (!ids.length) {
+    box.innerHTML = "<p>അംഗങ്ങളില്ല.</p>";
+    return;
+  }
+  const { data: profiles, error: profileError } = await db.from("profiles")
+    .select("id,full_name,phone,username").in("id", ids);
+  if (profileError) {
+    box.innerHTML = "<p>പേരുകൾ ലഭിച്ചില്ല: " + esc(profileError.message) + "</p>";
+    return;
+  }
+  box.innerHTML = (profiles || []).map(p =>
+    '<div class="manage-row"><div><b>' + esc(p.full_name || p.username || "ICHU CHAT Member") +
+    '</b><small>' + esc(p.phone || "") + (p.id === me.id ? " · You" : "") +
+    '</small></div></div>'
+  ).join("");
+}
+
+async function addGroupMember() {
+  if (activeChatType !== "group" || !activeChat) return;
+  const input = $("groupMemberPhone");
+  const phone = phoneDigits(input?.value);
+  if (phone.length < 8) return note("ശരിയായ ഫോൺ നമ്പർ നൽകുക");
+  const { data: profile, error } = await db.from("profiles")
+    .select("id,full_name,phone").eq("phone", phone).maybeSingle();
+  if (error) return note("തിരച്ചിൽ പരാജയപ്പെട്ടു: " + error.message);
+  if (!profile) return note("ഈ നമ്പറിൽ ICHU CHAT അക്കൗണ്ട് കണ്ടെത്തിയില്ല");
+  const { data: current, error: memberError } = await db.from("chat_members")
+    .select("user_id").eq("chat_id", activeChat).eq("user_id", profile.id).maybeSingle();
+  if (memberError) return note(memberError.message);
+  if (current) return note("ഈ അംഗം ഇതിനകം ഗ്രൂപ്പിലുണ്ട്");
+  const { error: addError } = await db.from("chat_members").insert({
+    chat_id: activeChat, user_id: profile.id
+  });
+  if (addError) return note("അംഗത്തെ ചേർക്കാനായില്ല: " + addError.message);
+  input.value = "";
+  await loadGroupMembers();
+  note("ഗ്രൂപ്പിൽ അംഗത്തെ ചേർത്തു");
+}
+
+async function leaveCurrentGroup() {
+  if (activeChatType !== "group" || !activeChat) return;
+  if (!confirm("ഈ ഗ്രൂപ്പിൽ നിന്ന് പുറത്തുകടക്കണോ?")) return;
+  const leavingChat = activeChat;
+  const { error } = await db.from("chat_members")
+    .delete().eq("chat_id", leavingChat).eq("user_id", me.id);
+  if (error) return note("ഗ്രൂപ്പ് വിടാനായില്ല: " + error.message);
+  if (realtime) await db.removeChannel(realtime);
+  realtime = null;
+  activeChat = null;
+  activeChatType = null;
+  visible("groupInfoPanel", false);
+  visible("chatScreen", false);
+  visible("homeScreen", true);
+  visible("bottomNav", true);
+  await refreshHome();
+  note("നിങ്ങൾ ഗ്രൂപ്പിൽ നിന്ന് പുറത്തുകടന്നു");
+}
+
 /* STATUS */
 
 async function loadStatuses() {
@@ -616,9 +697,10 @@ $("settingsManageList")?.addEventListener("click", e => {
   if (btn) removeMyMembership(btn.dataset.removeChat);
 });
 
-$("chatMenuBtn")?.addEventListener("click", () =>
-  note("Chat Menu")
-);
+$("chatMenuBtn")?.addEventListener("click", openGroupInfo);
+$("addGroupMemberBtn")?.addEventListener("click", addGroupMember);
+$("closeGroupInfoBtn")?.addEventListener("click", () => visible("groupInfoPanel", false));
+$("leaveGroupBtn")?.addEventListener("click", leaveCurrentGroup);
 
 /* START */
 
