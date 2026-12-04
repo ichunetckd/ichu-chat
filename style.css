@@ -217,3 +217,55 @@ input:focus { border-color: var(--wa-green); background: white; }
   #app { min-height: calc(100vh - 36px); border-radius: 12px; }
   .chat-screen { border-left: 1px solid #dce2e5; border-right: 1px solid #dce2e5; }
 }
+
+
+/* Settings and management */
+.settings-screen {
+  min-height: calc(100vh - 68px);
+  padding: 18px 15px 30px;
+  background: #f7f9fa;
+}
+.settings-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0 0 18px;
+  color: var(--wa-text);
+}
+.settings-heading .icon-btn {
+  color: var(--wa-green);
+  background: #e7f3ee;
+}
+.settings-heading h2 { font-size: 21px; }
+.settings-heading small { display: block; color: var(--wa-muted); margin-top: 3px; }
+.settings-section {
+  background: white;
+  border: 1px solid var(--wa-line);
+  border-radius: 14px;
+  padding: 16px;
+  margin: 12px 0;
+  box-shadow: 0 2px 8px #102a3308;
+}
+.settings-section h3 { font-size: 16px; margin-bottom: 7px; }
+.settings-section p { color: var(--wa-muted); font-size: 13px; line-height: 1.5; margin-bottom: 12px; }
+.manage-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--wa-line);
+}
+.manage-row:last-child { border-bottom: 0; }
+.manage-row > div { min-width: 0; overflow-wrap: anywhere; }
+.manage-row small { display: block; color: var(--wa-muted); margin-top: 4px; font-size: 11px; }
+.remove-btn {
+  flex: 0 0 auto;
+  color: #b42318;
+  background: #fff0ef;
+  border: 1px solid #f4d2cf;
+  border-radius: 8px;
+  padding: 8px 11px;
+  font-size: 12px;
+  font-weight: 700;
+}
