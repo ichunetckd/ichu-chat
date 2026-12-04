@@ -12,6 +12,8 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 const $ = id => document.getElementById(id);
 let me = null, activeChat = null, realtime = null, activeChatType = null;
 let registering = false;
+let onlineChannel = null;
+let onlineUserIds = new Set();
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -76,6 +78,39 @@ async function loadChatHeaderAvatar(chatId, type) {
 }
 
 
+
+function formatChatTime(value) {
+  if (!value) return "";
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  const today = new Date();
+  const sameDay = date.toDateString() === today.toDateString();
+  return sameDay
+    ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+    : date.toLocaleDateString([], { day: "2-digit", month: "short" });
+}
+
+async function startPresence() {
+  if (!me) return;
+  if (onlineChannel) await db.removeChannel(onlineChannel);
+  onlineChannel = db.channel("ichu-global-presence", {
+    config: { presence: { key: me.id } }
+  });
+  onlineChannel
+    .on("presence", { event: "sync" }, () => {
+      const state = onlineChannel?.presenceState?.() || {};
+      onlineUserIds = new Set(Object.keys(state));
+      if (me && $("chatList")) loadChats();
+    })
+    .subscribe(async status => {
+      if (status === "SUBSCRIBED" && onlineChannel) {
+        await onlineChannel.track({
+          user_id: me.id,
+          online_at: new Date().toISOString()
+        });
+      }
+    });
+}
 
 function visible(id, yes) {
   const el = $(id);
@@ -176,6 +211,7 @@ async function showApp() {
     if ($("welcomeName")) $("welcomeName").textContent =
       t("hello") + ", " + (me.full_name || me.phone || "ICHU");
     showTab("chats");
+    await startPresence();
     await refreshHome();
   }
 }
@@ -297,6 +333,9 @@ async function login() {
 async function logout() {
   if (realtime) await db.removeChannel(realtime);
   realtime = null;
+  if (onlineChannel) await db.removeChannel(onlineChannel);
+  onlineChannel = null;
+  onlineUserIds = new Set();
   await db.auth.signOut();
   me = null;
   activeChat = null;
@@ -492,15 +531,18 @@ async function loadChats() {
   if (!me) return;
   const box = $("chatList");
   if (!box) return;
-  const { data: members, error } = await db.from("chat_members").select("chat_id").eq("user_id", me.id);
+  const { data: members, error } = await db.from("chat_members")
+    .select("chat_id").eq("user_id", me.id);
   if (error) return note(error.message);
   const ids = [...new Set((members || []).map(x => x.chat_id))];
   if (!ids.length) { box.innerHTML = t("noPrivate"); return; }
-  const { data: chats, error: chatError } = await db.from("chats").select("*").in("id", ids).eq("chat_type", "private");
+  const { data: chats, error: chatError } = await db.from("chats")
+    .select("*").in("id", ids).eq("chat_type", "private");
   if (chatError) return note(chatError.message);
   const chatIds = (chats || []).map(c => c.id);
   if (!chatIds.length) { box.innerHTML = t("noPrivate"); return; }
-  const { data: participants, error: participantError } = await db.from("chat_members").select("chat_id,user_id").in("chat_id", chatIds);
+  const { data: participants, error: participantError } = await db.from("chat_members")
+    .select("chat_id,user_id").in("chat_id", chatIds);
   if (participantError) return note(participantError.message);
   const otherIds = [...new Set((participants || []).map(p => p.user_id).filter(id => id !== me.id))];
   const { data: profiles, error: profilesError } = otherIds.length
@@ -510,11 +552,29 @@ async function loadChats() {
   const byId = Object.fromEntries((profiles || []).map(p => [p.id, p]));
   const byChat = {};
   (participants || []).forEach(p => { if (p.user_id !== me.id) byChat[p.chat_id] = byId[p.user_id]; });
+
+  const latestRows = await Promise.all(chatIds.map(async chatId => {
+    const result = await db.from("messages").select("content,created_at,sender_id")
+      .eq("chat_id", chatId).order("created_at", { ascending: false }).limit(1).maybeSingle();
+    if (result.error) return [chatId, null];
+    return [chatId, result.data || null];
+  }));
+  const latestByChat = Object.fromEntries(latestRows);
+
   box.innerHTML = (chats || []).map(c => {
     const person = byChat[c.id];
     const title = person?.full_name || person?.username || c.title || "Private Chat";
+    const latest = latestByChat[c.id];
+    const preview = latest
+      ? (latest.sender_id === me.id ? t("you") + ": " : "") + latest.content
+      : t("privateChatSubtitle");
+    const isOnline = !!person?.id && onlineUserIds.has(person.id);
     return `<button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private">
-      ${avatarMarkup(person?.avatar_url, title)}<span class="chat-list-name">${esc(title)}</span>
+      <span class="chat-avatar-wrap">${avatarMarkup(person?.avatar_url, title)}${isOnline ? '<i class="online-dot" aria-label="Online"></i>' : ''}</span>
+      <span class="chat-list-copy">
+        <span class="chat-list-top"><span class="chat-list-name">${esc(title)}</span><time class="chat-list-time">${esc(formatChatTime(latest?.created_at))}</time></span>
+        <span class="chat-list-preview">${esc(preview)}</span>
+      </span>
     </button>`;
   }).join("") || t("noPrivate");
 }
