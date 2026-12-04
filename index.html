@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#071b19">
   <title>ICHU CHAT | ICHUNETCKD</title>
   <meta name="description" content="ICHU CHAT — Connect Beyond Limits. A Product of ICHUNETCKD.">
-  <link rel="stylesheet" href="style.css?v=20261204-chatlist">
+  <link rel="stylesheet" href="style.css?v=20261204-voice1">
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -242,8 +242,10 @@
         <form id="messageForm" class="message-form">
           <input id="messageInput" data-i18n-placeholder="message" placeholder="Message..."
             autocomplete="off">
-          <button type="submit">➤</button>
+          <button id="voiceRecordBtn" class="voice-record-btn" type="button" aria-label="Record voice message" title="Record voice message">🎙️</button>
+          <button type="submit" aria-label="Send message">➤</button>
         </form>
+        <div id="voiceRecordingHint" class="voice-recording-hint hidden" aria-live="polite">🔴 Recording… Tap the microphone to stop</div>
       </section>
 
       <!-- BOTTOM NAVIGATION -->
@@ -265,7 +267,7 @@
   <div id="toast" class="toast"></div>
 </div>
 
-<script src="app.js?v=20261204-chatlist"></script>
+<script src="app.js?v=20261204-voice1"></script>
 </body>
  </html>
  
