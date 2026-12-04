@@ -14,6 +14,13 @@ let me = null, activeChat = null, realtime = null, activeChatType = null;
 let registering = false;
 let onlineChannel = null;
 let onlineUserIds = new Set();
+let voiceRecorder = null;
+let voiceStream = null;
+let voiceChunks = [];
+let voiceChatAtStart = null;
+let voiceMimeType = "";
+let voiceBytes = 0;
+const MAX_VOICE_BYTES = 9 * 1024 * 1024;
 
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
   ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -489,19 +496,36 @@ async function loadMessages() {
     : { data: [], error: null };
   if (senderError) return note(senderError.message);
   const bySender = Object.fromEntries((senders || []).map(p => [p.id, p]));
-  box.innerHTML = (data || []).map(m => {
+
+  const rendered = await Promise.all((data || []).map(async m => {
     const sender = bySender[m.sender_id];
     const name = m.sender_id === me.id ? t("you") : (sender?.full_name || t("member"));
+    let body = esc(m.content);
+    let tools = `<div class="message-tools">
+      <button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>
+      <button type="button" data-react="${m.id}">❤️</button>
+    </div>`;
+    if (m.message_type === "audio") {
+      const path = String(m.content || "");
+      if (!path.startsWith(String(m.chat_id) + "/") || path.includes("..")) {
+        body = '<span class="voice-unavailable">Voice message unavailable</span>';
+      } else {
+        const { data: signed, error: signedError } = await db.storage
+          .from("voice-messages").createSignedUrl(path, 3600);
+        body = signed?.signedUrl
+          ? `<audio class="voice-audio" controls preload="none" src="${esc(signed.signedUrl)}"></audio>`
+          : '<span class="voice-unavailable">Audio could not be loaded</span>';
+        if (signedError) console.warn("Voice signed URL:", signedError.message);
+      }
+      tools = `<div class="message-tools"><button type="button" data-react="${m.id}">❤️</button></div>`;
+    }
     return `<div class="message ${m.sender_id === me.id ? "mine" : ""}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
       <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()}</small>
-      <div>${esc(m.content)}</div>
-      <div class="message-tools">
-        <button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>
-        <button type="button" data-react="${m.id}">❤️</button>
-      </div></div></div>`;
-  }).join("");
-
+      <div>${body}</div>
+      ${tools}</div></div>`;
+  }));
+  box.innerHTML = rendered.join("");
   box.scrollTop = box.scrollHeight;
 }
 
@@ -523,6 +547,93 @@ async function sendMessage(e) {
 
   input.value = "";
   await loadMessages();
+}
+
+/* VOICE MESSAGES */
+function chooseVoiceMimeType() {
+  if (!window.MediaRecorder) return "";
+  const choices = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+  return choices.find(type => MediaRecorder.isTypeSupported(type)) || "";
+}
+
+async function toggleVoiceRecording() {
+  if (voiceRecorder && voiceRecorder.state === "recording") {
+    voiceRecorder.stop();
+    return;
+  }
+  if (!me || !activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
+  if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
+    return note("ഈ ബ്രൗസറിൽ Voice Recording പിന്തുണ ലഭ്യമല്ല. Chrome പുതുക്കി ശ്രമിക്കുക.");
+  }
+  const button = $("voiceRecordBtn");
+  try {
+    voiceStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+    voiceMimeType = chooseVoiceMimeType();
+    voiceRecorder = new MediaRecorder(voiceStream, voiceMimeType ? { mimeType: voiceMimeType } : undefined);
+    voiceChatAtStart = activeChat;
+    voiceChunks = [];
+    voiceBytes = 0;
+    voiceRecorder.ondataavailable = event => {
+      if (event.data && event.data.size) {
+        voiceBytes += event.data.size;
+        if (voiceBytes > MAX_VOICE_BYTES) {
+          note("ശബ്ദ സന്ദേശം 9 MB-ൽ കൂടുതലായി. റെക്കോർഡിങ് നിർത്തുന്നു.");
+          if (voiceRecorder?.state === "recording") voiceRecorder.stop();
+        } else voiceChunks.push(event.data);
+      }
+    };
+    voiceRecorder.onstop = async () => {
+      const mime = voiceRecorder?.mimeType || voiceMimeType || "audio/webm";
+      const chunks = voiceChunks.slice();
+      const chatId = voiceChatAtStart;
+      voiceStream?.getTracks().forEach(track => track.stop());
+      voiceStream = null;
+      voiceRecorder = null;
+      voiceChunks = [];
+      voiceChatAtStart = null;
+      voiceBytes = 0;
+      if (button) { button.textContent = "🎙️"; button.classList.remove("is-recording"); button.disabled = false; }
+      visible("voiceRecordingHint", false);
+      if (!chunks.length) return note("ശബ്ദം റെക്കോർഡ് ചെയ്തിട്ടില്ല.");
+      const blob = new Blob(chunks, { type: mime });
+      if (blob.size > MAX_VOICE_BYTES) return note("ശബ്ദ സന്ദേശം 9 MB-ൽ കൂടുതലാണ്.");
+      const extension = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
+      const path = `${chatId}/${me.id}/${Date.now()}.${extension}`;
+      if (button) button.disabled = true;
+      note("Voice message അയക്കുന്നു…");
+      const { error: uploadError } = await db.storage.from("voice-messages").upload(path, blob, {
+        cacheControl: "3600", contentType: mime.split(";")[0], upsert: false
+      });
+      if (uploadError) {
+        if (button) button.disabled = false;
+        return note("Voice upload പരാജയപ്പെട്ടു: " + uploadError.message);
+      }
+      const { error: messageError } = await db.from("messages").insert({
+        chat_id: chatId, sender_id: me.id, message_type: "audio", content: path
+      });
+      if (messageError) {
+        await db.storage.from("voice-messages").remove([path]);
+        if (button) button.disabled = false;
+        return note("Voice message save ആയില്ല: " + messageError.message);
+      }
+      if (button) button.disabled = false;
+      if (activeChat === chatId) await loadMessages();
+      note("Voice message അയച്ചു.");
+    };
+    voiceRecorder.start(1000);
+    if (button) { button.textContent = "⏹"; button.classList.add("is-recording"); }
+    visible("voiceRecordingHint", true);
+    note("റെക്കോർഡിങ് തുടങ്ങി. നിർത്താൻ മൈക്ക് ബട്ടൺ വീണ്ടും അമർത്തുക.");
+  } catch (error) {
+    voiceStream?.getTracks().forEach(track => track.stop());
+    voiceStream = null;
+    voiceRecorder = null;
+    if (button) { button.textContent = "🎙️"; button.classList.remove("is-recording"); }
+    visible("voiceRecordingHint", false);
+    note(error.name === "NotAllowedError"
+      ? "മൈക്രോഫോൺ അനുമതി അനുവദിക്കുക."
+      : "റെക്കോർഡിങ് ആരംഭിക്കാനായില്ല: " + error.message);
+  }
 }
 
 /* PRIVATE CHATS */
@@ -1199,6 +1310,7 @@ $("contactVcfInput")?.addEventListener("change", e => {
 $("createGroupBtn")?.addEventListener("click", createGroup);
 $("addStatusBtn")?.addEventListener("click", addStatus);
 $("messageForm")?.addEventListener("submit", sendMessage);
+$("voiceRecordBtn")?.addEventListener("click", toggleVoiceRecording);
 
 $("backBtn")?.addEventListener("click", async () => {
   if (realtime) await db.removeChannel(realtime);
