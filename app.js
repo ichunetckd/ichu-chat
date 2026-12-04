@@ -26,6 +26,52 @@ function visible(id, yes) {
   el.style.display = yes ? "" : "none";
 }
 
+/* PERSONAL LANGUAGE + MESSAGE TRANSLATION */
+const languageNames = { ml:"മലയാളം", en:"English", ar:"العربية", hi:"हिन्दी", ur:"اردو" };
+const languageText = {
+  ml:{languageTitle:"🌐 ഭാഷ തിരഞ്ഞെടുക്കുക",languageHelp:"ആപ്പിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക.",chooseLanguage:"ആപ്പിന്റെ ഭാഷ",translationNote:"സന്ദേശം വിവർത്തനം ചെയ്യാൻ Translate അമർത്തുക.",translate:"വിവർത്തനം",settings:"ക്രമീകരണങ്ങൾ",chats:"ചാറ്റുകൾ",groups:"ഗ്രൂപ്പുകൾ",status:"സ്റ്റാറ്റസ്",profile:"പ്രൊഫൈൽ",logout:"പുറത്തുകടക്കുക",message:"സന്ദേശം"},
+  en:{languageTitle:"🌐 Choose Language",languageHelp:"Choose your preferred language for the app.",chooseLanguage:"App Language",translationNote:"Tap Translate under a message to translate it.",translate:"Translate",settings:"Settings",chats:"Chats",groups:"Groups",status:"Status",profile:"Profile",logout:"Logout",message:"Message"},
+  ar:{languageTitle:"🌐 اختر اللغة",languageHelp:"اختر لغتك المفضلة للتطبيق.",chooseLanguage:"لغة التطبيق",translationNote:"اضغط على ترجمة أسفل الرسالة لترجمتها.",translate:"ترجمة",settings:"الإعدادات",chats:"المحادثات",groups:"المجموعات",status:"الحالة",profile:"الملف الشخصي",logout:"تسجيل الخروج",message:"رسالة"},
+  hi:{languageTitle:"🌐 भाषा चुनें",languageHelp:"ऐप के लिए अपनी पसंदीदा भाषा चुनें।",chooseLanguage:"ऐप की भाषा",translationNote:"संदेश का अनुवाद करने के लिए Translate दबाएँ।",translate:"अनुवाद",settings:"सेटिंग्स",chats:"चैट",groups:"समूह",status:"स्टेटस",profile:"प्रोफ़ाइल",logout:"लॉग आउट",message:"संदेश"},
+  ur:{languageTitle:"🌐 زبان منتخب کریں",languageHelp:"ایپ کے لیے اپنی پسندیدہ زبان منتخب کریں۔",chooseLanguage:"ایپ کی زبان",translationNote:"پیغام کا ترجمہ کرنے کے لیے Translate دبائیں۔",translate:"ترجمہ",settings:"ترتیبات",chats:"چیٹس",groups:"گروپس",status:"اسٹیٹس",profile:"پروفائل",logout:"لاگ آؤٹ",message:"پیغام"}
+};
+let appLanguage = "ml";
+function languageKey() { return "ichu_language_" + (me?.id || "guest"); }
+function applyLanguage() {
+  appLanguage = localStorage.getItem(languageKey()) || "ml";
+  const dict = languageText[appLanguage] || languageText.ml;
+  document.documentElement.lang = appLanguage;
+  document.documentElement.dir = appLanguage === "ar" || appLanguage === "ur" ? "rtl" : "ltr";
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const key = el.dataset.i18n;
+    if (dict[key]) el.textContent = dict[key];
+  });
+  const selector = $("appLanguage");
+  if (selector) selector.value = appLanguage;
+  const msg = $("messageInput");
+  if (msg) msg.placeholder = dict.message;
+  document.querySelectorAll("[data-tab]").forEach(btn => {
+    const key = btn.dataset.tab;
+    const span = btn.querySelector("span");
+    if (span && dict[key]) span.textContent = dict[key];
+  });
+  const logoutBtn = $("logoutBtn");
+  if (logoutBtn) logoutBtn.textContent = dict.logout;
+}
+function chooseAppLanguage(value) {
+  if (!languageText[value]) return;
+  appLanguage = value;
+  localStorage.setItem(languageKey(), value);
+  applyLanguage();
+  note("Language changed to " + languageNames[value]);
+}
+function translateMessage(text) {
+  const target = appLanguage || "ml";
+  const url = "https://translate.google.com/?sl=auto&tl=" +
+    encodeURIComponent(target) + "&text=" + encodeURIComponent(text) + "&op=translate";
+  window.open(url, "_blank", "noopener");
+}
+
 function note(message) {
   const el = $("authMessage");
   if (el) el.textContent = message;
@@ -308,7 +354,10 @@ async function loadMessages() {
       <small>${m.sender_id === me.id ? "You" : "Member"}
       · ${new Date(m.created_at).toLocaleTimeString()}</small>
       <div>${esc(m.content)}</div>
-      <button type="button" data-react="${m.id}">❤️</button>
+      <div class="message-tools">
+        <button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>
+        <button type="button" data-react="${m.id}">❤️</button>
+      </div>
     </div>
   `).join("");
 
@@ -765,6 +814,7 @@ document.addEventListener("click", async e => {
     showTab(name);
     if (name === "status") await loadStatuses();
     if (name === "profile") await loadProfile();
+    applyLanguage();
     return;
   }
 
@@ -772,6 +822,9 @@ document.addEventListener("click", async e => {
   if (open) return openChat(
     open.dataset.open, open.dataset.title, open.dataset.type
   );
+
+  const translation = e.target.closest("[data-translate]");
+  if (translation) return translateMessage(translation.dataset.translate);
 
   const reaction = e.target.closest("[data-react]");
   if (reaction) return react(reaction.dataset.react);
@@ -802,6 +855,7 @@ $("backBtn")?.addEventListener("click", async () => {
 });
 
 $("settingsBtn")?.addEventListener("click", openSettings);
+$("appLanguage")?.addEventListener("change", e => chooseAppLanguage(e.target.value));
 $("settingsBackBtn")?.addEventListener("click", closeSettings);
 $("settingsAddNumberBtn")?.addEventListener("click", addNumberFromSettings);
 $("settingsCreateGroupBtn")?.addEventListener("click", createGroup);
@@ -853,6 +907,7 @@ async function startApp() {
     }
 
     await showApp();
+    applyLanguage();
   } catch (e) {
     note("ആപ്പ് ആരംഭിക്കാൻ കഴിഞ്ഞില്ല: " + e.message);
   }
