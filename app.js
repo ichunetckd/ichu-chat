@@ -1354,23 +1354,35 @@ function startIncomingRingtone() {
     unlockCallTone();
     if (!callToneContext || callToneContext.state !== "running" || callToneSource) return;
     const sampleRate = callToneContext.sampleRate;
-    const buffer = callToneContext.createBuffer(1, sampleRate * 2, sampleRate);
+    const duration = 2.2;
+    const buffer = callToneContext.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
     const data = buffer.getChannelData(0);
+    // Original, gentle two-tone melodic ring; repeats with a short pause.
+    const notes = [
+      { start: 0.00, end: 0.20, frequency: 660 },
+      { start: 0.25, end: 0.45, frequency: 880 },
+      { start: 0.62, end: 0.82, frequency: 740 },
+      { start: 0.87, end: 1.07, frequency: 988 }
+    ];
     for (let i = 0; i < data.length; i++) {
       const t = i / sampleRate;
-      const first = t < 0.32;
-      const second = t >= 0.48 && t < 0.80;
-      if (first || second) {
-        const fade = Math.min(1, (first ? t : t - 0.48) / 0.025,
-          ((first ? 0.32 : 0.80) - t) / 0.035);
-        data[i] = Math.sin(2 * Math.PI * 480 * t) * Math.max(0, fade) * 0.55;
+      let sample = 0;
+      for (const note of notes) {
+        if (t >= note.start && t < note.end) {
+          const local = t - note.start;
+          const fade = Math.min(1, local / 0.018, (note.end - t) / 0.035);
+          const wave = Math.sin(2 * Math.PI * note.frequency * t)
+            + 0.16 * Math.sin(2 * Math.PI * note.frequency * 2 * t);
+          sample += wave * Math.max(0, fade) * 0.34;
+        }
       }
+      data[i] = sample;
     }
     callToneSource = callToneContext.createBufferSource();
     callToneGain = callToneContext.createGain();
     callToneSource.buffer = buffer;
     callToneSource.loop = true;
-    callToneGain.gain.value = 0.22;
+    callToneGain.gain.value = 0.18;
     callToneSource.connect(callToneGain);
     callToneGain.connect(callToneContext.destination);
     callToneSource.start();
