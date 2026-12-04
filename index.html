@@ -105,6 +105,29 @@
         <div id="profileTab" class="tab-content hidden">
           <div class="section-heading">My Profile</div>
           <div id="profileInfo"></div>
+          <div class="settings-section region-preferences">
+            <h3>🌍 My Region & Language</h3>
+            <p>നിങ്ങളുടെ രാജ്യം, സംസ്ഥാനം / പ്രദേശം, ഇഷ്ടഭാഷ എന്നിവ തിരഞ്ഞെടുക്കൂ. ഫോൺ നമ്പർ മാത്രം ഉപയോഗിച്ച് സംസ്ഥാനം കൃത്യമായി കണ്ടെത്താനാവില്ല.</p>
+            <label for="profileCountry">Country</label>
+            <select id="profileCountry">
+              <option value="">Select country</option>
+              <option>India</option><option>United Arab Emirates</option>
+              <option>Qatar</option><option>Saudi Arabia</option>
+              <option>Oman</option><option>Kuwait</option><option>Bahrain</option>
+              <option>Pakistan</option><option>Bangladesh</option><option>Other</option>
+            </select>
+            <label for="profileRegion">State / Region</label>
+            <input id="profileRegion" type="text" maxlength="80" placeholder="ഉദാ: Kerala">
+            <label for="profileLanguage">Preferred language</label>
+            <select id="profileLanguage">
+              <option value="">Select language</option>
+              <option>Malayalam</option><option>English</option>
+              <option>Arabic</option><option>Hindi</option><option>Urdu</option>
+              <option>Tamil</option><option>Other</option>
+            </select>
+            <button id="saveRegionPreferencesBtn" class="primary-btn" type="button">Save Preferences</button>
+            <small class="region-note">ഇപ്പോൾ ഈ വിവരങ്ങൾ നിങ്ങളുടെ ICHU CHAT അക്കൗണ്ടിൽ സൂക്ഷിക്കും. പിന്നീട് Community-യിലെ അംഗങ്ങളുടെ രാജ്യ / ഭാഷാ വിഭാഗങ്ങൾക്കായി ഉപയോഗിക്കാം.</small>
+          </div>
           <button id="logoutBtn" class="secondary-btn">Logout</button>
         </div>
       </div>
