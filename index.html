@@ -31,25 +31,25 @@
     <!-- LOGIN -->
     <section id="authScreen" class="auth-screen">
       <div class="auth-logo">I</div>
-      <h1>Welcome to ICHU CHAT</h1>
-      <p>നിങ്ങളുടെ സ്വന്തം ചാറ്റ് ലോകം</p>
+      <h1 data-i18n="welcomeTitle">Welcome to ICHU CHAT</h1>
+      <p data-i18n="authSubtitle">നിങ്ങളുടെ സ്വന്തം ചാറ്റ് ലോകം</p>
       <div class="auth-brand">A Product of <strong>ICHUNETCKD</strong></div>
 
       <div class="auth-card">
         <div id="registerFields" class="hidden">
-          <label>പേര്</label>
-          <input id="fullName" placeholder="നിങ്ങളുടെ പേര്">
+          <label data-i18n="nameLabel">പേര്</label>
+          <input id="fullName" placeholder="നിങ്ങളുടെ പേര്" data-i18n-placeholder="namePlaceholder">
         </div>
 
-        <label>ഫോൺ നമ്പർ</label>
+        <label data-i18n="phoneLabel">ഫോൺ നമ്പർ</label>
         <input id="phone" type="tel" inputmode="numeric"
-          placeholder="ഫോൺ നമ്പർ">
+          placeholder="ഫോൺ നമ്പർ" data-i18n-placeholder="phonePlaceholder">
 
-        <label>Password</label>
+        <label data-i18n="passwordLabel">Password</label>
         <input id="password" type="password"
-          placeholder="Password">
+          placeholder="Password" data-i18n-placeholder="passwordPlaceholder">
 
-        <button id="loginBtn" class="primary-btn">Login</button>
+        <button id="loginBtn" class="primary-btn" data-i18n="login">Login</button>
         <button id="registerBtn" class="secondary-btn">
           Create New Account
         </button>
@@ -63,7 +63,7 @@
       <div id="homeScreen">
         <div class="welcome">
           <h2 id="welcomeName">Hello!</h2>
-          <p>Stay connected with everyone.</p>
+          <p data-i18n="homeSubtitle">Stay connected with everyone.</p>
         </div>
 
         <div class="quick-actions">
@@ -78,32 +78,32 @@
             <span>പ്രത്യേക പൊതുചർച്ചാ വേദി · അറിയാൻ ഇവിടെ അമർത്തുക →</span>
           </button>
 
-          <div class="section-heading">Private Chats</div>
+          <div class="section-heading" data-i18n="privateChats">Private Chats</div>
           <div class="search-box">
-            <input id="phoneSearch" placeholder="ഫോൺ നമ്പർ ഉപയോഗിച്ച് തിരയുക">
-            <button id="searchBtn">Search</button>
+            <input id="phoneSearch" placeholder="ഫോൺ നമ്പർ ഉപയോഗിച്ച് തിരയുക" data-i18n-placeholder="searchPhonePlaceholder">
+            <button id="searchBtn" data-i18n="search">Search</button>
           </div>
           <div id="chatList"></div>
         </div>
 
         <div id="groupsTab" class="tab-content hidden">
-          <div class="section-heading">My Groups</div>
+          <div class="section-heading" data-i18n="myGroups">My Groups</div>
           <button id="createGroupBtn" class="primary-btn">
-            ＋ Create Group
+            ＋ <span data-i18n="createGroup">Create Group</span>
           </button>
           <div id="groupList"></div>
         </div>
 
         <div id="statusTab" class="tab-content hidden">
-          <div class="section-heading">Status Updates</div>
+          <div class="section-heading" data-i18n="statusUpdates">Status Updates</div>
           <button id="addStatusBtn" class="primary-btn">
-            ＋ Add Status
+            ＋ <span data-i18n="addStatus">Add Status</span>
           </button>
           <div id="statusList"></div>
         </div>
 
         <div id="profileTab" class="tab-content hidden">
-          <div class="section-heading">My Profile</div>
+          <div class="section-heading" data-i18n="myProfile">My Profile</div>
           <div id="profileInfo"></div>
           <button id="logoutBtn" class="secondary-btn">Logout</button>
         </div>
@@ -139,7 +139,7 @@
       <section id="settingsScreen" class="settings-screen hidden">
         <div class="settings-heading">
           <button id="settingsBackBtn" class="icon-btn" aria-label="Back">←</button>
-          <div><h2>Settings</h2><small>ICHU CHAT നിയന്ത്രണങ്ങൾ</small></div>
+          <div><h2 data-i18n="settings">Settings</h2><small data-i18n="settingsSubtitle">ICHU CHAT നിയന്ത്രണങ്ങൾ</small></div>
         </div>
         <div class="settings-section language-settings">
           <h3 data-i18n="languageTitle">🌐 ഭാഷ / Language</h3>
@@ -163,20 +163,20 @@
           <small>Version 1.0 · © 2026 ICHUNETCKD. All Rights Reserved.</small>
         </div>
         <div class="settings-section">
-          <h3>നമ്പർ ചേർക്കുക</h3>
-          <p>ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.</p>
+          <h3 data-i18n="addNumberTitle">നമ്പർ ചേർക്കുക</h3>
+          <p data-i18n="addNumberHelp">ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.</p>
           <div class="search-box">
             <input id="settingsPhone" type="tel" inputmode="numeric" placeholder="ഫോൺ നമ്പർ">
             <button id="settingsAddNumberBtn">Add</button>
           </div>
         </div>
         <div class="settings-section">
-          <h3>ഗ്രൂപ്പ് നിയന്ത്രണം</h3>
-          <p>പുതിയ ഗ്രൂപ്പ് സൃഷ്ടിക്കാം. നിലവിലുള്ള ഗ്രൂപ്പുകൾ താഴെ കാണാം.</p>
+          <h3 data-i18n="groupManagement">ഗ്രൂപ്പ് നിയന്ത്രണം</h3>
+          <p data-i18n="groupManagementHelp">പുതിയ ഗ്രൂപ്പ് സൃഷ്ടിക്കാം. നിലവിലുള്ള ഗ്രൂപ്പുകൾ താഴെ കാണാം.</p>
           <button id="settingsCreateGroupBtn" class="primary-btn">＋ Create Group</button>
         </div>
         <div class="settings-section">
-          <h3>ചാറ്റുകൾ / ഗ്രൂപ്പുകൾ നീക്കം ചെയ്യുക</h3>
+          <h3 data-i18n="removeChatsTitle">ചാറ്റുകൾ / ഗ്രൂപ്പുകൾ നീക്കം ചെയ്യുക</h3>
           <p>ഇവിടെ Remove അമർത്തിയാൽ നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാത്രം മാറും. മറ്റുള്ളവരുടെ ചാറ്റുകളോ സന്ദേശങ്ങളോ ഡിലീറ്റ് ചെയ്യില്ല.</p>
           <div id="settingsManageList"></div>
         </div>
@@ -213,7 +213,7 @@
         <div id="messages" class="messages"></div>
 
         <form id="messageForm" class="message-form">
-          <input id="messageInput" placeholder="Message..."
+          <input id="messageInput" data-i18n-placeholder="message" placeholder="Message..."
             autocomplete="off">
           <button type="submit">➤</button>
         </form>
