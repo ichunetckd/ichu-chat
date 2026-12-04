@@ -513,7 +513,7 @@ async function loadMessages() {
         const { data: signed, error: signedError } = await db.storage
           .from("voice-messages").createSignedUrl(path, 3600);
         body = signed?.signedUrl
-          ? `<audio class="voice-audio" controls preload="none" src="${esc(signed.signedUrl)}"></audio>`
+          ? `<div class="voice-player"><audio class="voice-audio" controls preload="none" src="${esc(signed.signedUrl)}"></audio><button type="button" class="voice-speed-btn" data-voice-speed aria-label="Playback speed">1x</button></div>`
           : '<span class="voice-unavailable">Audio could not be loaded</span>';
         if (signedError) console.warn("Voice signed URL:", signedError.message);
       }
@@ -1323,6 +1323,20 @@ async function removeMyMembership(chatId) {
 /* NAVIGATION */
 
 document.addEventListener("click", async e => {
+  const speedButton = e.target.closest("[data-voice-speed]");
+  if (speedButton) {
+    const player = speedButton.closest(".voice-player");
+    const audio = player?.querySelector("audio");
+    if (audio) {
+      const rates = [1, 1.5, 2];
+      const current = rates.indexOf(audio.playbackRate);
+      const next = rates[(current + 1) % rates.length];
+      audio.playbackRate = next;
+      speedButton.textContent = next + "x";
+      speedButton.setAttribute("aria-label", "Playback speed " + next + "x");
+    }
+    return;
+  }
   const photo = e.target.closest("[data-view-photo]");
   if (photo) { e.preventDefault(); return showPhoto(photo.dataset.viewPhoto); }
 
