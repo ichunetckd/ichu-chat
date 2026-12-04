@@ -82,7 +82,8 @@
           <div class="section-heading" data-i18n="privateChats">Private Chats</div>
           <div class="search-box private-search-box">
             <input id="phoneSearch" placeholder="ഫോൺ നമ്പർ ഉപയോഗിച്ച് തിരയുക" data-i18n-placeholder="searchPhonePlaceholder">
-            <button id="pickContactBtn" type="button" class="contact-pick-btn">📇 Contacts</button>
+            <button id="pickContactBtn" type="button" class="contact-pick-btn">📇 <span data-i18n="pickContact">കോൺടാക്ട്</span></button>
+            <input id="contactVcfInput" type="file" accept=".vcf,text/vcard" hidden>
             <button id="searchBtn" data-i18n="search">Search</button>
           </div>
           <div id="chatList"></div>
@@ -261,7 +262,7 @@
   <div id="toast" class="toast"></div>
 </div>
 
-<script src="app.js?v=20261204-groupphoto1"></script>
+<script src="app.js?v=20261204-contactpicker2"></script>
 </body>
  </html>
  
