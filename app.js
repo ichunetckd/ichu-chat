@@ -19,6 +19,53 @@ const esc = s => String(s ?? "").replace(/[&<>"']/g, c =>
 const phoneDigits = s => String(s || "").replace(/\D/g, "");
 const loginEmail = p => phoneDigits(p) + "@ichuchat.invalid";
 
+/* PROFILE PHOTO DISPLAY HELPERS */
+function safeAvatarUrl(url) {
+  if (!url) return "";
+  try {
+    const parsed = new URL(url);
+    if (parsed.protocol !== "https:" || parsed.hostname !== "vgnxiqsyupcqdojbwrlq.supabase.co") return "";
+    if (!parsed.pathname.includes("/storage/v1/object/public/avatars/")) return "";
+    return parsed.href;
+  } catch (_) { return ""; }
+}
+function avatarMarkup(url, name, className = "list-avatar") {
+  const safeUrl = safeAvatarUrl(url);
+  const initial = esc((String(name || "I").trim().charAt(0) || "I").toUpperCase());
+  return safeUrl
+    ? `<img class="${className} photo-openable" src="${esc(safeUrl)}" alt="${esc(name || "Profile photo")}" data-view-photo="${esc(safeUrl)}" loading="lazy">`
+    : `<span class="${className} avatar-fallback">${initial}</span>`;
+}
+function showPhoto(url) {
+  const safeUrl = safeAvatarUrl(url);
+  if (!safeUrl || !$("photoViewer") || !$("photoViewerImage")) return;
+  $("photoViewerImage").src = safeUrl;
+  visible("photoViewer", true);
+}
+function closePhoto() {
+  visible("photoViewer", false);
+  if ($("photoViewerImage")) $("photoViewerImage").removeAttribute("src");
+}
+async function loadChatHeaderAvatar(chatId, type) {
+  const button = $("chatHeaderAvatar");
+  if (!button) return;
+  button.innerHTML = type === "group" || type === "public" ? "👥" : "I";
+  button.removeAttribute("data-view-photo");
+  if (type !== "private") return;
+  const { data: rows, error } = await db.from("chat_members").select("user_id").eq("chat_id", chatId);
+  if (error) return;
+  const otherId = (rows || []).map(x => x.user_id).find(id => id !== me.id);
+  if (!otherId) return;
+  const { data: profile } = await db.from("profiles").select("id,full_name,avatar_url").eq("id", otherId).maybeSingle();
+  if (!profile) return;
+  const safeUrl = safeAvatarUrl(profile.avatar_url);
+  button.innerHTML = avatarMarkup(safeUrl, profile.full_name, "chat-header-avatar-image");
+  if (safeUrl) button.dataset.viewPhoto = safeUrl;
+  button.setAttribute("aria-label", profile.full_name || "View profile photo");
+}
+
+
+
 function visible(id, yes) {
   const el = $(id);
   if (!el) return;
@@ -353,6 +400,8 @@ async function openChat(id, title, type) {
     type === "public" ? t("publicCommunity") :
     type === "group" ? t("groupChat") : t("privateChatSubtitle");
 
+  await loadChatHeaderAvatar(id, type);
+
   visible("homeScreen", false);
   visible("bottomNav", false);
   visible("chatScreen", true);
@@ -384,17 +433,24 @@ async function loadMessages() {
   const box = $("messages");
   if (!box) return;
 
-  box.innerHTML = (data || []).map(m => `
-    <div class="message ${m.sender_id === me.id ? "mine" : ""}">
-      <small>${m.sender_id === me.id ? t("you") : t("member")}
-      · ${new Date(m.created_at).toLocaleTimeString()}</small>
+  const senderIds = [...new Set((data || []).map(m => m.sender_id))];
+  const { data: senders, error: senderError } = senderIds.length
+    ? await db.from("profiles").select("id,full_name,avatar_url").in("id", senderIds)
+    : { data: [], error: null };
+  if (senderError) return note(senderError.message);
+  const bySender = Object.fromEntries((senders || []).map(p => [p.id, p]));
+  box.innerHTML = (data || []).map(m => {
+    const sender = bySender[m.sender_id];
+    const name = m.sender_id === me.id ? t("you") : (sender?.full_name || t("member"));
+    return `<div class="message ${m.sender_id === me.id ? "mine" : ""}">
+      ${m.sender_id !== me.id ? avatarMarkup(sender?.avatar_url, name, "message-avatar") : ""}
+      <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()}</small>
       <div>${esc(m.content)}</div>
       <div class="message-tools">
         <button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>
         <button type="button" data-react="${m.id}">❤️</button>
-      </div>
-    </div>
-  `).join("");
+      </div></div></div>`;
+  }).join("");
 
   box.scrollTop = box.scrollHeight;
 }
@@ -423,32 +479,33 @@ async function sendMessage(e) {
 
 async function loadChats() {
   if (!me) return;
-
   const box = $("chatList");
   if (!box) return;
-
-  const { data: members, error } = await db.from("chat_members")
-    .select("chat_id").eq("user_id", me.id);
-
+  const { data: members, error } = await db.from("chat_members").select("chat_id").eq("user_id", me.id);
   if (error) return note(error.message);
-
   const ids = [...new Set((members || []).map(x => x.chat_id))];
-
-  if (!ids.length) {
-    box.innerHTML = t("noPrivate");
-    return;
-  }
-
-  const { data, error: chatError } = await db.from("chats")
-    .select("*").in("id", ids).eq("chat_type", "private");
-
+  if (!ids.length) { box.innerHTML = t("noPrivate"); return; }
+  const { data: chats, error: chatError } = await db.from("chats").select("*").in("id", ids).eq("chat_type", "private");
   if (chatError) return note(chatError.message);
-
-  box.innerHTML = (data || []).map(c => `
-    <button data-open="${c.id}" data-title="${esc(c.title)}" data-type="private">
-      💬 ${esc(c.title || "Private Chat")}
-    </button>
-  `).join("");
+  const chatIds = (chats || []).map(c => c.id);
+  if (!chatIds.length) { box.innerHTML = t("noPrivate"); return; }
+  const { data: participants, error: participantError } = await db.from("chat_members").select("chat_id,user_id").in("chat_id", chatIds);
+  if (participantError) return note(participantError.message);
+  const otherIds = [...new Set((participants || []).map(p => p.user_id).filter(id => id !== me.id))];
+  const { data: profiles, error: profilesError } = otherIds.length
+    ? await db.from("profiles").select("id,full_name,username,avatar_url").in("id", otherIds)
+    : { data: [], error: null };
+  if (profilesError) return note(profilesError.message);
+  const byId = Object.fromEntries((profiles || []).map(p => [p.id, p]));
+  const byChat = {};
+  (participants || []).forEach(p => { if (p.user_id !== me.id) byChat[p.chat_id] = byId[p.user_id]; });
+  box.innerHTML = (chats || []).map(c => {
+    const person = byChat[c.id];
+    const title = person?.full_name || person?.username || c.title || "Private Chat";
+    return `<button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private">
+      ${avatarMarkup(person?.avatar_url, title)}<span class="chat-list-name">${esc(title)}</span>
+    </button>`;
+  }).join("") || t("noPrivate");
 }
 
 async function searchMember() {
@@ -556,29 +613,17 @@ async function createGroup() {
 
 async function loadGroups() {
   if (!me || !$("groupList")) return;
-
-  const { data: members, error } = await db.from("chat_members")
-    .select("chat_id").eq("user_id", me.id);
-
+  const { data: members, error } = await db.from("chat_members").select("chat_id").eq("user_id", me.id);
   if (error) return note(error.message);
-
   const ids = [...new Set((members || []).map(x => x.chat_id))];
-
-  if (!ids.length) {
-    $("groupList").innerHTML = t("noGroups");
-    return;
-  }
-
-  const { data, error: groupError } = await db.from("chats")
-    .select("*").in("id", ids).eq("chat_type", "group");
-
+  if (!ids.length) { $("groupList").innerHTML = t("noGroups"); return; }
+  const { data, error: groupError } = await db.from("chats").select("*").in("id", ids).eq("chat_type", "group");
   if (groupError) return note(groupError.message);
-
   $("groupList").innerHTML = (data || []).map(c => `
-    <button data-open="${c.id}" data-title="${esc(c.title)}" data-type="group">
-      👥 ${esc(c.title)}
-    </button>
-  `).join("");
+    <button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(c.title)}" data-type="group">
+      ${avatarMarkup("", c.title, "list-avatar group-avatar")}<span class="chat-list-name">${esc(c.title || "Group")}</span>
+    </button>`
+  ).join("") || t("noGroups");
 }
 
 
@@ -643,13 +688,14 @@ async function loadGroupMembers() {
     return;
   }
   const { data: profiles, error: profileError } = await db.from("profiles")
-    .select("id,full_name,phone,username").in("id", ids);
+    .select("id,full_name,phone,username,avatar_url").in("id", ids);
   if (profileError) {
     box.innerHTML = "<p>" + esc(t("namesUnavailable")) + ": " + esc(profileError.message) + "</p>";
     return;
   }
   box.innerHTML = (profiles || []).map(p =>
-    '<div class="manage-row"><div><b>' + esc(p.full_name || p.username || t("memberName")) +
+    '<div class="manage-row member-photo-row">' + avatarMarkup(p.avatar_url, p.full_name || p.username || t("memberName")) +
+    '<div><b>' + esc(p.full_name || p.username || t("memberName")) +
     '</b><small>' + esc(p.phone || "") + (p.id === me.id ? " · " + t("you") : "") +
     '</small></div></div>'
   ).join("");
@@ -704,15 +750,21 @@ async function loadStatuses() {
   const { data, error } = await db.from("statuses").select("*")
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false });
-
   if (error) return note(error.message);
-
-  $("statusList").innerHTML = (data || []).map(s => `
-    <div class="status-item">
-      <b>${esc(s.content)}</b>
-      <small>${new Date(s.created_at).toLocaleString()}</small>
-    </div>
-  `).join("") || t("noStatuses");
+  const ids = [...new Set((data || []).map(s => s.user_id))];
+  const { data: profiles, error: profileError } = ids.length
+    ? await db.from("profiles").select("id,full_name,username,avatar_url").in("id", ids)
+    : { data: [], error: null };
+  if (profileError) return note(profileError.message);
+  const byId = Object.fromEntries((profiles || []).map(p => [p.id, p]));
+  $("statusList").innerHTML = (data || []).map(s => {
+    const person = byId[s.user_id], name = person?.full_name || person?.username || t("memberName");
+    return `<div class="status-item status-with-avatar">
+      ${avatarMarkup(person?.avatar_url, name)}
+      <div class="status-copy"><b>${esc(name)}</b><p>${esc(s.content)}</p>
+      <small>${new Date(s.created_at).toLocaleString()}</small></div>
+    </div>`;
+  }).join("") || t("noStatuses");
 }
 
 async function addStatus() {
@@ -742,7 +794,7 @@ async function loadProfile() {
   if (error) return note(error.message);
 
   const avatar = data?.avatar_url
-    ? `<img class="profile-avatar" src="${esc(data.avatar_url)}" alt="Profile photo">`
+    ? `<img class="profile-avatar photo-openable" src="${esc(data.avatar_url)}" alt="Profile photo" data-view-photo="${esc(data.avatar_url)}">`
     : `<div class="profile-avatar profile-avatar-fallback">${esc((data?.full_name || me.full_name || "I").trim().charAt(0).toUpperCase())}</div>`;
 
   $("profileInfo").innerHTML = `
@@ -917,6 +969,9 @@ async function removeMyMembership(chatId) {
 /* NAVIGATION */
 
 document.addEventListener("click", async e => {
+  const photo = e.target.closest("[data-view-photo]");
+  if (photo) { e.preventDefault(); return showPhoto(photo.dataset.viewPhoto); }
+
   const tab = e.target.closest("[data-tab]");
   if (tab && me) {
     const name = tab.dataset.tab;
@@ -947,6 +1002,13 @@ $("logoutBtn")?.addEventListener("click", logout);
 $("changePhotoBtn")?.addEventListener("click", () => $("profilePhotoInput")?.click());
 $("profilePhotoInput")?.addEventListener("change", e => uploadProfilePhoto(e.target.files?.[0]));
 $("removePhotoBtn")?.addEventListener("click", removeProfilePhoto);
+$("chatHeaderAvatar")?.addEventListener("click", () => {
+  const url = $("chatHeaderAvatar")?.dataset.viewPhoto;
+  if (url) showPhoto(url);
+});
+$("closePhotoViewer")?.addEventListener("click", closePhoto);
+$("photoViewer")?.addEventListener("click", e => { if (e.target.id === "photoViewer") closePhoto(); });
+document.addEventListener("keydown", e => { if (e.key === "Escape") closePhoto(); });
 $("publicChatBtn")?.addEventListener("click", openCommunityPage);
 $("communityBackBtn")?.addEventListener("click", closeCommunityPage);
 $("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
