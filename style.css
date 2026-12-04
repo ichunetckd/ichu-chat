@@ -756,3 +756,21 @@ input:focus { border-color: var(--wa-green); background: white; }
 .group-photo-actions b{width:100%}
 .group-photo-actions small{width:100%;color:#64748b;font-size:12px}
 .group-photo-actions button:disabled{opacity:.45;cursor:not-allowed}
+
+
+/* Private chat contact picker */
+.private-search-box { align-items: stretch; }
+.private-search-box input { min-width: 0; }
+.private-search-box button { white-space: nowrap; padding: 0 12px; }
+.private-search-box .contact-pick-btn {
+  background: #e8f4ef;
+  color: #075e54;
+  border: 1px solid #cfe5da;
+  border-radius: 22px;
+  font-weight: 700;
+}
+@media (max-width: 380px) {
+  .private-search-box { flex-wrap: wrap; }
+  .private-search-box input { flex: 1 1 100%; }
+  .private-search-box button { min-height: 42px; flex: 1; }
+}
