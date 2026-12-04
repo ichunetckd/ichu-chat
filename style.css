@@ -864,3 +864,76 @@ input:focus { border-color: var(--wa-green); background: white; }
     min-height: 40px;
   }
 }
+
+
+/* ICHU CHAT — compact chat rows, last-message preview and live presence */
+#chatList > button.chat-list-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 68px;
+  padding: 10px 5px;
+}
+#chatList > button.chat-list-row::before { content: none; display: none; }
+.chat-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+}
+.chat-avatar-wrap .list-avatar {
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
+}
+.online-dot {
+  position: absolute;
+  right: -1px;
+  bottom: -1px;
+  width: 11px;
+  height: 11px;
+  border: 2px solid #fff;
+  border-radius: 50%;
+  background: #20c56b;
+}
+.chat-list-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 5px;
+}
+.chat-list-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.chat-list-name {
+  display: block;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  color: #111b21;
+  font-size: 15px;
+  font-weight: 650;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.chat-list-time {
+  flex: 0 0 auto;
+  color: #667781;
+  font-size: 10px;
+  font-weight: 400;
+}
+.chat-list-preview {
+  display: block;
+  overflow: hidden;
+  color: #667781;
+  font-size: 12px;
+  font-weight: 400;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
