@@ -1753,3 +1753,13 @@ async function startApp() {
 
 startApp();
    
+
+
+/* PWA SERVICE WORKER */
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js")
+      .then(registration => console.info("ICHU CHAT service worker ready", registration.scope))
+      .catch(error => console.warn("ICHU CHAT service worker registration failed:", error));
+  });
+}
