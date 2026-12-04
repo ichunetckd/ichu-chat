@@ -40,3 +40,25 @@ self.addEventListener("notificationclick", event => {
     if (self.clients.openWindow) await self.clients.openWindow(target);
   })());
 });
+
+
+/* Firebase Messaging background support.
+   Data-only push notifications are displayed by the push handler above. */
+importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js");
+importScripts("https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js");
+
+firebase.initializeApp({
+  apiKey: "AIzaSyA8zIVgGPrM8KQnpkAhaM-V9i7rjOsi0mw",
+  authDomain: "ichu-chat.firebaseapp.com",
+  databaseURL: "https://ichu-chat-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ichu-chat",
+  storageBucket: "ichu-chat.firebasestorage.app",
+  messagingSenderId: "1011612051726",
+  appId: "1:1011612051726:web:45eae0b78871ab092e0f5f",
+  measurementId: "G-3HHMK5C8S4"
+});
+const ichuMessaging = firebase.messaging();
+ichuMessaging.onBackgroundMessage(payload => {
+  // The generic push listener above displays the data-only notification once.
+  console.info("ICHU background push received", payload?.data || {});
+});
