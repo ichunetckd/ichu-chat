@@ -246,6 +246,13 @@
           <button type="submit" aria-label="Send message">➤</button>
         </form>
         <div id="voiceRecordingHint" class="voice-recording-hint hidden" aria-live="polite">🔴 Recording… Tap the microphone to stop</div>
+        <div id="voicePreviewPanel" class="voice-preview-panel hidden">
+          <audio id="voicePreviewAudio" controls preload="metadata"></audio>
+          <div class="voice-preview-actions">
+            <button id="discardVoicePreviewBtn" type="button" class="secondary-btn">🗑️ ഒഴിവാക്കുക</button>
+            <button id="sendVoicePreviewBtn" type="button" class="primary-btn">➤ അയയ്ക്കുക</button>
+          </div>
+        </div>
       </section>
 
       <!-- BOTTOM NAVIGATION -->
@@ -267,7 +274,7 @@
   <div id="toast" class="toast"></div>
 </div>
 
-<script src="app.js?v=20261204-voice1"></script>
+<script src="app.js?v=20261204-voice2"></script>
 </body>
  </html>
  
