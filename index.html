@@ -23,7 +23,7 @@
         <span class="brand-owner">A Product of ICHUNETCKD</span>
       </div>
     </div>
-    <button id="settingsBtn" class="icon-btn" aria-label="Settings">⚙</button>
+    <button id="settingsBtn" class="icon-btn menu-dots" aria-label="Settings" title="Settings">⋮</button>
   </header>
 
   <main>
@@ -66,11 +66,12 @@
           <p data-i18n="homeSubtitle">Stay connected with everyone.</p>
         </div>
 
-        <div class="quick-actions">
-          <button data-tab="chats">💬 <span data-i18n="chats">Chats</span></button>
-          <button data-tab="groups">👥 <span data-i18n="groups">Groups</span></button>
-          <button data-tab="status">⭕ <span data-i18n="status">Status</span></button>
-        </div>
+        <nav class="quick-actions whatsapp-tabs" aria-label="Main navigation">
+          <button data-tab="chats" class="active"><span data-i18n="chats">Chats</span></button>
+          <button data-tab="groups"><span data-i18n="groups">Groups</span></button>
+          <button data-tab="status"><span data-i18n="status">Status</span></button>
+          <button data-tab="profile"><span data-i18n="profile">Profile</span></button>
+        </nav>
 
         <div id="chatsTab" class="tab-content">
           <button id="publicChatBtn" class="public-card">
@@ -238,7 +239,7 @@
   <div id="toast" class="toast"></div>
 </div>
 
-<script src="app.js?v=20261204-loginfix2"></script>
+<script src="app.js?v=20261204-whatsappmenu1"></script>
 </body>
  </html>
  
