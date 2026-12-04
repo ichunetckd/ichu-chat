@@ -1463,8 +1463,15 @@ async function handleCallSignal(row) {
         currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id };
         await sendCallSignal(row.sender_id, row.call_id, "busy");
       } catch (_) {}
+      currentCall = null;
       return;
     }
+    activeChat = row.chat_id;
+    activeChatType = "private";
+    visible("homeScreen", false);
+    visible("bottomNav", false);
+    visible("chatScreen", true);
+    ["voiceCallBtn","videoCallBtn"].forEach(id => { if ($(id)) $(id).classList.remove("hidden"); });
     const { data: profile } = await db.from("profiles")
       .select("full_name").eq("id", row.sender_id).maybeSingle();
     const caller = profile?.full_name || "ICHU CHAT അംഗം";
