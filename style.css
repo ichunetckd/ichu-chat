@@ -340,3 +340,118 @@ input:focus { border-color: var(--wa-green); background: white; }
   padding-top: 4px;
   line-height: 1.4;
 }
+
+
+/* ICHU COMMUNITY - dedicated optional introduction page */
+.community-screen {
+  min-height: calc(100vh - 68px);
+  padding: 16px 15px 30px;
+  background: #f5f8f7;
+}
+.community-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 16px;
+}
+.community-heading .icon-btn {
+  color: var(--wa-green);
+  background: #e5f1ec;
+}
+.community-heading h2 {
+  color: var(--wa-green);
+  font-size: 18px;
+  letter-spacing: .5px;
+}
+.community-heading small {
+  display: block;
+  margin-top: 3px;
+  color: var(--wa-muted);
+  font-size: 11px;
+}
+.community-hero {
+  padding: 25px 18px;
+  border-radius: 18px;
+  color: white;
+  text-align: center;
+  background: linear-gradient(145deg, #075e54, #063d38);
+  box-shadow: 0 8px 22px #075e5426;
+}
+.community-emblem {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  margin: 0 auto 13px;
+  border-radius: 19px;
+  background: #ffffff20;
+  font-size: 32px;
+}
+.community-kicker {
+  color: #bcebd9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  margin-bottom: 9px;
+}
+.community-hero h1 {
+  font-size: 24px;
+  margin-bottom: 10px;
+}
+.community-hero > p:last-child {
+  color: #e0f3ec;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.community-feature-list {
+  display: grid;
+  gap: 9px;
+  margin: 14px 0;
+}
+.community-feature-list > div {
+  padding: 14px;
+  border: 1px solid var(--wa-line);
+  border-radius: 12px;
+  background: white;
+}
+.community-feature-list b,
+.community-feature-list small {
+  display: block;
+}
+.community-feature-list b {
+  color: var(--wa-green);
+  font-size: 14px;
+}
+.community-feature-list small {
+  margin-top: 5px;
+  color: var(--wa-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.community-choice {
+  padding: 17px;
+  border: 1px solid #dcebe4;
+  border-radius: 14px;
+  background: #edf7f2;
+  text-align: center;
+}
+.community-choice > b {
+  color: var(--wa-green);
+  font-size: 15px;
+}
+.community-choice p {
+  margin: 8px 0 12px;
+  color: #53645d;
+  font-size: 12px;
+  line-height: 1.6;
+}
+.community-choice .primary-btn,
+.community-choice .secondary-btn {
+  margin-top: 8px;
+}
+.community-note {
+  margin-top: 17px;
+  color: var(--wa-muted);
+  font-size: 11px;
+  text-align: center;
+}
