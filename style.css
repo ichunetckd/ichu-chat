@@ -774,3 +774,33 @@ input:focus { border-color: var(--wa-green); background: white; }
   .private-search-box input { flex: 1 1 100%; }
   .private-search-box button { min-height: 42px; flex: 1; }
 }
+
+
+/* Compact icon sizing and mobile-friendly contact selection */
+.icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px;
+  font-size: 19px;
+}
+.menu-dots { font-size: 23px; }
+.chat-header .icon-btn { min-width: 35px; min-height: 35px; }
+.bottom-nav button { font-size: 16px; gap: 3px; }
+.bottom-nav span { font-size: 10px; }
+.community-emblem { width: 54px; height: 54px; font-size: 27px; }
+.brand-icon { width: 36px; height: 36px; font-size: 22px; }
+.private-search-box { gap: 6px; }
+.private-search-box button { padding: 0 10px; font-size: 12px; }
+.private-search-box .contact-pick-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-width: 92px;
+  min-height: 42px;
+}
+@media (max-width: 380px) {
+  .private-search-box { gap: 6px; }
+  .private-search-box input { flex-basis: 100%; }
+  .private-search-box button { flex: 1; min-width: 0; }
+}
