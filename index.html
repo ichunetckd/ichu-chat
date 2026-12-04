@@ -50,7 +50,7 @@
           placeholder="Password" data-i18n-placeholder="passwordPlaceholder">
 
         <button id="loginBtn" class="primary-btn" data-i18n="login">Login</button>
-        <button id="registerBtn" class="secondary-btn">
+        <button id="registerBtn" class="secondary-btn" data-i18n="createAccount">
           Create New Account
         </button>
         <p id="authMessage" class="message"></p>
@@ -67,9 +67,9 @@
         </div>
 
         <div class="quick-actions">
-          <button data-tab="chats">💬 Chats</button>
-          <button data-tab="groups">👥 Groups</button>
-          <button data-tab="status">⭕ Status</button>
+          <button data-tab="chats">💬 <span data-i18n="chats">Chats</span></button>
+          <button data-tab="groups">👥 <span data-i18n="groups">Groups</span></button>
+          <button data-tab="status">⭕ <span data-i18n="status">Status</span></button>
         </div>
 
         <div id="chatsTab" class="tab-content">
@@ -166,7 +166,7 @@
           <h3 data-i18n="addNumberTitle">നമ്പർ ചേർക്കുക</h3>
           <p data-i18n="addNumberHelp">ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.</p>
           <div class="search-box">
-            <input id="settingsPhone" type="tel" inputmode="numeric" placeholder="ഫോൺ നമ്പർ">
+            <input id="settingsPhone" type="tel" inputmode="numeric" placeholder="ഫോൺ നമ്പർ" data-i18n-placeholder="phonePlaceholder">
             <button id="settingsAddNumberBtn">Add</button>
           </div>
         </div>
@@ -204,7 +204,7 @@
             <button id="closeGroupInfoBtn" type="button" class="secondary-btn">Close</button>
           </div>
           <div class="search-box">
-            <input id="groupMemberPhone" type="tel" inputmode="numeric" placeholder="അംഗത്തിന്റെ ഫോൺ നമ്പർ">
+            <input id="groupMemberPhone" type="tel" inputmode="numeric" placeholder="അംഗത്തിന്റെ ഫോൺ നമ്പർ" data-i18n-placeholder="memberPhonePlaceholder">
             <button id="addGroupMemberBtn" type="button">Add</button>
           </div>
           <div id="groupMemberList"></div>
