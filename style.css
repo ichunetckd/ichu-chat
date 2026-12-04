@@ -628,3 +628,15 @@ input:focus { border-color: var(--wa-green); background: white; }
   .brand h2 { font-size: 17px; }
   .quick-actions.whatsapp-tabs button { font-size: 12px; }
 }
+
+
+/* Header refresh control */
+.header-actions { display:flex; align-items:center; gap:4px; }
+.refresh-btn {
+  font-size: 29px;
+  line-height: 1;
+  font-weight: 500;
+  transition: transform .25s ease, opacity .2s ease;
+}
+.refresh-btn.is-refreshing { opacity:.65; transform:rotate(180deg); }
+.refresh-btn:disabled { cursor:wait; }
