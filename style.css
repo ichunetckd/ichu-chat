@@ -483,3 +483,28 @@ input:focus { border-color: var(--wa-green); background: white; }
 }
 .chat-menu-panel button:active,
 .chat-menu-panel button:hover { background: #f0f7f4; }
+
+/* Language selection and translated message actions */
+.language-select {
+  width: 100%;
+  min-height: 46px;
+  margin: 10px 0;
+  padding: 10px 12px;
+  border: 1px solid var(--wa-line);
+  border-radius: 10px;
+  background: #fff;
+  color: var(--wa-text);
+  font-size: 16px;
+}
+.language-settings label,
+.language-settings small { display: block; margin-top: 8px; color: var(--wa-muted); }
+.message-tools { display: flex; gap: 8px; justify-content: flex-end; margin-top: 7px; }
+.message-tools button {
+  border: 1px solid #d8e2dd;
+  border-radius: 14px;
+  padding: 4px 9px;
+  background: #fff;
+  color: var(--wa-green);
+  font-size: 12px;
+}
+[dir="rtl"] .brand, [dir="rtl"] .chat-header { direction: rtl; }
