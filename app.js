@@ -219,6 +219,7 @@ async function showApp() {
       t("hello") + ", " + (me.full_name || me.phone || "ICHU");
     showTab("chats");
     await startPresence();
+    await startCallSignals();
     await refreshHome();
   }
 }
@@ -342,6 +343,9 @@ async function logout() {
   realtime = null;
   if (onlineChannel) await db.removeChannel(onlineChannel);
   onlineChannel = null;
+  if (callSignalsChannel) await db.removeChannel(callSignalsChannel);
+  callSignalsChannel = null;
+  if (currentCall) closeCallMedia();
   onlineUserIds = new Set();
   await db.auth.signOut();
   me = null;
@@ -456,6 +460,7 @@ async function openChat(id, title, type) {
   if ($("chatSubtitle")) $("chatSubtitle").textContent =
     type === "public" ? t("publicCommunity") :
     type === "group" ? t("groupChat") : t("privateChatSubtitle");
+  ["voiceCallBtn","videoCallBtn"].forEach(id => { if ($(id)) $(id).classList.toggle("hidden", type !== "private"); });
 
   await loadChatHeaderAvatar(id, type);
 
@@ -1320,6 +1325,203 @@ async function removeMyMembership(chatId) {
   await refreshHome();
 }
 
+
+/* FREE PEER-TO-PEER VOICE / VIDEO CALLS */
+let callSignalsChannel = null;
+let callPC = null;
+let callLocalStream = null;
+let callRemoteStream = null;
+let currentCall = null;
+let queuedIceCandidates = [];
+
+function callText(key) {
+  const words = {
+    ml:{voice:"വോയിസ് കോൾ",video:"വീഡിയോ കോൾ",incoming:"ഇൻകമിംഗ് കോൾ",accept:"സ്വീകരിക്കുക",decline:"നിരസിക്കുക",end:"കോൾ അവസാനിപ്പിക്കുക",connecting:"ബന്ധിപ്പിക്കുന്നു...",failed:"കോൾ ബന്ധിപ്പിക്കാനായില്ല",permission:"മൈക്രോഫോൺ / ക്യാമറ അനുമതി നൽകുക"},
+    en:{voice:"Voice call",video:"Video call",incoming:"Incoming call",accept:"Accept",decline:"Decline",end:"End call",connecting:"Connecting...",failed:"Call could not connect",permission:"Allow microphone / camera access"},
+    ar:{voice:"مكالمة صوتية",video:"مكالمة فيديو",incoming:"مكالمة واردة",accept:"قبول",decline:"رفض",end:"إنهاء المكالمة",connecting:"جارٍ الاتصال...",failed:"تعذر الاتصال",permission:"اسمح باستخدام الميكروفون / الكاميرا"},
+    hi:{voice:"वॉइस कॉल",video:"वीडियो कॉल",incoming:"आने वाली कॉल",accept:"स्वीकार करें",decline:"अस्वीकार करें",end:"कॉल समाप्त करें",connecting:"कनेक्ट हो रहा है...",failed:"कॉल कनेक्ट नहीं हुई",permission:"माइक्रोफ़ोन / कैमरा अनुमति दें"},
+    ur:{voice:"وائس کال",video:"ویڈیو کال",incoming:"آنے والی کال",accept:"قبول کریں",decline:"رد کریں",end:"کال ختم کریں",connecting:"رابطہ ہو رہا ہے...",failed:"کال منسلک نہیں ہو سکی",permission:"مائیکروفون / کیمرہ کی اجازت دیں"}
+  };
+  return (words[appLanguage] || words.ml)[key];
+}
+function setCallStatus(message) {
+  if ($("callStatus")) $("callStatus").textContent = message || "";
+}
+function showCallPanel(show) {
+  visible("callPanel", show);
+}
+function closeCallMedia() {
+  if (callPC) { callPC.ontrack = null; callPC.onicecandidate = null; callPC.close(); }
+  callPC = null;
+  [callLocalStream, callRemoteStream].forEach(stream => {
+    if (stream) stream.getTracks().forEach(track => track.stop());
+  });
+  callLocalStream = null;
+  callRemoteStream = null;
+  queuedIceCandidates = [];
+  if ($("localCallVideo")) $("localCallVideo").srcObject = null;
+  if ($("remoteCallVideo")) $("remoteCallVideo").srcObject = null;
+  if ($("remoteCallAudio")) $("remoteCallAudio").srcObject = null;
+  currentCall = null;
+  showCallPanel(false);
+}
+async function sendCallSignal(receiverId, callId, signalType, payload = null) {
+  const { error } = await db.from("call_signals").insert({
+    chat_id: currentCall?.chatId || activeChat,
+    call_id: callId,
+    sender_id: me.id,
+    receiver_id: receiverId,
+    signal_type: signalType,
+    payload
+  });
+  if (error) throw error;
+}
+async function setupCallPeer() {
+  callPC = new RTCPeerConnection({
+    iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+  });
+  callRemoteStream = new MediaStream();
+  callPC.ontrack = event => {
+    event.streams[0]?.getTracks().forEach(track => callRemoteStream.addTrack(track));
+    if ($("remoteCallVideo")) $("remoteCallVideo").srcObject = callRemoteStream;
+    if ($("remoteCallAudio")) $("remoteCallAudio").srcObject = callRemoteStream;
+  };
+  callPC.onicecandidate = event => {
+    if (event.candidate && currentCall) {
+      sendCallSignal(currentCall.peerId, currentCall.id, "ice", event.candidate.toJSON())
+        .catch(error => note("ICE: " + error.message));
+    }
+  };
+  callPC.onconnectionstatechange = () => {
+    if (!callPC) return;
+    if (callPC.connectionState === "connected") setCallStatus("Connected");
+    if (["failed","disconnected"].includes(callPC.connectionState)) setCallStatus(callText("failed"));
+  };
+  callLocalStream.getTracks().forEach(track => callPC.addTrack(track, callLocalStream));
+}
+async function startCall(mode) {
+  if (!me || !activeChat || activeChatType !== "private") return;
+  if (currentCall) return note("ഒരു കോൾ ഇതിനകം സജീവമാണ്");
+  const { data: members, error } = await db.from("chat_members")
+    .select("user_id").eq("chat_id", activeChat);
+  if (error) return note(error.message);
+  const peerId = (members || []).map(row => row.user_id).find(id => id !== me.id);
+  if (!peerId) return note("മറ്റേ അംഗത്തെ കണ്ടെത്താനായില്ല");
+  const callId = crypto.randomUUID();
+  currentCall = { id: callId, chatId: activeChat, peerId, mode, incoming: false };
+  try {
+    callLocalStream = await navigator.mediaDevices.getUserMedia({
+      audio: true, video: mode === "video"
+    });
+    if ($("localCallVideo")) $("localCallVideo").srcObject = callLocalStream;
+    if ($("localCallVideo")) $("localCallVideo").classList.toggle("hidden", mode !== "video");
+    if ($("remoteCallVideo")) $("remoteCallVideo").classList.toggle("hidden", mode !== "video");
+    if ($("remoteCallAudio")) $("remoteCallAudio").classList.toggle("hidden", mode === "video");
+    showCallPanel(true);
+    setCallStatus(callText("connecting"));
+    await setupCallPeer();
+    const offer = await callPC.createOffer();
+    await callPC.setLocalDescription(offer);
+    await sendCallSignal(peerId, callId, "offer", { description: offer, mode });
+  } catch (error) {
+    closeCallMedia();
+    note(callText("permission") + ": " + error.message);
+  }
+}
+async function acceptIncomingCall(signal) {
+  const row = signal;
+  const mode = row.payload?.mode === "video" ? "video" : "voice";
+  currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id, mode, incoming: true };
+  try {
+    callLocalStream = await navigator.mediaDevices.getUserMedia({
+      audio: true, video: mode === "video"
+    });
+    if ($("localCallVideo")) $("localCallVideo").srcObject = callLocalStream;
+    if ($("localCallVideo")) $("localCallVideo").classList.toggle("hidden", mode !== "video");
+    if ($("remoteCallVideo")) $("remoteCallVideo").classList.toggle("hidden", mode !== "video");
+    if ($("remoteCallAudio")) $("remoteCallAudio").classList.toggle("hidden", mode === "video");
+    showCallPanel(true);
+    setCallStatus(callText("connecting"));
+    await setupCallPeer();
+    await callPC.setRemoteDescription(new RTCSessionDescription(row.payload.description));
+    for (const candidate of queuedIceCandidates) await callPC.addIceCandidate(candidate);
+    queuedIceCandidates = [];
+    const answer = await callPC.createAnswer();
+    await callPC.setLocalDescription(answer);
+    await sendCallSignal(row.sender_id, row.call_id, "answer", { description: answer });
+  } catch (error) {
+    try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
+    closeCallMedia();
+    note(callText("permission") + ": " + error.message);
+  }
+}
+async function handleCallSignal(row) {
+  if (!me || !row || row.sender_id === me.id) return;
+  if (row.signal_type === "offer") {
+    if (currentCall) {
+      try {
+        currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id };
+        await sendCallSignal(row.sender_id, row.call_id, "busy");
+      } catch (_) {}
+      return;
+    }
+    const { data: profile } = await db.from("profiles")
+      .select("full_name").eq("id", row.sender_id).maybeSingle();
+    const caller = profile?.full_name || "ICHU CHAT അംഗം";
+    const accept = confirm(caller + " · " + callText("incoming") + "\n" +
+      (row.payload?.mode === "video" ? callText("video") : callText("voice")) + "\n\n" +
+      callText("accept") + " / " + callText("decline"));
+    if (!accept) {
+      currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id };
+      try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
+      currentCall = null;
+      return;
+    }
+    await acceptIncomingCall(row);
+    return;
+  }
+  if (!currentCall || row.call_id !== currentCall.id) return;
+  if (row.signal_type === "answer" && callPC) {
+    await callPC.setRemoteDescription(new RTCSessionDescription(row.payload.description));
+    for (const candidate of queuedIceCandidates) await callPC.addIceCandidate(candidate);
+    queuedIceCandidates = [];
+  } else if (row.signal_type === "ice" && row.payload && callPC) {
+    const candidate = new RTCIceCandidate(row.payload);
+    if (callPC.remoteDescription) await callPC.addIceCandidate(candidate);
+    else queuedIceCandidates.push(candidate);
+  } else if (["reject","hangup","busy"].includes(row.signal_type)) {
+    closeCallMedia();
+    note(row.signal_type === "busy" ? "മറ്റേ അംഗം മറ്റൊരു കോളിലാണ്" :
+      row.signal_type === "reject" ? "കോൾ നിരസിച്ചു" : "കോൾ അവസാനിച്ചു");
+  }
+}
+async function startCallSignals() {
+  if (!me) return;
+  if (callSignalsChannel) await db.removeChannel(callSignalsChannel);
+  callSignalsChannel = db.channel("ichu-call-signals-" + me.id)
+    .on("postgres_changes", {
+      event: "INSERT", schema: "public", table: "call_signals",
+      filter: "receiver_id=eq." + me.id
+    }, event => handleCallSignal(event.new).catch(error => {
+      console.error("Call signal:", error);
+      note("കോൾ സിഗ്നൽ പിശക്: " + error.message);
+    }))
+    .subscribe(status => {
+      if (status === "CHANNEL_ERROR") note("കോൾ സേവനം ബന്ധിപ്പിക്കാനായില്ല");
+    });
+}
+async function endCall() {
+  if (currentCall) {
+    try { await sendCallSignal(currentCall.peerId, currentCall.id, "hangup"); } catch (error) {
+      console.warn("End call signal:", error.message);
+    }
+    try {
+      await db.from("call_signals").delete().eq("call_id", currentCall.id);
+    } catch (_) {}
+  }
+  closeCallMedia();
+}
+
 /* NAVIGATION */
 
 document.addEventListener("click", async e => {
@@ -1392,6 +1594,9 @@ $("createGroupBtn")?.addEventListener("click", createGroup);
 $("addStatusBtn")?.addEventListener("click", addStatus);
 $("messageForm")?.addEventListener("submit", sendMessage);
 $("voiceRecordBtn")?.addEventListener("click", toggleVoiceRecording);
+$("voiceCallBtn")?.addEventListener("click", () => startCall("voice"));
+$("videoCallBtn")?.addEventListener("click", () => startCall("video"));
+$("endCallBtn")?.addEventListener("click", endCall);
 
 $("backBtn")?.addEventListener("click", async () => {
   if (realtime) await db.removeChannel(realtime);
