@@ -290,3 +290,29 @@ input:focus { border-color: var(--wa-green); background: white; }
 .group-info-panel .search-box { margin-bottom: 10px; }
 .group-info-panel #groupMemberList { max-height: 180px; overflow-y: auto; }
 .group-info-panel #leaveGroupBtn { margin-top: 10px; }
+
+
+/* ICHUNETCKD official brand identity */
+.brand-owner {
+  display: block; margin-top: 3px; color: #bcebd9;
+  font-size: 10px; font-weight: 700; letter-spacing: .25px;
+}
+.auth-brand { margin: -10px 0 20px; color: var(--wa-muted); font-size: 12px; letter-spacing: .2px; }
+.auth-brand strong { color: var(--wa-green); letter-spacing: .7px; }
+.brand-about { text-align: center; padding: 22px 16px; }
+.about-mark {
+  width: 48px; height: 48px; margin: 0 auto 10px; display: grid;
+  place-items: center; border-radius: 15px; background: var(--wa-green);
+  color: white; font-size: 27px; font-weight: 800;
+}
+.brand-about h3 { color: var(--wa-green); font-size: 20px; letter-spacing: .7px; }
+.brand-about p { margin: 5px 0; }
+.brand-about .about-tagline { color: var(--wa-green); font-weight: 700; margin-bottom: 12px; }
+.brand-about small { display: block; color: var(--wa-muted); font-size: 11px; margin-top: 9px; }
+.app-footer {
+  padding: 15px 12px 92px; text-align: center; color: var(--wa-muted);
+  background: #f7f9fa; border-top: 1px solid var(--wa-line);
+  font-size: 11px; line-height: 1.7;
+}
+.app-footer span, .app-footer strong, .app-footer small { display: block; }
+.app-footer strong { color: var(--wa-green); font-size: 12px; }
