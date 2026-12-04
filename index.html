@@ -177,8 +177,13 @@
             <h3 id="chatTitle">Chat</h3>
             <small id="chatSubtitle">ICHU CHAT</small>
           </div>
-          <button id="chatMenuBtn" class="icon-btn">⋮</button>
+          <button id="chatMenuBtn" class="icon-btn" aria-label="Chat menu" aria-expanded="false">⋮</button>
         </header>
+        <div id="chatMenuPanel" class="chat-menu-panel hidden">
+          <button type="button" data-chat-action="info">ℹ️ Community വിവരം</button>
+          <button type="button" data-chat-action="mute">🔕 Notifications Mute</button>
+          <button type="button" data-chat-action="exit">↩️ ചാറ്റിൽ നിന്ന് പുറത്തുകടക്കുക</button>
+        </div>
 
         <section id="groupInfoPanel" class="group-info-panel hidden">
           <div class="group-info-title">
