@@ -984,3 +984,31 @@ input:focus { border-color: var(--wa-green); background: white; }
   .brand { gap: 8px; }
   .brand h2 { font-size: 16px; }
 }
+
+
+/* Voice message recording and playback */
+.message-form .voice-record-btn {
+  background: #e4f4ec;
+  color: #075e54;
+  border: 1px solid #c8e6d8;
+  font-size: 19px;
+}
+.message-form .voice-record-btn.is-recording {
+  background: #ffe5e5;
+  color: #c62828;
+  border-color: #ffcaca;
+  animation: voice-pulse 1.2s infinite;
+}
+.message-form .voice-record-btn:disabled { opacity: .55; cursor: wait; }
+.voice-recording-hint {
+  flex: 0 0 auto;
+  padding: 7px 12px;
+  background: #fff0f0;
+  color: #b42318;
+  text-align: center;
+  font-size: 12px;
+  border-top: 1px solid #ffdada;
+}
+.voice-audio { display:block; width:min(250px, 62vw); height:38px; }
+.voice-unavailable { color:#9b3333; font-size:12px; }
+@keyframes voice-pulse { 50% { opacity:.55; } }
