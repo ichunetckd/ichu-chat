@@ -167,13 +167,47 @@ async function logout() {
   await showApp();
 }
 
-/* PUBLIC COMMUNITY */
+/* PUBLIC COMMUNITY - MEMBERSHIP USING EXISTING chat_members TABLE */
 
-function openCommunityPage() {
+async function getCommunityChat() {
+  const { data, error } = await db.from("chats")
+    .select("*").eq("chat_type", "public").limit(1).maybeSingle();
+  if (error) throw error;
+  if (data) return data;
+
+  const { data: created, error: createError } = await db.from("chats")
+    .insert({
+      chat_type: "public",
+      title: "ICHU COMMUNITY",
+      created_by: me.id
+    }).select().single();
+  if (createError) throw createError;
+  return created;
+}
+
+async function openCommunityPage() {
   visible("homeScreen", false);
   visible("settingsScreen", false);
   visible("communityScreen", true);
   visible("bottomNav", false);
+
+  const button = $("joinCommunityBtn");
+  if (!button || !me) return;
+  button.disabled = true;
+  button.textContent = "സ്ഥിതി പരിശോധിക്കുന്നു...";
+  try {
+    const community = await getCommunityChat();
+    const { data: membership, error } = await db.from("chat_members")
+      .select("user_id").eq("chat_id", community.id)
+      .eq("user_id", me.id).maybeSingle();
+    if (error) throw error;
+    button.textContent = membership ? "Open ICHU COMMUNITY →" : "Join Community →";
+  } catch (e) {
+    button.textContent = "Join Community →";
+    note("Community പരിശോധിക്കാൻ കഴിഞ്ഞില്ല: " + e.message);
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function closeCommunityPage() {
@@ -183,24 +217,48 @@ function closeCommunityPage() {
 }
 
 async function publicChat() {
-  let { data, error } = await db.from("chats")
-    .select("*").eq("chat_type", "public").limit(1).maybeSingle();
+  if (!me) return;
+  let community;
+  try {
+    community = await getCommunityChat();
+  } catch (e) {
+    return note("Community തുറക്കാനായില്ല: " + e.message);
+  }
 
-  if (error) return note(error.message);
+  const { data: membership, error: checkError } = await db.from("chat_members")
+    .select("user_id").eq("chat_id", community.id)
+    .eq("user_id", me.id).maybeSingle();
+  if (checkError) return note("അംഗത്വം പരിശോധിക്കാനായില്ല: " + checkError.message);
 
-  if (!data) {
-    const result = await db.from("chats").insert({
-      chat_type: "public",
-      title: "ICHU CHAT PUBLIC",
-      created_by: me.id
-    }).select().single();
-
-    if (result.error) return note(result.error.message);
-    data = result.data;
+  if (!membership) {
+    const { error: joinError } = await db.from("chat_members").insert({
+      chat_id: community.id,
+      user_id: me.id
+    });
+    if (joinError) return note("Community-യിൽ ചേരാനായില്ല: " + joinError.message);
   }
 
   visible("communityScreen", false);
-  await openChat(data.id, data.title, "public");
+  await openChat(community.id, community.title || "ICHU COMMUNITY", "public");
+}
+
+async function leaveCommunity() {
+  if (activeChatType !== "public" || !activeChat) return;
+  if (!confirm("ICHU COMMUNITY-യിൽ നിന്ന് പുറത്തുകടക്കണോ? പിന്നീട് വീണ്ടും Join ചെയ്യാം.")) return;
+  const communityId = activeChat;
+  const { error } = await db.from("chat_members")
+    .delete().eq("chat_id", communityId).eq("user_id", me.id);
+  if (error) return note("Community വിടാനായില്ല: " + error.message);
+
+  if (realtime) await db.removeChannel(realtime);
+  realtime = null;
+  activeChat = null;
+  activeChatType = null;
+  visible("chatScreen", false);
+  visible("homeScreen", true);
+  visible("bottomNav", true);
+  await refreshHome();
+  note("നിങ്ങൾ ICHU COMMUNITY വിട്ടു. പിന്നീട് വീണ്ടും ചേരാം.");
 }
 
 /* OPEN CHAT */
@@ -479,7 +537,10 @@ function handleChatMenuAction(action) {
     note(muted ? "ഈ ചാറ്റിന്റെ mute മാറ്റി" : "ഈ ചാറ്റ് ഈ ഉപകരണത്തിൽ mute ചെയ്തു");
     return;
   }
-  if (action === "exit") $("backBtn")?.click();
+  if (action === "exit") {
+    if (activeChatType === "public") return leaveCommunity();
+    $("backBtn")?.click();
+  }
 }
 
 async function loadGroupMembers() {
