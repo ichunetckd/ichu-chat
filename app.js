@@ -1763,3 +1763,73 @@ if ("serviceWorker" in navigator) {
       .catch(error => console.warn("ICHU CHAT service worker registration failed:", error));
   });
 }
+
+
+/* FIREBASE CLOUD MESSAGING - DEVICE PUSH REGISTRATION */
+const ICHU_FIREBASE_CONFIG = {
+  apiKey: "AIzaSyA8zIVgGPrM8KQnpkAhaM-V9i7rjOsi0mw",
+  authDomain: "ichu-chat.firebaseapp.com",
+  databaseURL: "https://ichu-chat-default-rtdb.asia-southeast1.firebasedatabase.app",
+  projectId: "ichu-chat",
+  storageBucket: "ichu-chat.firebasestorage.app",
+  messagingSenderId: "1011612051726",
+  appId: "1:1011612051726:web:45eae0b78871ab092e0f5f",
+  measurementId: "G-3HHMK5C8S4"
+};
+const ICHU_FCM_VAPID_KEY = "BGdlkoyACsMfZMexSj04M1ooU2wyDe5YPdPgp4Hb1ebf252XzkC_v8hztPxMBFvvpdZ91E2b9ZKrdXQwYKW5dNA";
+
+async function enablePushNotifications() {
+  const button = $("enablePushBtn");
+  const status = $("pushStatus");
+  if (!me) return note("അറിയിപ്പുകൾ ഓൺ ചെയ്യാൻ ആദ്യം ലോഗിൻ ചെയ്യുക.");
+  if (!("serviceWorker" in navigator) || !("Notification" in window)) {
+    if (status) status.textContent = "ഈ ബ്രൗസറിൽ Push Notification പിന്തുണ ലഭ്യമല്ല.";
+    return;
+  }
+  if (!window.firebase?.messaging) {
+    if (status) status.textContent = "Firebase Messaging ലോഡ് ആയിട്ടില്ല. പേജ് പുതുക്കി വീണ്ടും ശ്രമിക്കുക.";
+    return;
+  }
+
+  if (button) { button.disabled = true; button.textContent = "ദയവായി കാത്തിരിക്കുക…"; }
+  try {
+    const permission = Notification.permission === "default"
+      ? await Notification.requestPermission()
+      : Notification.permission;
+    if (permission !== "granted") {
+      if (status) status.textContent = "Notification അനുമതി ലഭിച്ചില്ല. Chrome Site Settings-ൽ Notifications Allow ചെയ്യുക.";
+      return;
+    }
+
+    if (!firebase.apps.length) firebase.initializeApp(ICHU_FIREBASE_CONFIG);
+    const messaging = firebase.messaging();
+    const registration = await navigator.serviceWorker.ready;
+    const token = await messaging.getToken({
+      vapidKey: ICHU_FCM_VAPID_KEY,
+      serviceWorkerRegistration: registration
+    });
+    if (!token) throw new Error("Firebase Token ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക.");
+
+    const { error } = await db.from("push_subscriptions").upsert({
+      user_id: me.id,
+      fcm_token: token,
+      device_name: (navigator.userAgent || "Android device").slice(0, 180),
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id,fcm_token" });
+    if (error) throw error;
+
+    if (status) status.textContent = "✅ ഈ ഫോണിൽ അറിയിപ്പുകൾ രജിസ്റ്റർ ചെയ്തു. Incoming Call Alert ലഭിക്കാൻ സെർവർ അയയ്ക്കുന്ന ഭാഗം ഇനി ബന്ധിപ്പിക്കണം.";
+    if (button) button.textContent = "✅ അറിയിപ്പുകൾ ഓൺ ചെയ്തു";
+  } catch (error) {
+    console.error("ICHU push registration failed:", error);
+    if (status) status.textContent = "അറിയിപ്പ് ക്രമീകരണം പരാജയപ്പെട്ടു: " + (error.message || "Unknown error");
+    note("Push setup: " + (error.message || "Unknown error"));
+  } finally {
+    if (button && !button.textContent.includes("ഓൺ ചെയ്തു")) {
+      button.disabled = false;
+      button.textContent = "🔔 അറിയിപ്പുകൾ വീണ്ടും ശ്രമിക്കുക";
+    }
+  }
+}
+
+$("enablePushBtn")?.addEventListener("click", enablePushNotifications);
