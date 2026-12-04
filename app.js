@@ -622,7 +622,7 @@ async function loadGroupMembers() {
     return;
   }
   box.innerHTML = (profiles || []).map(p =>
-    '<div class="manage-row"><div><b>' + esc(p.full_name || p.username || "ICHU CHAT Member") +
+    '<div class="manage-row"><div><b>' + esc(p.full_name || p.username || t("memberName")) +
     '</b><small>' + esc(p.phone || "") + (p.id === me.id ? " · " + t("you") : "") +
     '</small></div></div>'
   ).join("");
