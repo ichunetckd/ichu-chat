@@ -602,27 +602,6 @@ async function loadProfile() {
     <p>Username: ${esc(data?.username || "")}</p>
   `;
 
-  const preferences = me.user_metadata?.ichu_preferences || {};
-  if ($("profileCountry")) $("profileCountry").value = preferences.country || "";
-  if ($("profileRegion")) $("profileRegion").value = preferences.region || "";
-  if ($("profileLanguage")) $("profileLanguage").value = preferences.language || "";
-}
-
-async function saveRegionPreferences() {
-  const country = $("profileCountry")?.value || "";
-  const region = $("profileRegion")?.value.trim() || "";
-  const language = $("profileLanguage")?.value || "";
-  if (!country || !language) return note("രാജ്യവും ഇഷ്ടഭാഷയും തിരഞ്ഞെടുക്കുക");
-
-  const preferences = { country, region, language };
-  const { data, error } = await db.auth.updateUser({
-    data: { ichu_preferences: preferences }
-  });
-  if (error) return note("സൂക്ഷിക്കാനായില്ല: " + error.message);
-
-  me = { ...me, user_metadata: data.user.user_metadata };
-  note("രാജ്യവും ഭാഷാ മുൻഗണനകളും സൂക്ഷിച്ചു");
-  await loadProfile();
 }
 
 /* REACTIONS */
@@ -742,7 +721,6 @@ document.addEventListener("click", async e => {
 $("loginBtn")?.addEventListener("click", login);
 $("registerBtn")?.addEventListener("click", register);
 $("logoutBtn")?.addEventListener("click", logout);
-$("saveRegionPreferencesBtn")?.addEventListener("click", saveRegionPreferences);
 $("publicChatBtn")?.addEventListener("click", openCommunityPage);
 $("communityBackBtn")?.addEventListener("click", closeCommunityPage);
 $("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
