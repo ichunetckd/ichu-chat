@@ -890,6 +890,11 @@ $("backBtn")?.addEventListener("click", async () => {
   await refreshHome();
 });
 
+$("refreshBtn")?.addEventListener("click", () => {
+  const btn = $("refreshBtn");
+  if (btn) { btn.disabled = true; btn.classList.add("is-refreshing"); }
+  window.location.reload();
+});
 $("settingsBtn")?.addEventListener("click", openSettings);
 $("appLanguage")?.addEventListener("change", e => chooseAppLanguage(e.target.value));
 $("settingsBackBtn")?.addEventListener("click", closeSettings);
