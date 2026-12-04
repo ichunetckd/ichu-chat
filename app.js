@@ -638,6 +638,67 @@ async function loadGroups() {
 }
 
 
+/* GROUP PHOTO MANAGEMENT */
+async function loadGroupPhotoSettings() {
+  if (!activeChat || activeChatType !== "group") return;
+  const preview = $("groupPhotoPreview");
+  const { data: chat, error } = await db.from("chats").select("id,title,avatar_url,created_by").eq("id", activeChat).maybeSingle();
+  if (error) return note(error.message);
+  if (!chat) return;
+  const safeUrl = safeAvatarUrl(chat.avatar_url);
+  if (preview) preview.innerHTML = safeUrl
+    ? avatarMarkup(safeUrl, chat.title || "Group", "group-photo-large")
+    : "👥";
+  const isCreator = chat.created_by === me.id;
+  if ($("changeGroupPhotoBtn")) $("changeGroupPhotoBtn").disabled = !isCreator;
+  if ($("removeGroupPhotoBtn")) $("removeGroupPhotoBtn").disabled = !isCreator || !safeUrl;
+  if (!isCreator) {
+    const hint = $("groupPhotoHint");
+    if (hint) hint.textContent = "ഗ്രൂപ്പ് ഫോട്ടോ മാറ്റാൻ ഗ്രൂപ്പ് സൃഷ്ടിച്ചയാൾക്ക് മാത്രമേ കഴിയൂ.";
+  }
+}
+async function uploadGroupPhoto(file) {
+  if (!file || !activeChat || activeChatType !== "group") return;
+  if (!["image/jpeg","image/png","image/webp"].includes(file.type)) return note("JPG, PNG അല്ലെങ്കിൽ WebP ചിത്രം തിരഞ്ഞെടുക്കുക.");
+  if (file.size > 3 * 1024 * 1024) return note("ഫോട്ടോ 3 MB-ൽ താഴെയായിരിക്കണം.");
+  const { data: chat, error: readError } = await db.from("chats").select("id,created_by,avatar_url").eq("id", activeChat).maybeSingle();
+  if (readError) return note(readError.message);
+  if (chat?.created_by !== me.id) return note("ഗ്രൂപ്പ് ഫോട്ടോ മാറ്റാൻ ഗ്രൂപ്പ് സൃഷ്ടിച്ചയാൾക്ക് മാത്രമേ കഴിയൂ.");
+  const ext = file.type === "image/png" ? "png" : file.type === "image/webp" ? "webp" : "jpg";
+  const path = me.id + "/groups/" + activeChat + "/" + Date.now() + "." + ext;
+  note("ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുന്നു...");
+  const { error: uploadError } = await db.storage.from("avatars").upload(path, file, { cacheControl:"3600", upsert:false, contentType:file.type });
+  if (uploadError) return note(uploadError.message);
+  const { data: publicData } = db.storage.from("avatars").getPublicUrl(path);
+  const { error: saveError } = await db.from("chats").update({ avatar_url:publicData.publicUrl }).eq("id", activeChat).eq("created_by", me.id);
+  if (saveError) {
+    await db.storage.from("avatars").remove([path]);
+    return note(saveError.message);
+  }
+  await loadGroupPhotoSettings();
+  await loadChatHeaderAvatar(activeChat, "group");
+  await loadGroups();
+  note("ഗ്രൂപ്പ് ഫോട്ടോ അപ്‌ഡേറ്റ് ചെയ്തു.");
+}
+async function removeGroupPhoto() {
+  if (!activeChat || activeChatType !== "group") return;
+  const { data: chat, error } = await db.from("chats").select("id,created_by,avatar_url").eq("id", activeChat).maybeSingle();
+  if (error) return note(error.message);
+  if (chat?.created_by !== me.id) return note("ഗ്രൂപ്പ് സൃഷ്ടിച്ചയാൾക്ക് മാത്രമേ ഫോട്ടോ നീക്കം ചെയ്യാനാകൂ.");
+  const url = safeAvatarUrl(chat.avatar_url);
+  const path = url ? decodeURIComponent(new URL(url).pathname.split("/storage/v1/object/public/avatars/")[1] || "") : "";
+  const { error: saveError } = await db.from("chats").update({ avatar_url:null }).eq("id", activeChat).eq("created_by", me.id);
+  if (saveError) return note(saveError.message);
+  if (path && path.startsWith(me.id + "/")) {
+    const { error: removeError } = await db.storage.from("avatars").remove([path]);
+    if (removeError) note(removeError.message);
+  }
+  await loadGroupPhotoSettings();
+  await loadChatHeaderAvatar(activeChat, "group");
+  await loadGroups();
+  note("ഗ്രൂപ്പ് ഫോട്ടോ നീക്കം ചെയ്തു.");
+}
+
 /* GROUP MEMBER MANAGEMENT */
 async function openGroupInfo() {
   if (activeChatType !== "group" || !activeChat) {
@@ -645,6 +706,7 @@ async function openGroupInfo() {
   }
   visible("chatMenuPanel", false);
   visible("groupInfoPanel", true);
+  await loadGroupPhotoSettings();
   await loadGroupMembers();
 }
 
@@ -1060,6 +1122,12 @@ $("chatMenuPanel")?.addEventListener("click", e => {
   if (action) handleChatMenuAction(action.dataset.chatAction);
 });
 $("addGroupMemberBtn")?.addEventListener("click", addGroupMember);
+$("changeGroupPhotoBtn")?.addEventListener("click", () => $("groupPhotoInput")?.click());
+$("groupPhotoInput")?.addEventListener("change", e => {
+  uploadGroupPhoto(e.target.files?.[0]);
+  e.target.value = "";
+});
+$("removeGroupPhotoBtn")?.addEventListener("click", removeGroupPhoto);
 $("closeGroupInfoBtn")?.addEventListener("click", () => visible("groupInfoPanel", false));
 $("leaveGroupBtn")?.addEventListener("click", leaveCurrentGroup);
 
