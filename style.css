@@ -984,3 +984,49 @@ input:focus { border-color: var(--wa-green); background: white; }
   .brand { gap: 8px; }
   .brand h2 { font-size: 16px; }
 }
+
+
+/* ICHU CHAT voice message composer and playback */
+.message-form {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.message-form > input { flex: 1 1 55%; min-width: 0; }
+.voice-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex: 1 1 100%;
+  min-width: 0;
+  padding: 5px 7px;
+  border: 1px solid #e0e9e5;
+  border-radius: 12px;
+  background: #f8fbf9;
+}
+.voice-record-btn, .voice-cancel-btn, .voice-send-btn {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 38px;
+  width: 38px;
+  height: 38px;
+  border: 0;
+  border-radius: 50%;
+  background: #e5f4ed;
+  color: #075e54;
+  font-size: 19px;
+  font-weight: 700;
+}
+.voice-record-btn.is-recording { color: #fff; background: #c62828; animation: voicePulse 1.2s infinite; }
+.voice-record-state { flex: 1; min-width: 0; color: #52645d; font-size: 12px; overflow-wrap: anywhere; }
+.voice-preview { flex: 1 1 150px; width: 100%; max-width: 100%; height: 38px; min-width: 0; }
+.voice-send-btn { color: #fff; background: #087f78; }
+.voice-audio { display: block; width: min(270px, 100%); max-width: 100%; min-height: 40px; }
+.voice-load-error { color: #a33; font-size: 12px; }
+.message-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+@keyframes voicePulse { 50% { box-shadow: 0 0 0 5px #c6282825; } }
+@media (max-width: 390px) {
+  .voice-record-state { font-size: 11px; }
+  .voice-preview { flex-basis: 125px; }
+}
