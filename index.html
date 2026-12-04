@@ -143,6 +143,18 @@
           <button id="chatMenuBtn" class="icon-btn">⋮</button>
         </header>
 
+        <section id="groupInfoPanel" class="group-info-panel hidden">
+          <div class="group-info-title">
+            <b>ഗ്രൂപ്പ് അംഗങ്ങൾ</b>
+            <button id="closeGroupInfoBtn" type="button" class="secondary-btn">Close</button>
+          </div>
+          <div class="search-box">
+            <input id="groupMemberPhone" type="tel" inputmode="numeric" placeholder="അംഗത്തിന്റെ ഫോൺ നമ്പർ">
+            <button id="addGroupMemberBtn" type="button">Add</button>
+          </div>
+          <div id="groupMemberList"></div>
+          <button id="leaveGroupBtn" type="button" class="secondary-btn">Leave Group</button>
+        </section>
         <div id="messages" class="messages"></div>
 
         <form id="messageForm" class="message-form">
