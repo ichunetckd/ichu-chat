@@ -106,6 +106,12 @@
         <div id="profileTab" class="tab-content hidden">
           <div class="section-heading" data-i18n="myProfile">My Profile</div>
           <div id="profileInfo"></div>
+          <div class="profile-photo-tools">
+            <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button id="changePhotoBtn" type="button" class="primary-btn" data-i18n="changePhoto">Change photo</button>
+            <button id="removePhotoBtn" type="button" class="secondary-btn" data-i18n="removePhoto">Remove photo</button>
+            <small data-i18n="photoSizeLimit">JPG, PNG or WebP · Maximum 3 MB</small>
+          </div>
           <button id="logoutBtn" class="secondary-btn" data-i18n="logout">Logout</button>
         </div>
       </div>
@@ -239,7 +245,7 @@
   <div id="toast" class="toast"></div>
 </div>
 
-<script src="app.js?v=20261204-brand1"></script>
+<script src="app.js?v=20261204-profilephoto1"></script>
 </body>
  </html>
  
