@@ -1012,3 +1012,34 @@ input:focus { border-color: var(--wa-green); background: white; }
 .voice-audio { display:block; width:min(250px, 62vw); height:38px; }
 .voice-unavailable { color:#9b3333; font-size:12px; }
 @keyframes voice-pulse { 50% { opacity:.55; } }
+
+
+/* Voice message preview before sending */
+.voice-preview-panel {
+  display: grid;
+  gap: 10px;
+  padding: 11px 12px;
+  border-top: 1px solid #dcebe5;
+  background: #f5faf7;
+}
+.voice-preview-panel audio {
+  display: block;
+  width: 100%;
+  max-width: 420px;
+  height: 38px;
+}
+.voice-preview-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+}
+.voice-preview-actions button {
+  width: auto;
+  min-height: 38px;
+  margin: 0;
+  padding: 8px 13px;
+  border-radius: 9px;
+  font-size: 13px;
+}
+.voice-preview-actions button:disabled { opacity: .55; cursor: wait; }
+.voice-preview-panel.hidden { display: none !important; }
