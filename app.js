@@ -550,18 +550,89 @@ async function sendMessage(e) {
 }
 
 /* VOICE MESSAGES */
+let pendingVoiceBlob = null;
+let pendingVoiceChatId = null;
+let pendingVoiceUrl = "";
+let voiceStartedAt = 0;
+let voiceTimer = null;
+let voiceTooLarge = false;
+
 function chooseVoiceMimeType() {
   if (!window.MediaRecorder) return "";
   const choices = ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
   return choices.find(type => MediaRecorder.isTypeSupported(type)) || "";
 }
-
+function formatVoiceDuration(seconds) {
+  const mins = Math.floor(seconds / 60);
+  const secs = seconds % 60;
+  return String(mins).padStart(2, "0") + ":" + String(secs).padStart(2, "0");
+}
+function updateVoiceTimer() {
+  const el = $("voiceRecordingHint");
+  if (el && voiceStartedAt) {
+    const seconds = Math.floor((Date.now() - voiceStartedAt) / 1000);
+    el.textContent = "🔴 റെക്കോർഡ് ചെയ്യുന്നു · " + formatVoiceDuration(seconds) + " · നിർത്താൻ അമർത്തുക";
+  }
+}
+function clearPendingVoice() {
+  if (pendingVoiceUrl) URL.revokeObjectURL(pendingVoiceUrl);
+  pendingVoiceUrl = "";
+  pendingVoiceBlob = null;
+  pendingVoiceChatId = null;
+  visible("voicePreviewPanel", false);
+  const audio = $("voicePreviewAudio");
+  if (audio) { audio.pause(); audio.removeAttribute("src"); audio.load(); }
+}
+function showVoicePreview(blob, chatId) {
+  clearPendingVoice();
+  pendingVoiceBlob = blob;
+  pendingVoiceChatId = chatId;
+  pendingVoiceUrl = URL.createObjectURL(blob);
+  const audio = $("voicePreviewAudio");
+  if (audio) audio.src = pendingVoiceUrl;
+  visible("voicePreviewPanel", true);
+  note("വോയിസ് കേട്ട് ഉറപ്പാക്കിയ ശേഷം അയയ്ക്കാം.");
+}
+async function sendPendingVoice() {
+  if (!pendingVoiceBlob || !pendingVoiceChatId) return;
+  if (!me || activeChat !== pendingVoiceChatId) {
+    return note("ഈ വോയിസ് അയയ്ക്കാൻ ആദ്യം അതേ ചാറ്റ് തുറക്കുക.");
+  }
+  const button = $("sendVoicePreviewBtn");
+  if (button) button.disabled = true;
+  const blob = pendingVoiceBlob;
+  const chatId = pendingVoiceChatId;
+  const mime = blob.type || "audio/webm";
+  const extension = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
+  const path = chatId + "/" + me.id + "/" + Date.now() + "." + extension;
+  note("Voice message അയക്കുന്നു…");
+  const { error: uploadError } = await db.storage.from("voice-messages").upload(path, blob, {
+    cacheControl: "3600", contentType: mime.split(";")[0], upsert: false
+  });
+  if (uploadError) {
+    if (button) button.disabled = false;
+    return note("Voice upload പരാജയപ്പെട്ടു: " + uploadError.message);
+  }
+  const { error: messageError } = await db.from("messages").insert({
+    chat_id: chatId, sender_id: me.id, message_type: "audio", content: path
+  });
+  if (messageError) {
+    await db.storage.from("voice-messages").remove([path]);
+    if (button) button.disabled = false;
+    return note("Voice message save ആയില്ല: " + messageError.message);
+  }
+  clearPendingVoice();
+  if (button) button.disabled = false;
+  if (activeChat === chatId) await loadMessages();
+  note("Voice message അയച്ചു.");
+}
 async function toggleVoiceRecording() {
   if (voiceRecorder && voiceRecorder.state === "recording") {
     voiceRecorder.stop();
     return;
   }
   if (!me || !activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
+  if (pendingVoiceBlob) return note("മുമ്പത്തെ വോയിസ് അയയ്ക്കുകയോ ഒഴിവാക്കുകയോ ചെയ്യുക.");
   if (!navigator.mediaDevices?.getUserMedia || !window.MediaRecorder) {
     return note("ഈ ബ്രൗസറിൽ Voice Recording പിന്തുണ ലഭ്യമല്ല. Chrome പുതുക്കി ശ്രമിക്കുക.");
   }
@@ -573,16 +644,19 @@ async function toggleVoiceRecording() {
     voiceChatAtStart = activeChat;
     voiceChunks = [];
     voiceBytes = 0;
+    voiceTooLarge = false;
+    voiceStartedAt = Date.now();
     voiceRecorder.ondataavailable = event => {
       if (event.data && event.data.size) {
         voiceBytes += event.data.size;
         if (voiceBytes > MAX_VOICE_BYTES) {
+          voiceTooLarge = true;
           note("ശബ്ദ സന്ദേശം 9 MB-ൽ കൂടുതലായി. റെക്കോർഡിങ് നിർത്തുന്നു.");
           if (voiceRecorder?.state === "recording") voiceRecorder.stop();
         } else voiceChunks.push(event.data);
       }
     };
-    voiceRecorder.onstop = async () => {
+    voiceRecorder.onstop = () => {
       const mime = voiceRecorder?.mimeType || voiceMimeType || "audio/webm";
       const chunks = voiceChunks.slice();
       const chatId = voiceChatAtStart;
@@ -592,42 +666,30 @@ async function toggleVoiceRecording() {
       voiceChunks = [];
       voiceChatAtStart = null;
       voiceBytes = 0;
+      voiceStartedAt = 0;
+      if (voiceTimer) clearInterval(voiceTimer);
+      voiceTimer = null;
       if (button) { button.textContent = "🎙️"; button.classList.remove("is-recording"); button.disabled = false; }
       visible("voiceRecordingHint", false);
+      if (voiceTooLarge) { voiceTooLarge = false; return note("9 MB പരിധി കഴിഞ്ഞതിനാൽ റെക്കോർഡിങ് ഒഴിവാക്കി."); }
       if (!chunks.length) return note("ശബ്ദം റെക്കോർഡ് ചെയ്തിട്ടില്ല.");
       const blob = new Blob(chunks, { type: mime });
       if (blob.size > MAX_VOICE_BYTES) return note("ശബ്ദ സന്ദേശം 9 MB-ൽ കൂടുതലാണ്.");
-      const extension = mime.includes("mp4") ? "m4a" : mime.includes("ogg") ? "ogg" : "webm";
-      const path = `${chatId}/${me.id}/${Date.now()}.${extension}`;
-      if (button) button.disabled = true;
-      note("Voice message അയക്കുന്നു…");
-      const { error: uploadError } = await db.storage.from("voice-messages").upload(path, blob, {
-        cacheControl: "3600", contentType: mime.split(";")[0], upsert: false
-      });
-      if (uploadError) {
-        if (button) button.disabled = false;
-        return note("Voice upload പരാജയപ്പെട്ടു: " + uploadError.message);
-      }
-      const { error: messageError } = await db.from("messages").insert({
-        chat_id: chatId, sender_id: me.id, message_type: "audio", content: path
-      });
-      if (messageError) {
-        await db.storage.from("voice-messages").remove([path]);
-        if (button) button.disabled = false;
-        return note("Voice message save ആയില്ല: " + messageError.message);
-      }
-      if (button) button.disabled = false;
-      if (activeChat === chatId) await loadMessages();
-      note("Voice message അയച്ചു.");
+      showVoicePreview(blob, chatId);
     };
     voiceRecorder.start(1000);
     if (button) { button.textContent = "⏹"; button.classList.add("is-recording"); }
     visible("voiceRecordingHint", true);
+    updateVoiceTimer();
+    voiceTimer = setInterval(updateVoiceTimer, 500);
     note("റെക്കോർഡിങ് തുടങ്ങി. നിർത്താൻ മൈക്ക് ബട്ടൺ വീണ്ടും അമർത്തുക.");
   } catch (error) {
     voiceStream?.getTracks().forEach(track => track.stop());
     voiceStream = null;
     voiceRecorder = null;
+    if (voiceTimer) clearInterval(voiceTimer);
+    voiceTimer = null;
+    voiceStartedAt = 0;
     if (button) { button.textContent = "🎙️"; button.classList.remove("is-recording"); }
     visible("voiceRecordingHint", false);
     note(error.name === "NotAllowedError"
@@ -635,6 +697,11 @@ async function toggleVoiceRecording() {
       : "റെക്കോർഡിങ് ആരംഭിക്കാനായില്ല: " + error.message);
   }
 }
+$("sendVoicePreviewBtn")?.addEventListener("click", sendPendingVoice);
+$("discardVoicePreviewBtn")?.addEventListener("click", () => {
+  clearPendingVoice();
+  note("വോയിസ് അയയ്ക്കാതെ ഒഴിവാക്കി.");
+});
 
 /* PRIVATE CHATS */
 
