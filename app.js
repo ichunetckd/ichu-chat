@@ -1131,6 +1131,7 @@ $("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
 $("joinCommunityBtn")?.addEventListener("click", publicChat);
 $("searchBtn")?.addEventListener("click", searchMember);
 $("pickContactBtn")?.addEventListener("click", pickContactForChat);
+$("settingsPickContactBtn")?.addEventListener("click", pickContactForChat);
 $("contactVcfInput")?.addEventListener("change", e => {
   importContactVcf(e.target.files?.[0]);
   e.target.value = "";
