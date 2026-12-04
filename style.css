@@ -937,3 +937,50 @@ input:focus { border-color: var(--wa-green); background: white; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+
+/* Compact navigation and status layout refinement */
+.quick-actions.whatsapp-tabs {
+  min-height: 44px;
+}
+.quick-actions.whatsapp-tabs button {
+  padding: 10px 3px 9px;
+  font-size: 12px;
+  font-weight: 650;
+}
+.header-actions .icon-btn {
+  min-width: 36px;
+  min-height: 36px;
+  padding: 5px;
+}
+.header-actions .refresh-btn { font-size: 23px; }
+.header-actions .menu-dots { font-size: 25px; }
+.status-item.status-with-avatar {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  min-height: 72px;
+  padding: 12px 8px;
+}
+.status-item.status-with-avatar .list-avatar,
+.status-item.status-with-avatar .avatar-fallback {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: inline-grid;
+  place-items: center;
+}
+.status-item.status-with-avatar .status-copy {
+  flex: 1;
+  min-width: 0;
+}
+.status-item.status-with-avatar .status-copy p {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 360px) {
+  .quick-actions.whatsapp-tabs button { font-size: 11px; }
+  .topbar { padding-left: 11px; padding-right: 11px; }
+  .brand { gap: 8px; }
+  .brand h2 { font-size: 16px; }
+}
