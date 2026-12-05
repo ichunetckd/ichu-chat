@@ -1328,6 +1328,8 @@ async function removeMyMembership(chatId) {
 
 /* FREE PEER-TO-PEER VOICE / VIDEO CALLS */
 let callSignalsChannel = null;
+let callSignalPollTimer = null;
+let callSignalPollBusy = false;
 let callPC = null;
 let callLocalStream = null;
 let callRemoteStream = null;
@@ -1618,8 +1620,36 @@ async function handleCallSignal(row) {
       row.signal_type === "reject" ? "കോൾ നിരസിച്ചു" : "കോൾ അവസാനിച്ചു");
   }
 }
+async function pollPendingCallOffers() {
+  if (!me || callSignalPollBusy || currentCall) return;
+  callSignalPollBusy = true;
+  try {
+    const cutoff = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+    const { data: pendingOffers, error } = await db.from("call_signals")
+      .select("*")
+      .eq("receiver_id", me.id)
+      .eq("signal_type", "offer")
+      .gte("created_at", cutoff)
+      .order("created_at", { ascending: true })
+      .limit(10);
+    if (error) {
+      console.warn("Call offer fallback check:", error.message);
+      return;
+    }
+    for (const offer of (pendingOffers || [])) {
+      if (!currentCall && !handledIncomingCallIds.has(offer.call_id)) {
+        await handleCallSignal(offer);
+      }
+    }
+  } catch (error) {
+    console.warn("Call offer fallback:", error.message);
+  } finally {
+    callSignalPollBusy = false;
+  }
+}
 async function startCallSignals() {
   if (!me) return;
+  if (callSignalPollTimer) clearInterval(callSignalPollTimer);
   if (callSignalsChannel) await db.removeChannel(callSignalsChannel);
   callSignalsChannel = db.channel("ichu-call-signals-" + me.id)
     .on("postgres_changes", {
@@ -1630,30 +1660,16 @@ async function startCallSignals() {
       note("കോൾ സിഗ്നൽ പിശക്: " + error.message);
     }))
     .subscribe(status => {
-      if (status === "CHANNEL_ERROR") note("കോൾ സേവനം ബന്ധിപ്പിക്കാനായില്ല");
+      if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
+        console.warn("Call Realtime status:", status);
+      }
     });
 
-  // If the app was closed when the push arrived, recover a recent unanswered offer.
-  const cutoff = new Date(Date.now() - 3 * 60 * 1000).toISOString();
-  const { data: pendingOffers, error } = await db.from("call_signals")
-    .select("*")
-    .eq("receiver_id", me.id)
-    .eq("signal_type", "offer")
-    .gte("created_at", cutoff)
-    .order("created_at", { ascending: true })
-    .limit(5);
-  if (error) {
-    console.warn("Pending call lookup:", error.message);
-    return;
-  }
-  for (const offer of (pendingOffers || [])) {
-    if (!currentCall) {
-      await handleCallSignal(offer).catch(error => {
-        console.error("Pending call:", error);
-        note("പഴയ കോൾ തുറക്കാനായില്ല: " + error.message);
-      });
-    }
-  }
+  // Realtime is the fast path. Polling is a fallback if its websocket event is delayed.
+  await pollPendingCallOffers();
+  callSignalPollTimer = setInterval(() => {
+    pollPendingCallOffers();
+  }, 2500);
 }
 async function endCall() {
   if (currentCall) {
