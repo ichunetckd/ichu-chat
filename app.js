@@ -1466,15 +1466,39 @@ async function setupCallPeer() {
     iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
   });
   callRemoteStream = new MediaStream();
-  callPC.ontrack = event => {
-    event.streams[0]?.getTracks().forEach(track => callRemoteStream.addTrack(track));
-    if ($("remoteCallVideo")) $("remoteCallVideo").srcObject = callRemoteStream;
-    if ($("remoteCallAudio")) $("remoteCallAudio").srcObject = callRemoteStream;
+  callPC.ontrack = async event => {
+    const incomingTracks = event.streams?.[0]?.getTracks?.() || [event.track];
+    incomingTracks.forEach(track => {
+      if (track && !callRemoteStream.getTracks().some(existing => existing.id === track.id)) {
+        callRemoteStream.addTrack(track);
+      }
+    });
+    const remoteVideo = $("remoteCallVideo");
+    const remoteAudio = $("remoteCallAudio");
+    if (remoteVideo) {
+      remoteVideo.srcObject = callRemoteStream;
+      remoteVideo.muted = false;
+      remoteVideo.play().catch(error => console.warn("Remote video autoplay:", error.message));
+    }
+    if (remoteAudio) {
+      remoteAudio.srcObject = callRemoteStream;
+      remoteAudio.muted = false;
+      remoteAudio.volume = 1;
+      remoteAudio.play().catch(error => {
+        console.warn("Remote audio autoplay:", error.message);
+        setCallStatus("ശബ്ദം തുടങ്ങാൻ സ്ക്രീനിൽ ഒരിക്കൽ തൊടുക");
+      });
+    }
   };
   callPC.onconnectionstatechange = () => {
     if (!callPC) return;
     if (callPC.connectionState === "connected") setCallStatus("Connected");
     if (["failed","disconnected"].includes(callPC.connectionState)) setCallStatus(callText("failed"));
+  };
+  callPC.oniceconnectionstatechange = () => {
+    if (!callPC) return;
+    console.info("ICHU call ICE state:", callPC.iceConnectionState);
+    if (callPC.iceConnectionState === "failed") setCallStatus("നെറ്റ്‌വർക്ക് ബന്ധം പരാജയപ്പെട്ടു");
   };
   callLocalStream.getTracks().forEach(track => callPC.addTrack(track, callLocalStream));
 }
