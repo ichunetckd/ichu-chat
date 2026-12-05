@@ -1083,6 +1083,9 @@ input:focus { border-color: var(--wa-green); background: white; }
 .call-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; }
 .call-control-btn { border:1px solid #ffffff55; border-radius:24px; padding:10px 12px; background:#24534d; color:#fff; font-weight:600; font-size:13px; }
 .call-control-btn[aria-pressed="true"] { background:#d32f2f; }
+#callPanel .call-controls { display:flex; flex-wrap:wrap; justify-content:center; align-items:center; gap:10px; width:100%; }
+#callPanel .call-control-btn { display:inline-flex; align-items:center; justify-content:center; min-height:44px; padding:10px 14px; border:1px solid #75a69d; border-radius:24px; background-color:#24534d !important; color:#ffffff !important; font-size:13px; font-weight:700; line-height:1.25; white-space:nowrap; }
+#callPanel .call-control-btn[aria-pressed="true"] { background-color:#b3261e !important; color:#ffffff !important; border-color:#ffb4ab; }
 .call-panel-title { font-weight:700; text-align:center; }
 .call-remote-video { width:100%; max-height:58%; object-fit:contain; border-radius:12px; background:#000; }
 .call-local-video { position:absolute; width:100px; height:140px; right:24px; top:55px; object-fit:cover; border:2px solid white; border-radius:10px; background:#000; }
