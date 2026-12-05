@@ -1432,6 +1432,17 @@ function updateCallControl(buttonId, pressed, onText, offText) {
   button.setAttribute("aria-pressed", pressed ? "true" : "false");
   button.textContent = pressed ? onText : offText;
 }
+// Android browsers may require a fresh user gesture before remote media plays.
+document.addEventListener("pointerdown", () => {
+  if (!currentCall) return;
+  ["remoteCallAudio", "remoteCallVideo"].forEach(id => {
+    const media = $(id);
+    if (media?.srcObject && media.paused) {
+      media.play().catch(error => console.warn("Resume call media:", error.message));
+    }
+  });
+}, true);
+
 function closeCallMedia() {
   stopIncomingRingtone();
   if (callPC) { callPC.ontrack = null; callPC.onicecandidate = null; callPC.close(); }
@@ -1515,11 +1526,16 @@ async function setupCallPeer() {
   if (!turnResponse.ok) {
     throw new Error("Metered TURN വിവരങ്ങൾ ലഭിച്ചില്ല (" + turnResponse.status + ")");
   }
-  const iceServers = await turnResponse.json();
-  if (!Array.isArray(iceServers) || iceServers.length === 0) {
+  const meteredIceServers = await turnResponse.json();
+  if (!Array.isArray(meteredIceServers) || meteredIceServers.length === 0) {
     throw new Error("Metered TURN ICE server പട്ടിക ശൂന്യമാണ്");
   }
-  callPC = new RTCPeerConnection({ iceServers });
+  // Keep a public STUN option as an additional route; Metered provides TURN relay.
+  const iceServers = [
+    ...meteredIceServers,
+    { urls: "stun:stun.l.google.com:19302" }
+  ];
+  callPC = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 8 });
   callRemoteStream = new MediaStream();
   callPC.ontrack = async event => {
     const incomingTracks = event.streams?.[0]?.getTracks?.() || [event.track];
@@ -1533,7 +1549,10 @@ async function setupCallPeer() {
     if (remoteVideo) {
       remoteVideo.srcObject = callRemoteStream;
       remoteVideo.muted = false;
-      remoteVideo.play().catch(error => console.warn("Remote video autoplay:", error.message));
+      remoteVideo.play().catch(error => {
+        console.warn("Remote video autoplay:", error.message);
+        setCallStatus("വീഡിയോ/ശബ്ദം തുടങ്ങാൻ സ്ക്രീനിൽ ഒരിക്കൽ തൊടുക");
+      });
     }
     if (remoteAudio) {
       remoteAudio.srcObject = callRemoteStream;
