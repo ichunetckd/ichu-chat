@@ -1514,6 +1514,9 @@ async function startCall(mode) {
   if (!peerId) return note("മറ്റേ അംഗത്തെ കണ്ടെത്താനായില്ല");
   const callId = crypto.randomUUID();
   currentCall = { id: callId, chatId: activeChat, peerId, mode, incoming: false };
+  // Play local ringback while the remote phone is ringing.
+  unlockCallTone();
+  startIncomingRingtone();
   try {
     callLocalStream = await navigator.mediaDevices.getUserMedia({
       audio: true, video: mode === "video"
@@ -1607,6 +1610,7 @@ async function handleCallSignal(row) {
   }
   if (!currentCall || row.call_id !== currentCall.id) return;
   if (row.signal_type === "answer" && callPC) {
+    stopIncomingRingtone();
     await callPC.setRemoteDescription(new RTCSessionDescription(row.payload.description));
     for (const candidate of queuedIceCandidates) await callPC.addIceCandidate(candidate);
     queuedIceCandidates = [];
