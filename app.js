@@ -1416,6 +1416,21 @@ function setCallStatus(message) {
 }
 function showCallPanel(show) {
   visible("callPanel", show);
+  if (!show) {
+    ["callSpeakerBtn","callMicBtn","callCameraBtn"].forEach(id => {
+      const button = $(id);
+      if (button) button.setAttribute("aria-pressed", "false");
+    });
+    if ($("callSpeakerBtn")) $("callSpeakerBtn").textContent = "🔊 ശബ്ദം ഓഫ്";
+    if ($("callMicBtn")) $("callMicBtn").textContent = "🎙️ മൈക്ക് ഓഫ്";
+    if ($("callCameraBtn")) $("callCameraBtn").textContent = "📷 ക്യാമറ ഓഫ്";
+  }
+}
+function updateCallControl(buttonId, pressed, onText, offText) {
+  const button = $(buttonId);
+  if (!button) return;
+  button.setAttribute("aria-pressed", pressed ? "true" : "false");
+  button.textContent = pressed ? onText : offText;
 }
 function closeCallMedia() {
   stopIncomingRingtone();
@@ -1433,6 +1448,32 @@ function closeCallMedia() {
   currentCall = null;
   showCallPanel(false);
 }
+document.addEventListener("click", event => {
+  const target = event.target.closest("#callSpeakerBtn, #callMicBtn, #callCameraBtn");
+  if (!target) return;
+  if (target.id === "callSpeakerBtn") {
+    const audio = $("remoteCallAudio");
+    if (!audio) return;
+    audio.muted = !audio.muted;
+    updateCallControl("callSpeakerBtn", audio.muted,
+      "🔇 ശബ്ദം ഓൺ", "🔊 ശബ്ദം ഓഫ്");
+  } else if (target.id === "callMicBtn") {
+    const tracks = callLocalStream?.getAudioTracks?.() || [];
+    if (!tracks.length) return;
+    const mute = tracks.some(track => track.enabled);
+    tracks.forEach(track => { track.enabled = !mute; });
+    updateCallControl("callMicBtn", mute,
+      "🎙️ മൈക്ക് ഓൺ", "🎙️ മൈക്ക് ഓഫ്");
+  } else if (target.id === "callCameraBtn") {
+    const tracks = callLocalStream?.getVideoTracks?.() || [];
+    if (!tracks.length) return;
+    const disable = tracks.some(track => track.enabled);
+    tracks.forEach(track => { track.enabled = !disable; });
+    updateCallControl("callCameraBtn", disable,
+      "📷 ക്യാമറ ഓൺ", "📷 ക്യാമറ ഓഫ്");
+  }
+});
+
 async function sendCallSignal(receiverId, callId, signalType, payload = null) {
   const { error } = await db.from("call_signals").insert({
     chat_id: currentCall?.chatId || activeChat,
