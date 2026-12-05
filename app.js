@@ -1335,6 +1335,7 @@ let callLocalStream = null;
 let callRemoteStream = null;
 let currentCall = null;
 const handledIncomingCallIds = new Set();
+const handledCallSignalIds = new Set();
 let queuedIceCandidates = [];
 let callToneContext = null;
 let callToneSource = null;
@@ -1571,6 +1572,13 @@ async function acceptIncomingCall(signal) {
 }
 async function handleCallSignal(row) {
   if (!me || !row || row.sender_id === me.id) return;
+  if (row.id != null && handledCallSignalIds.has(row.id)) return;
+  if (row.id != null) {
+    handledCallSignalIds.add(row.id);
+    if (handledCallSignalIds.size > 300) {
+      handledCallSignalIds.delete(handledCallSignalIds.values().next().value);
+    }
+  }
   if (row.signal_type === "offer") {
     if (handledIncomingCallIds.has(row.call_id)) return;
     handledIncomingCallIds.add(row.call_id);
@@ -1625,10 +1633,32 @@ async function handleCallSignal(row) {
   }
 }
 async function pollPendingCallOffers() {
-  if (!me || callSignalPollBusy || currentCall) return;
+  if (!me || callSignalPollBusy) return;
   callSignalPollBusy = true;
   try {
     const cutoff = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+
+    // If Realtime misses the answer event, recover the response for our active call.
+    if (currentCall && !currentCall.incoming) {
+      const { data: responses, error: responseError } = await db.from("call_signals")
+        .select("*")
+        .eq("receiver_id", me.id)
+        .eq("call_id", currentCall.id)
+        .in("signal_type", ["answer", "reject", "hangup", "busy"])
+        .gte("created_at", cutoff)
+        .order("created_at", { ascending: true })
+        .limit(10);
+      if (responseError) {
+        console.warn("Call response fallback check:", responseError.message);
+      } else {
+        for (const response of (responses || [])) {
+          await handleCallSignal(response);
+        }
+      }
+      return;
+    }
+
+    if (currentCall) return;
     const { data: pendingOffers, error } = await db.from("call_signals")
       .select("*")
       .eq("receiver_id", me.id)
@@ -1646,7 +1676,7 @@ async function pollPendingCallOffers() {
       }
     }
   } catch (error) {
-    console.warn("Call offer fallback:", error.message);
+    console.warn("Call signal fallback:", error.message);
   } finally {
     callSignalPollBusy = false;
   }
