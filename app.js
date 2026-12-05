@@ -1332,6 +1332,7 @@ let callPC = null;
 let callLocalStream = null;
 let callRemoteStream = null;
 let currentCall = null;
+const handledIncomingCallIds = new Set();
 let queuedIceCandidates = [];
 let callToneContext = null;
 let callToneSource = null;
@@ -1440,6 +1441,26 @@ async function sendCallSignal(receiverId, callId, signalType, payload = null) {
   });
   if (error) throw error;
 }
+async function waitForIceGatheringComplete(pc, timeoutMs = 10000) {
+  if (!pc || pc.iceGatheringState === "complete") return;
+  await new Promise(resolve => {
+    let finished = false;
+    const finish = () => {
+      if (finished) return;
+      finished = true;
+      clearTimeout(timer);
+      pc.removeEventListener("icegatheringstatechange", onStateChange);
+      resolve();
+    };
+    const onStateChange = () => {
+      if (pc.iceGatheringState === "complete") finish();
+    };
+    const timer = setTimeout(finish, timeoutMs);
+    pc.addEventListener("icegatheringstatechange", onStateChange);
+    onStateChange();
+  });
+}
+
 async function setupCallPeer() {
   callPC = new RTCPeerConnection({
     iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
@@ -1449,12 +1470,6 @@ async function setupCallPeer() {
     event.streams[0]?.getTracks().forEach(track => callRemoteStream.addTrack(track));
     if ($("remoteCallVideo")) $("remoteCallVideo").srcObject = callRemoteStream;
     if ($("remoteCallAudio")) $("remoteCallAudio").srcObject = callRemoteStream;
-  };
-  callPC.onicecandidate = event => {
-    if (event.candidate && currentCall) {
-      sendCallSignal(currentCall.peerId, currentCall.id, "ice", event.candidate.toJSON())
-        .catch(error => note("ICE: " + error.message));
-    }
   };
   callPC.onconnectionstatechange = () => {
     if (!callPC) return;
@@ -1486,7 +1501,10 @@ async function startCall(mode) {
     await setupCallPeer();
     const offer = await callPC.createOffer();
     await callPC.setLocalDescription(offer);
-    await sendCallSignal(peerId, callId, "offer", { description: offer, mode });
+    await waitForIceGatheringComplete(callPC);
+    await sendCallSignal(peerId, callId, "offer", {
+      description: callPC.localDescription.toJSON(), mode
+    });
   } catch (error) {
     closeCallMedia();
     note(callText("permission") + ": " + error.message);
@@ -1512,7 +1530,10 @@ async function acceptIncomingCall(signal) {
     queuedIceCandidates = [];
     const answer = await callPC.createAnswer();
     await callPC.setLocalDescription(answer);
-    await sendCallSignal(row.sender_id, row.call_id, "answer", { description: answer });
+    await waitForIceGatheringComplete(callPC);
+    await sendCallSignal(row.sender_id, row.call_id, "answer", {
+      description: callPC.localDescription.toJSON()
+    });
   } catch (error) {
     try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
     closeCallMedia();
@@ -1522,6 +1543,11 @@ async function acceptIncomingCall(signal) {
 async function handleCallSignal(row) {
   if (!me || !row || row.sender_id === me.id) return;
   if (row.signal_type === "offer") {
+    if (handledIncomingCallIds.has(row.call_id)) return;
+    handledIncomingCallIds.add(row.call_id);
+    if (handledIncomingCallIds.size > 100) {
+      handledIncomingCallIds.delete(handledIncomingCallIds.values().next().value);
+    }
     if (currentCall) {
       try {
         currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id };
@@ -1582,6 +1608,28 @@ async function startCallSignals() {
     .subscribe(status => {
       if (status === "CHANNEL_ERROR") note("കോൾ സേവനം ബന്ധിപ്പിക്കാനായില്ല");
     });
+
+  // If the app was closed when the push arrived, recover a recent unanswered offer.
+  const cutoff = new Date(Date.now() - 3 * 60 * 1000).toISOString();
+  const { data: pendingOffers, error } = await db.from("call_signals")
+    .select("*")
+    .eq("receiver_id", me.id)
+    .eq("signal_type", "offer")
+    .gte("created_at", cutoff)
+    .order("created_at", { ascending: true })
+    .limit(5);
+  if (error) {
+    console.warn("Pending call lookup:", error.message);
+    return;
+  }
+  for (const offer of (pendingOffers || [])) {
+    if (!currentCall) {
+      await handleCallSignal(offer).catch(error => {
+        console.error("Pending call:", error);
+        note("പഴയ കോൾ തുറക്കാനായില്ല: " + error.message);
+      });
+    }
+  }
 }
 async function endCall() {
   if (currentCall) {
