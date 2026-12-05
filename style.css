@@ -1080,6 +1080,9 @@ input:focus { border-color: var(--wa-green); background: white; }
 .call-action-btn { font-size:17px; min-width:34px; padding:6px; }
 .call-panel { position:absolute; z-index:30; inset:68px 12px 92px; border-radius:16px; background:#102a27; color:#fff; padding:16px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; box-shadow:0 8px 30px #0005; }
 .call-panel.hidden { display:none !important; }
+.call-controls { display:flex; flex-wrap:wrap; justify-content:center; gap:8px; width:100%; }
+.call-control-btn { border:1px solid #ffffff55; border-radius:24px; padding:10px 12px; background:#24534d; color:#fff; font-weight:600; font-size:13px; }
+.call-control-btn[aria-pressed="true"] { background:#d32f2f; }
 .call-panel-title { font-weight:700; text-align:center; }
 .call-remote-video { width:100%; max-height:58%; object-fit:contain; border-radius:12px; background:#000; }
 .call-local-video { position:absolute; width:100px; height:140px; right:24px; top:55px; object-fit:cover; border:2px solid white; border-radius:10px; background:#000; }
