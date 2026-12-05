@@ -1506,9 +1506,20 @@ async function waitForIceGatheringComplete(pc, timeoutMs = 10000) {
 }
 
 async function setupCallPeer() {
-  callPC = new RTCPeerConnection({
-    iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
-  });
+  // Fetch this credential's ICE server list from Metered.
+  // This is a credential-scoped API key, not the account Secret Key.
+  const turnResponse = await fetch(
+    "https://ichuchat.metered.live/api/v1/turn/credentials?apiKey=50fa6b7adec102b9b213ff97f52e406b66f1",
+    { cache: "no-store" }
+  );
+  if (!turnResponse.ok) {
+    throw new Error("Metered TURN വിവരങ്ങൾ ലഭിച്ചില്ല (" + turnResponse.status + ")");
+  }
+  const iceServers = await turnResponse.json();
+  if (!Array.isArray(iceServers) || iceServers.length === 0) {
+    throw new Error("Metered TURN ICE server പട്ടിക ശൂന്യമാണ്");
+  }
+  callPC = new RTCPeerConnection({ iceServers });
   callRemoteStream = new MediaStream();
   callPC.ontrack = async event => {
     const incomingTracks = event.streams?.[0]?.getTracks?.() || [event.track];
