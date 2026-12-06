@@ -199,11 +199,14 @@
 
       <!-- SETTINGS / MANAGEMENT -->
       <section id="settingsScreen" class="settings-screen hidden">
-        <div class="settings-heading">
-          <button id="settingsBackBtn" class="icon-btn" aria-label="Back">←</button>
-          <div><h2 data-i18n="settings">Settings</h2><small data-i18n="settingsSubtitle">ICHU CHAT നിയന്ത്രണങ്ങൾ</small></div>
+        <div class="settings-hero">
+          <button id="settingsBackBtn" class="settings-back" aria-label="Back">←</button>
+          <div class="settings-hero-mark">I</div>
+          <div class="settings-hero-copy"><span>ICHUNETCKD · CONTROL CENTRE</span><h2 data-i18n="settings">Settings</h2><p data-i18n="settingsSubtitle">ICHU CHAT നിയന്ത്രണങ്ങൾ</p></div>
+          <div class="settings-hero-glow"></div>
         </div>
-        <div class="settings-section language-settings">
+        <div class="settings-intro"><span class="settings-intro-dot"></span> നിങ്ങളുടെ അക്കൗണ്ടും ആപ്പ് അനുഭവവും ഒരിടത്ത് നിയന്ത്രിക്കാം</div>
+        <div class="settings-section language-settings"><div class="settings-card-icon">🌐</div><div class="settings-card-copy">
           <h3 data-i18n="languageTitle">🌐 ഭാഷ / Language</h3>
           <p data-i18n="languageHelp">ആപ്പിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക.</p>
           <label for="appLanguage" data-i18n="chooseLanguage">App Language</label>
@@ -214,13 +217,12 @@
             <option value="hi">हिन्दी</option>
             <option value="ur">اردو</option>
           </select>
-          <small data-i18n="translationNote">സന്ദേശങ്ങൾ വിവർത്തനം ചെയ്യാൻ ഓരോ സന്ദേശത്തിന്റെയും Translate അമർത്തുക.</small>
+          <small data-i18n="translationNote">സന്ദേശങ്ങൾ വിവർത്തനം ചെയ്യാൻ ഓരോ സന്ദേശത്തിന്റെയും Translate അമർത്തുക.</small></div>
         </div>
-        <div class="settings-section privacy-settings">
-          <h3>🔒 സ്വകാര്യത / Privacy</h3>
+        <div class="settings-section privacy-settings"><div class="settings-card-heading"><div class="settings-card-icon">🔐</div><div><span class="settings-kicker">ACCOUNT CONTROL</span><h3>സ്വകാര്യത <small>/ PRIVACY</small></h3></div></div>
           <p>നിങ്ങളുടെ ഓൺലൈൻ വിവരങ്ങളും സന്ദേശം വായിച്ചതിന്റെ അടയാളവും നിയന്ത്രിക്കാം.</p>
-          <label class="privacy-option"><input id="privacyLastSeen" type="checkbox" checked> <span><b>Last Seen / Online</b><small>ഓഫ് ചെയ്താൽ മറ്റുള്ളവർക്ക് നിങ്ങളുടെ Online, Last Seen വിവരം കാണില്ല.</small></span></label>
-          <label class="privacy-option"><input id="privacyReadReceipts" type="checkbox" checked> <span><b>Read Receipts</b><small>ഓഫ് ചെയ്താൽ നിങ്ങൾ സന്ദേശം വായിച്ചതിന്റെ നീല ടിക്ക് മറ്റുള്ളവർക്ക് കാണിക്കില്ല.</small></span></label>
+          <label class="privacy-option"><span class="privacy-option-copy"><b>Last Seen &amp; Online</b><small>നിങ്ങളുടെ ഓൺലൈൻ നിലയും അവസാനമായി കണ്ട സമയവും</small></span><input id="privacyLastSeen" type="checkbox" checked><i class="privacy-switch"></i></label>
+          <label class="privacy-option"><span class="privacy-option-copy"><b>Read Receipts</b><small>നിങ്ങൾ സന്ദേശം വായിച്ചതിന്റെ നീല ടിക്ക്</small></span><input id="privacyReadReceipts" type="checkbox" checked><i class="privacy-switch"></i></label>
         </div>
         <div class="settings-section brand-about">
           <div class="about-mark">I</div>
