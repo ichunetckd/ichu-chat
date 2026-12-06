@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="ICHU CHAT">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261206-brandclean1">
+  <link rel="stylesheet" href="style.css?v=20261206-langfix1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -94,17 +94,17 @@
 
         <div id="statusTab" class="tab-content hidden">
           <div class="status-page-heading">
-            <div><div class="section-heading">സ്റ്റാറ്റസ്</div><small>ഫോട്ടോ, വീഡിയോ, എഴുത്ത് · 24 മണിക്കൂർ</small></div>
-            <button id="addStatusBtn" class="primary-btn status-add-main">＋ സ്റ്റാറ്റസ് ചേർക്കുക</button>
+            <div><div class="section-heading" data-i18n="statusHeading">സ്റ്റാറ്റസ്</div><small data-i18n="statusMediaHelp">ഫോട്ടോ, വീഡിയോ, എഴുത്ത് · 24 മണിക്കൂർ</small></div>
+            <button id="addStatusBtn" class="primary-btn status-add-main" data-i18n="addStatus">＋ സ്റ്റാറ്റസ് ചേർക്കുക</button>
           </div>
           <div class="status-create-options">
-            <button type="button" data-open-status="text"><span>✍️</span><b>എഴുത്ത്</b><small>നിറമുള്ള പശ്ചാത്തലം</small></button>
-            <button type="button" data-open-status="image"><span>📷</span><b>ഫോട്ടോ</b><small>ക്യാമറ / ഗാലറി</small></button>
-            <button type="button" data-open-status="video"><span>🎬</span><b>വീഡിയോ</b><small>വീഡിയോ പങ്കിടുക</small></button>
+            <button type="button" data-open-status="text"><span>✍️</span><b data-i18n="writeStatus">എഴുത്ത്</b><small data-i18n="coloredBackground">നിറമുള്ള പശ്ചാത്തലം</small></button>
+            <button type="button" data-open-status="image"><span>📷</span><b data-i18n="photoStatus">ഫോട്ടോ</b><small data-i18n="cameraGallery">ക്യാമറ / ഗാലറി</small></button>
+            <button type="button" data-open-status="video"><span>🎬</span><b data-i18n="videoStatus">വീഡിയോ</b><small data-i18n="shareVideo">വീഡിയോ പങ്കിടുക</small></button>
           </div>
           <input id="statusImageInput" type="file" accept="image/*" hidden>
           <input id="statusVideoInput" type="file" accept="video/*" hidden>
-          <div class="section-heading status-recent-heading">പുതിയ സ്റ്റാറ്റസുകൾ</div>
+          <div class="section-heading status-recent-heading" data-i18n="recentStatuses">പുതിയ സ്റ്റാറ്റസുകൾ</div>
           <div id="statusList"></div>
         </div>
 
@@ -112,25 +112,25 @@
 
       <div id="statusComposer" class="status-composer hidden" role="dialog" aria-modal="true" aria-label="Create status">
         <div class="status-composer-card">
-          <div class="status-composer-header"><b>പുതിയ സ്റ്റാറ്റസ്</b><button id="closeStatusComposerBtn" type="button" aria-label="Close">×</button></div>
+          <div class="status-composer-header"><b data-i18n="newStatus">പുതിയ സ്റ്റാറ്റസ്</b><button id="closeStatusComposerBtn" type="button" aria-label="Close">×</button></div>
           <div class="status-mode-tabs">
             <button type="button" data-status-mode="text" class="active">✍️ എഴുത്ത്</button>
             <button type="button" data-status-mode="image">📷 ഫോട്ടോ</button>
             <button type="button" data-status-mode="video">🎬 വീഡിയോ</button>
           </div>
-          <p id="statusComposerHint">നിറമുള്ള പശ്ചാത്തലത്തിൽ നിങ്ങളുടെ സന്ദേശം എഴുതാം</p>
+          <p id="statusComposerHint" data-i18n="statusHint">നിറമുള്ള പശ്ചാത്തലത്തിൽ നിങ്ങളുടെ സന്ദേശം എഴുതാം</p>
           <div id="statusTextWrap">
-            <div id="statusTextPreview" class="status-text-preview">നിങ്ങളുടെ സ്റ്റാറ്റസ് ഇവിടെ കാണാം</div>
-            <textarea id="statusComposerText" maxlength="700" rows="4" placeholder="എന്താണ് മനസ്സിലുള്ളത്?"></textarea>
+            <div id="statusTextPreview" class="status-text-preview" data-i18n="statusPreview">നിങ്ങളുടെ സ്റ്റാറ്റസ് ഇവിടെ കാണാം</div>
+            <textarea id="statusComposerText" maxlength="700" rows="4" placeholder="എന്താണ് മനസ്സിലുള്ളത്?" data-i18n-placeholder="statusPlaceholder"></textarea>
             <div id="statusTextTools" class="status-color-options">
               <button type="button" data-status-color="#075e54" style="background:#075e54" aria-label="Background color 1"></button><button type="button" data-status-color="#6b3fa0" style="background:#6b3fa0" aria-label="Background color 2"></button><button type="button" data-status-color="#c0395b" style="background:#c0395b" aria-label="Background color 3"></button><button type="button" data-status-color="#d35400" style="background:#d35400" aria-label="Background color 4"></button><button type="button" data-status-color="#2471a3" style="background:#2471a3" aria-label="Background color 5"></button><button type="button" data-status-color="#34495e" style="background:#34495e" aria-label="Background color 6"></button><button type="button" data-status-color="#17202a" style="background:#17202a" aria-label="Background color 7"></button><button type="button" data-status-color="#8e6e24" style="background:#8e6e24" aria-label="Background color 8"></button>
             </div>
           </div>
           <div id="statusFilePreview" class="status-file-preview"></div>
-          <label id="statusCaptionWrap" class="status-caption-wrap hidden">ക്യാപ്ഷൻ (ആവശ്യമെങ്കിൽ)
-            <textarea id="statusCaption" maxlength="300" rows="2" placeholder="ഒരു കുറിപ്പ് ചേർക്കാം…"></textarea>
+          <label id="statusCaptionWrap" class="status-caption-wrap hidden"><span data-i18n="captionOptional">ക്യാപ്ഷൻ (ആവശ്യമെങ്കിൽ)</span>
+            <textarea id="statusCaption" maxlength="300" rows="2" placeholder="ഒരു കുറിപ്പ് ചേർക്കാം…" data-i18n-placeholder="captionPlaceholder"></textarea>
           </label>
-          <div class="status-composer-footer"><button id="cancelStatusComposerBtn" type="button" class="secondary-btn">റദ്ദാക്കുക</button><button id="publishStatusBtn" type="button" class="primary-btn">സ്റ്റാറ്റസ് പങ്കിടുക</button></div>
+          <div class="status-composer-footer"><button id="cancelStatusComposerBtn" type="button" class="secondary-btn" data-i18n="cancel">റദ്ദാക്കുക</button><button id="publishStatusBtn" type="button" class="primary-btn" data-i18n="publishStatus">സ്റ്റാറ്റസ് പങ്കിടുക</button></div>
         </div>
       </div>
       <div id="statusViewer" class="status-viewer hidden" role="dialog" aria-modal="true" aria-label="View status">
@@ -174,7 +174,7 @@
           <div class="settings-hero-copy"><span>ICHUNETCKD · CONTROL CENTRE</span><h2 data-i18n="settings">Settings</h2><p data-i18n="settingsSubtitle">ICHU CHAT നിയന്ത്രണങ്ങൾ</p></div>
           <div class="settings-hero-glow"></div>
         </div>
-        <div class="settings-intro"><span class="settings-intro-dot"></span> നിങ്ങളുടെ അക്കൗണ്ടും ആപ്പ് അനുഭവവും ഒരിടത്ത് നിയന്ത്രിക്കാം</div>
+        <div class="settings-intro"><span class="settings-intro-dot"></span> <span data-i18n="settingsIntro">നിങ്ങളുടെ അക്കൗണ്ടും ആപ്പ് അനുഭവവും ഒരിടത്ത് നിയന്ത്രിക്കാം</span></div>
         <div class="settings-section language-settings"><div class="settings-card-icon">🌐</div><div class="settings-card-copy">
           <h3 data-i18n="languageTitle">🌐 ഭാഷ / Language</h3>
           <p data-i18n="languageHelp">ആപ്പിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക.</p>
@@ -188,10 +188,10 @@
           </select>
           <small data-i18n="translationNote">സന്ദേശങ്ങൾ വിവർത്തനം ചെയ്യാൻ ഓരോ സന്ദേശത്തിന്റെയും Translate അമർത്തുക.</small></div>
         </div>
-        <div class="settings-section privacy-settings"><div class="settings-card-heading"><div class="settings-card-icon">🔐</div><div><span class="settings-kicker">ACCOUNT CONTROL</span><h3>സ്വകാര്യത <small>/ PRIVACY</small></h3></div></div>
-          <p>നിങ്ങളുടെ ഓൺലൈൻ വിവരങ്ങളും സന്ദേശം വായിച്ചതിന്റെ അടയാളവും നിയന്ത്രിക്കാം.</p>
-          <label class="privacy-option"><span class="privacy-option-copy"><b>Last Seen &amp; Online</b><small>നിങ്ങളുടെ ഓൺലൈൻ നിലയും അവസാനമായി കണ്ട സമയവും</small></span><input id="privacyLastSeen" type="checkbox" checked><i class="privacy-switch"></i></label>
-          <label class="privacy-option"><span class="privacy-option-copy"><b>Read Receipts</b><small>നിങ്ങൾ സന്ദേശം വായിച്ചതിന്റെ നീല ടിക്ക്</small></span><input id="privacyReadReceipts" type="checkbox" checked><i class="privacy-switch"></i></label>
+        <div class="settings-section privacy-settings"><div class="settings-card-heading"><div class="settings-card-icon">🔐</div><div><span class="settings-kicker" data-i18n="accountControl">ACCOUNT CONTROL</span><h3 data-i18n="privacyTitle">സ്വകാര്യത / PRIVACY</h3></div></div>
+          <p data-i18n="privacyHelp">നിങ്ങളുടെ ഓൺലൈൻ വിവരങ്ങളും സന്ദേശം വായിച്ചതിന്റെ അടയാളവും നിയന്ത്രിക്കാം.</p>
+          <label class="privacy-option"><span class="privacy-option-copy"><b data-i18n="lastSeen">Last Seen &amp; Online</b><small data-i18n="lastSeenHelp">നിങ്ങളുടെ ഓൺലൈൻ നിലയും അവസാനമായി കണ്ട സമയവും</small></span><input id="privacyLastSeen" type="checkbox" checked><i class="privacy-switch"></i></label>
+          <label class="privacy-option"><span class="privacy-option-copy"><b data-i18n="readReceipts">Read Receipts</b><small data-i18n="readReceiptsHelp">നിങ്ങൾ സന്ദേശം വായിച്ചതിന്റെ നീല ടിക്ക്</small></span><input id="privacyReadReceipts" type="checkbox" checked><i class="privacy-switch"></i></label>
         </div>
         <div class="settings-section brand-about">
           <div class="about-mark">I</div>
@@ -224,8 +224,8 @@
           <h3 data-i18n="myProfile">My Profile</h3>
           <div id="profileInfo"></div>
           <div class="push-notification-tools">
-            <button id="enablePushBtn" type="button" class="primary-btn">🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക</button>
-            <small id="pushStatus" role="status">ഫോൺ അടച്ചിരിക്കുമ്പോൾ അറിയിപ്പ് ലഭിക്കാൻ ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക.</small>
+            <button id="enablePushBtn" type="button" class="primary-btn" data-i18n="pushEnable">🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക</button>
+            <small id="pushStatus" role="status" data-i18n="pushHelp">ഫോൺ അടച്ചിരിക്കുമ്പോൾ അറിയിപ്പ് ലഭിക്കാൻ ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക.</small>
           </div>
           <div class="profile-photo-tools">
             <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
@@ -259,11 +259,11 @@
           <div class="group-photo-settings">
             <div id="groupPhotoPreview" class="group-photo-preview">👥</div>
             <div class="group-photo-actions">
-              <b>ഗ്രൂപ്പ് ഫോട്ടോ</b>
+              <b data-i18n="groupPhoto">ഗ്രൂപ്പ് ഫോട്ടോ</b>
               <input id="groupPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-              <button id="changeGroupPhotoBtn" type="button" class="secondary-btn">ഫോട്ടോ മാറ്റുക</button>
-              <button id="removeGroupPhotoBtn" type="button" class="secondary-btn">ഫോട്ടോ നീക്കം ചെയ്യുക</button>
-              <small>JPG, PNG അല്ലെങ്കിൽ WebP · പരമാവധി 3 MB</small>
+              <button id="changeGroupPhotoBtn" type="button" class="secondary-btn" data-i18n="changeGroupPhoto">ഫോട്ടോ മാറ്റുക</button>
+              <button id="removeGroupPhotoBtn" type="button" class="secondary-btn" data-i18n="removeGroupPhoto">ഫോട്ടോ നീക്കം ചെയ്യുക</button>
+              <small data-i18n="groupPhotoLimit">JPG, PNG അല്ലെങ്കിൽ WebP · പരമാവധി 3 MB</small>
             </div>
           </div>
           <div class="group-info-title">
@@ -277,7 +277,7 @@
           <div id="groupMemberList"></div>
           <button id="leaveGroupBtn" type="button" class="secondary-btn" data-i18n="leaveGroup">Leave Group</button>
         </section>
-        <div class="chat-message-search"><input id="messageSearchInput" type="search" placeholder="ഈ ചാറ്റിൽ സന്ദേശം തിരയുക" aria-label="Search messages in this chat"></div>
+        <div class="chat-message-search"><input id="messageSearchInput" type="search" placeholder="ഈ ചാറ്റിൽ സന്ദേശം തിരയുക" data-i18n-placeholder="searchThisChat" aria-label="Search messages in this chat"></div>
         <div id="messages" class="messages"></div>
         <section id="callPanel" class="call-panel hidden" aria-live="polite">
           <div class="call-panel-title">ICHU CHAT · <span id="callStatus">Connecting...</span></div>
@@ -336,7 +336,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261206-privacy2"></script>
+<script defer src="app.js?v=20261206-langfix1"></script>
 </body>
  </html>
  
