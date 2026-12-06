@@ -1752,3 +1752,15 @@ main{padding-bottom:88px}
 .ichu-location-card span,.ichu-shared-contact span{display:flex;flex-direction:column;gap:3px}
 .ichu-location-card small,.ichu-shared-contact small{font-size:11px;color:#647b72}
 .ichu-shared-contact a{margin-left:auto;color:#087b5b;font-weight:700}
+
+/* Simple three-field poll composer */
+.poll-composer{position:fixed;inset:0;z-index:10060;display:flex;align-items:center;justify-content:center;padding:18px;background:#07182dcc;backdrop-filter:blur(5px)}
+.poll-composer.hidden{display:none!important}
+.poll-composer-card{display:grid;gap:9px;width:min(100%,390px);max-height:90vh;overflow:auto;padding:22px 18px;border:1px solid #e1ece6;border-radius:20px;background:#fff;box-shadow:0 22px 65px #061b3444}
+.poll-composer-card h3{margin:0 0 5px;color:#075e54;font-size:19px}
+.poll-composer-card label{margin-top:4px;color:#294b40;font-size:13px;font-weight:700}
+.poll-composer-card label small{color:#82918b;font-weight:400}
+.poll-composer-card input{width:100%;min-height:44px;padding:10px 12px;border:1px solid #d7e4dd;border-radius:10px;background:#fbfdfc;color:#173b30;font:inherit;outline:none}
+.poll-composer-card input:focus{border-color:#25a879;box-shadow:0 0 0 3px #25a87920}
+.poll-composer-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:10px}
+.poll-composer-actions button{min-height:42px;padding:9px 14px;border-radius:10px}
