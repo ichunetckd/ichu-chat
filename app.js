@@ -1473,9 +1473,10 @@ async function syncDeviceContacts(contacts, save = true) {
   const unique = new Map();
   for (const contact of contacts || []) {
     const phone = normalizeContactPhone(contact.phone);
-    if (!phone || phone === normalizeContactPhone(me.phone)) continue;
+    const name = String(contact.name || "").trim();
+    if (!phone || !name || phone === normalizeContactPhone(me.phone)) continue;
     const key = phone;
-    if (!unique.has(key)) unique.set(key, { name: String(contact.name || "").trim(), phone });
+    if (!unique.has(key)) unique.set(key, { name, phone });
   }
   if (!unique.size) return note("തിരയാൻ സാധുവായ കോൺടാക്ട് നമ്പറുകൾ ലഭിച്ചില്ല.");
   if (save) {
@@ -1523,7 +1524,7 @@ async function syncDeviceContacts(contacts, save = true) {
     return;
   }
   list.innerHTML = matches.map(item => {
-    const displayName = item.name || item.profile.full_name || "ICHU CHAT അംഗം";
+    const displayName = item.name;
     return `<button type="button" class="synced-contact-row" data-contact-phone="${esc(item.phone)}">
       ${avatarMarkup(item.profile.avatar_url, displayName, "list-avatar")}
       <span class="synced-contact-copy"><b>${esc(displayName)}</b><small>${esc(item.profile.full_name || "ICHU CHAT അംഗം")} · ${esc(item.phone)}</small></span>
