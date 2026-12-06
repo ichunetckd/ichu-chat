@@ -1656,3 +1656,8 @@ main{padding-bottom:88px}
 .topbar .header-actions{position:relative;z-index:2;margin-left:auto;flex:0 0 auto}
 .topbar .header-actions .icon-btn{position:relative;z-index:2}
 @media(max-width:360px){.topbar .brand-wordmark h2{font-size:17px;letter-spacing:.7px}.topbar{padding-left:9px;padding-right:9px}}
+
+
+/* Ensure the account profile card is always visible at the top of Settings. */
+#settingsScreen #profileTab.profile-settings{display:block!important;visibility:visible!important;opacity:1!important;position:relative;order:-1;}
+#settingsScreen #profileTab.profile-settings h3{display:block!important;color:#173653;font-size:17px;font-weight:800;margin:0 0 12px;}
