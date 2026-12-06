@@ -22,6 +22,7 @@ let forwardingMessageId = null;
 let registering = false;
 let onlineChannel = null;
 let onlineUserIds = new Set();
+let lastSeenTimer = null;
 let voiceRecorder = null;
 let voiceStream = null;
 let voiceChunks = [];
@@ -84,8 +85,12 @@ async function loadChatHeaderAvatar(chatId, type) {
   if (error) return;
   const otherId = (rows || []).map(x => x.user_id).find(id => id !== me.id);
   if (!otherId) return;
-  const { data: profile } = await db.from("profiles").select("id,full_name,avatar_url").eq("id", otherId).maybeSingle();
+  const { data: profile } = await db.from("profiles").select("id,full_name,avatar_url,last_seen").eq("id", otherId).maybeSingle();
   if (!profile) return;
+  const subtitle = $("chatSubtitle");
+  if (subtitle) subtitle.textContent = onlineUserIds.has(otherId)
+    ? (appLanguage === "ml" ? "ഓൺലൈൻ" : "Online")
+    : formatLastSeen(profile.last_seen);
   const safeUrl = safeAvatarUrl(profile.avatar_url);
   button.innerHTML = avatarMarkup(safeUrl, profile.full_name, "chat-header-avatar-image");
   if (safeUrl) button.dataset.viewPhoto = safeUrl;
@@ -105,6 +110,28 @@ function formatChatTime(value) {
     : date.toLocaleDateString([], { day: "2-digit", month: "short" });
 }
 
+function formatLastSeen(value) {
+  if (!value) return appLanguage === "ml" ? "അവസാനം കണ്ട സമയം ലഭ്യമല്ല" : "Last seen unavailable";
+  const seconds = Math.max(0, Math.floor((Date.now() - new Date(value).getTime()) / 1000));
+  if (!Number.isFinite(seconds)) return appLanguage === "ml" ? "അവസാനം കണ്ട സമയം ലഭ്യമല്ല" : "Last seen unavailable";
+  if (seconds < 60) return appLanguage === "ml" ? "ഇപ്പോൾ അടുത്തിടെ കണ്ടു" : "Last seen just now";
+  if (seconds < 3600) {
+    const n = Math.floor(seconds / 60);
+    return appLanguage === "ml" ? n + " മിനിറ്റ് മുമ്പ് കണ്ടു" : "Last seen " + n + " min ago";
+  }
+  if (seconds < 86400) {
+    const n = Math.floor(seconds / 3600);
+    return appLanguage === "ml" ? n + " മണിക്കൂർ മുമ്പ് കണ്ടു" : "Last seen " + n + " hr ago";
+  }
+  return (appLanguage === "ml" ? "അവസാനം കണ്ടത് " : "Last seen ") + new Date(value).toLocaleString();
+}
+
+async function updateLastSeen() {
+  if (!me) return;
+  const { error } = await db.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", me.id);
+  if (error) console.warn("Last seen update:", error.message);
+}
+
 async function startPresence() {
   if (!me) return;
   if (onlineChannel) await db.removeChannel(onlineChannel);
@@ -116,6 +143,7 @@ async function startPresence() {
       const state = onlineChannel?.presenceState?.() || {};
       onlineUserIds = new Set(Object.keys(state));
       if (me && $("chatList")) loadChats();
+      if (me && activeChat && activeChatType === "private") loadChatHeaderAvatar(activeChat, "private");
     })
     .subscribe(async status => {
       if (status === "SUBSCRIBED" && onlineChannel) {
@@ -123,6 +151,9 @@ async function startPresence() {
           user_id: me.id,
           online_at: new Date().toISOString()
         });
+        await updateLastSeen();
+        if (lastSeenTimer) clearInterval(lastSeenTimer);
+        lastSeenTimer = setInterval(updateLastSeen, 60000);
       }
     });
 }
@@ -349,6 +380,9 @@ async function login() {
 
 
 async function logout() {
+  await updateLastSeen();
+  if (lastSeenTimer) clearInterval(lastSeenTimer);
+  lastSeenTimer = null;
   if (realtime) await db.removeChannel(realtime);
   realtime = null;
   if (onlineChannel) await db.removeChannel(onlineChannel);
@@ -2541,8 +2575,14 @@ async function startApp() {
 }
 
 startApp();
-   
 
+// Keep the last-seen timestamp fresh while active and update it when leaving the page.
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "hidden") updateLastSeen();
+});
+window.addEventListener("pagehide", () => {
+  if (me) db.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", me.id);
+});
 
 /* PWA SERVICE WORKER */
 if ("serviceWorker" in navigator) {
