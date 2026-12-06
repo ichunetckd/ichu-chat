@@ -506,10 +506,7 @@ async function loadMessages() {
     const sender = bySender[m.sender_id];
     const name = m.sender_id === me.id ? t("you") : (sender?.full_name || t("member"));
     let body = esc(m.content);
-    let tools = `<div class="message-tools">
-      <button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>
-      <button type="button" data-react="${m.id}">❤️</button>
-    </div>`;
+    let tools = "";
     if (m.message_type === "audio") {
       const path = String(m.content || "");
       if (!path.startsWith(String(m.chat_id) + "/") || path.includes("..")) {
@@ -522,13 +519,42 @@ async function loadMessages() {
           : '<span class="voice-unavailable">Audio could not be loaded</span>';
         if (signedError) console.warn("Voice signed URL:", signedError.message);
       }
-      tools = `<div class="message-tools"><button type="button" data-react="${m.id}">❤️</button></div>`;
+    } else if (["image", "video", "file"].includes(m.message_type)) {
+      const path = String(m.content || "");
+      const parts = path.split("/");
+      const validPath = parts.length >= 3 && parts[1] === String(m.chat_id)
+        && /^[0-9a-f-]{36}$/i.test(parts[0]) && !parts.some(part => !part || part === "." || part === "..");
+      if (!validPath) {
+        body = '<span class="voice-unavailable">Attachment unavailable</span>';
+      } else {
+        const { data: signed, error: signedError } = await db.storage
+          .from("ichu-media").createSignedUrl(path, 3600);
+        if (!signed?.signedUrl) {
+          body = '<span class="voice-unavailable">Attachment could not be loaded</span>';
+          if (signedError) console.warn("Attachment signed URL:", signedError.message);
+        } else {
+          const url = esc(signed.signedUrl);
+          const fileName = esc(parts[parts.length - 1].replace(/^\d+_/, "") || "Attachment");
+          if (m.message_type === "image") {
+            body = `<a class="chat-image-link" href="${url}" target="_blank" rel="noopener noreferrer"><img class="chat-attachment-image" src="${url}" alt="${fileName}" loading="lazy"></a>`;
+          } else if (m.message_type === "video") {
+            body = `<video class="chat-attachment-video" controls playsinline preload="metadata" src="${url}"></video>`;
+          } else {
+            body = `<a class="chat-file-link" href="${url}" target="_blank" rel="noopener noreferrer" download="${fileName}">📎 <span>${fileName}</span></a>`;
+          }
+        }
+      }
     }
+
+    if (m.message_type === "text") {
+      tools = `<button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>`;
+    }
+    tools += `<button type="button" data-react="${m.id}">❤️</button>`;
     return `<div class="message ${m.sender_id === me.id ? "mine" : ""}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
       <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()}</small>
       <div>${body}</div>
-      ${tools}</div></div>`;
+      <div class="message-tools">${tools}</div></div></div>`;
   }));
   box.innerHTML = rendered.join("");
   box.scrollTop = box.scrollHeight;
@@ -552,6 +578,77 @@ async function sendMessage(e) {
 
   input.value = "";
   await loadMessages();
+}
+
+const MAX_CHAT_FILE_BYTES = 20 * 1024 * 1024;
+const CHAT_FILE_TYPES = {
+  "image/jpeg": { type: "image", extensions: ["jpg", "jpeg"] },
+  "image/png": { type: "image", extensions: ["png"] },
+  "image/webp": { type: "image", extensions: ["webp"] },
+  "image/gif": { type: "image", extensions: ["gif"] },
+  "video/mp4": { type: "video", extensions: ["mp4"] },
+  "video/webm": { type: "video", extensions: ["webm"] },
+  "video/quicktime": { type: "video", extensions: ["mov"] },
+  "application/pdf": { type: "file", extensions: ["pdf"] },
+  "text/plain": { type: "file", extensions: ["txt"] },
+  "text/csv": { type: "file", extensions: ["csv"] },
+  "application/msword": { type: "file", extensions: ["doc"] },
+  "application/vnd.openxmlformats-officedocument.wordprocessingml.document": { type: "file", extensions: ["docx"] },
+  "application/vnd.ms-excel": { type: "file", extensions: ["xls"] },
+  "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet": { type: "file", extensions: ["xlsx"] },
+  "application/vnd.ms-powerpoint": { type: "file", extensions: ["ppt"] },
+  "application/vnd.openxmlformats-officedocument.presentationml.presentation": { type: "file", extensions: ["pptx"] }
+};
+
+function safeAttachmentName(name) {
+  const cleaned = String(name || "attachment")
+    .normalize("NFKD")
+    .replace(/[^a-zA-Z0-9._-]+/g, "_")
+    .replace(/^\.+/, "")
+    .replace(/\.{2,}/g, ".")
+    .slice(0, 90);
+  return cleaned || "attachment";
+}
+
+async function uploadChatAttachment(file) {
+  if (!me || !activeChat || !file) return;
+  const spec = CHAT_FILE_TYPES[file.type];
+  if (!spec) return note("ഈ ഫയൽ തരം പിന്തുണയ്ക്കുന്നില്ല. ചിത്രം, വീഡിയോ, PDF, Word, Excel, PowerPoint ഫയലുകൾ തിരഞ്ഞെടുക്കുക.");
+  if (file.size > MAX_CHAT_FILE_BYTES) return note("ഫയൽ 20 MB-ൽ കൂടുതലാണ്. ചെറിയ ഫയൽ തിരഞ്ഞെടുക്കുക.");
+  if (file.size <= 0) return note("ശൂന്യമായ ഫയൽ അയയ്ക്കാനാവില്ല.");
+
+  const chatId = activeChat;
+  const button = $("attachFileBtn");
+  if (button) button.disabled = true;
+  note("ഫയൽ അപ്‌ലോഡ് ചെയ്യുന്നു…");
+
+  const path = me.id + "/" + chatId + "/" + Date.now() + "_" + safeAttachmentName(file.name);
+  const { error: uploadError } = await db.storage.from("ichu-media").upload(path, file, {
+    cacheControl: "3600",
+    contentType: file.type,
+    upsert: false
+  });
+  if (uploadError) {
+    if (button) button.disabled = false;
+    return note("ഫയൽ അപ്‌ലോഡ് പരാജയപ്പെട്ടു: " + uploadError.message);
+  }
+
+  const { error: messageError } = await db.from("messages").insert({
+    chat_id: chatId,
+    sender_id: me.id,
+    message_type: spec.type,
+    content: path
+  });
+  if (messageError) {
+    await db.storage.from("ichu-media").remove([path]);
+    if (button) button.disabled = false;
+    return note("ഫയൽ സന്ദേശമായി ചേർക്കാനായില്ല: " + messageError.message);
+  }
+
+  if (button) button.disabled = false;
+  if ($("chatFileInput")) $("chatFileInput").value = "";
+  if (activeChat === chatId) await loadMessages();
+  note("ഫയൽ അയച്ചു.");
 }
 
 /* VOICE MESSAGES */
@@ -1877,6 +1974,11 @@ $("contactVcfInput")?.addEventListener("change", e => {
 $("createGroupBtn")?.addEventListener("click", createGroup);
 $("addStatusBtn")?.addEventListener("click", addStatus);
 $("messageForm")?.addEventListener("submit", sendMessage);
+$("attachFileBtn")?.addEventListener("click", () => $("chatFileInput")?.click());
+$("chatFileInput")?.addEventListener("change", e => {
+  const file = e.target.files?.[0];
+  if (file) uploadChatAttachment(file);
+});
 $("voiceRecordBtn")?.addEventListener("click", toggleVoiceRecording);
 $("voiceCallBtn")?.addEventListener("click", () => startCall("voice"));
 $("videoCallBtn")?.addEventListener("click", () => startCall("video"));
