@@ -614,7 +614,7 @@ async function loadMessages() {
     const readState = m.sender_id === me.id
       ? `<span class="message-read-state" title="${readCount ? readCount + " read" : "Sent"}">${readCount ? "✓✓" : "✓"}</span>`
       : "";
-    return `<div class="message ${m.sender_id === me.id ? "mine" : ""}">
+    return `<div class="message ${m.sender_id === me.id ? "mine" : ""}" data-message-search="${esc(m.message_type === "text" ? m.content : m.message_type + " " + String(m.content || "").split("/").pop())}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
       <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${m.edited_at ? "· edited" : ""} ${readState}</small>
       ${contextMarkup}
@@ -623,6 +623,15 @@ async function loadMessages() {
   }));
   box.innerHTML = rendered.join("");
   box.scrollTop = box.scrollHeight;
+  filterChatMessages();
+}
+
+function filterChatMessages() {
+  const query = String($("messageSearchInput")?.value || "").trim().toLocaleLowerCase();
+  document.querySelectorAll("#messages .message").forEach(message => {
+    const text = String(message.dataset.messageSearch || "").toLocaleLowerCase();
+    message.classList.toggle("message-search-hidden", !!query && !text.includes(query));
+  });
 }
 
 async function sendMessage(e) {
@@ -2176,6 +2185,7 @@ $("contactVcfInput")?.addEventListener("change", e => {
 $("createGroupBtn")?.addEventListener("click", createGroup);
 $("addStatusBtn")?.addEventListener("click", addStatus);
 $("messageForm")?.addEventListener("submit", sendMessage);
+$("messageSearchInput")?.addEventListener("input", filterChatMessages);
 $("cancelReplyBtn")?.addEventListener("click", clearReplyTarget);
 $("cancelForwardBtn")?.addEventListener("click", () => {
   visible("forwardPicker", false);
