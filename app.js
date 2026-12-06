@@ -11,6 +11,9 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
 let me = null, activeChat = null, realtime = null, activeChatType = null;
+let replyToMessage = null;
+let visibleMessagesById = new Map();
+let forwardingMessageId = null;
 let registering = false;
 let onlineChannel = null;
 let onlineUserIds = new Set();
@@ -505,6 +508,7 @@ async function loadMessages() {
   if (senderError) return note(senderError.message);
   const bySender = Object.fromEntries((senders || []).map(p => [p.id, p]));
   const messageRows = data || [];
+  visibleMessagesById = new Map(messageRows.map(message => [message.id, message]));
   const incomingIds = messageRows.filter(m => m.sender_id !== me.id).map(m => m.id);
   const sentIds = messageRows.filter(m => m.sender_id === me.id).map(m => m.id);
   let readCounts = {};
@@ -583,13 +587,37 @@ async function loadMessages() {
       tools = `<button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>`;
     }
     tools += `<button type="button" data-react="${m.id}">❤️</button>`;
+    tools += `<button type="button" data-reply="${m.id}">↩ Reply</button>`;
+    if (m.message_type === "text") {
+      tools += `<button type="button" data-forward="${m.id}">↗ Forward</button>`;
+      if (m.sender_id === me.id) tools += `<button type="button" data-edit-message="${m.id}">✎ Edit</button>`;
+    }
+    if (m.sender_id === me.id) tools += `<button type="button" data-delete-message="${m.id}">🗑 Delete</button>`;
+
+    let contextMarkup = "";
+    if (m.reply_to_id) {
+      const parent = visibleMessagesById.get(m.reply_to_id);
+      if (parent) {
+        const parentSender = bySender[parent.sender_id];
+        const parentName = parent.sender_id === me.id ? t("you") : (parentSender?.full_name || t("member"));
+        const preview = parent.message_type === "text" ? parent.content
+          : parent.message_type === "image" ? "📷 Photo"
+          : parent.message_type === "video" ? "🎬 Video"
+          : parent.message_type === "audio" ? "🎙️ Voice message" : "📎 Attachment";
+        contextMarkup = `<div class="message-reply-quote"><b>${esc(parentName)}</b><span>${esc(preview)}</span></div>`;
+      }
+    }
+    if (m.forwarded_from_id) {
+      contextMarkup = '<div class="message-forwarded-label">↗ Forwarded</div>' + contextMarkup;
+    }
     const readCount = readCounts[m.id] || 0;
     const readState = m.sender_id === me.id
       ? `<span class="message-read-state" title="${readCount ? readCount + " read" : "Sent"}">${readCount ? "✓✓" : "✓"}</span>`
       : "";
     return `<div class="message ${m.sender_id === me.id ? "mine" : ""}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
-      <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${readState}</small>
+      <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${m.edited_at ? "· edited" : ""} ${readState}</small>
+      ${contextMarkup}
       <div>${body}</div>
       <div class="message-tools">${tools}</div></div></div>`;
   }));
@@ -604,17 +632,139 @@ async function sendMessage(e) {
 
   if (!content || !activeChat) return;
 
+  const replyId = replyToMessage?.chat_id === activeChat ? replyToMessage.id : null;
   const { error } = await db.from("messages").insert({
     chat_id: activeChat,
     sender_id: me.id,
     message_type: "text",
-    content
+    content,
+    reply_to_id: replyId
   });
 
   if (error) return note(error.message);
 
   input.value = "";
+  clearReplyTarget();
   await loadMessages();
+}
+
+function clearReplyTarget() {
+  replyToMessage = null;
+  visible("messageReplyPreview", false);
+  const label = $("replyPreviewText");
+  if (label) label.textContent = "";
+}
+
+function setReplyTarget(messageId) {
+  const message = visibleMessagesById.get(messageId);
+  if (!message || message.chat_id !== activeChat) return;
+  replyToMessage = message;
+  const sender = message.sender_id === me.id ? t("you") : "ICHU CHAT അംഗം";
+  const preview = message.message_type === "text" ? message.content
+    : message.message_type === "image" ? "📷 Photo"
+    : message.message_type === "video" ? "🎬 Video"
+    : message.message_type === "audio" ? "🎙️ Voice message" : "📎 Attachment";
+  const label = $("replyPreviewText");
+  if (label) label.textContent = sender + " · " + preview;
+  visible("messageReplyPreview", true);
+  $("messageInput")?.focus();
+}
+
+async function editOwnMessage(messageId) {
+  const message = visibleMessagesById.get(messageId);
+  if (!message || message.sender_id !== me.id || message.message_type !== "text") return;
+  const updated = prompt("സന്ദേശം തിരുത്തുക:", message.content || "");
+  if (updated === null) return;
+  const content = updated.trim();
+  if (!content) return note("ശൂന്യമായ സന്ദേശമാക്കാനാവില്ല. നീക്കം ചെയ്യണമെങ്കിൽ Delete ഉപയോഗിക്കുക.");
+  if (content === message.content) return;
+  const { error } = await db.from("messages").update({
+    content, edited_at: new Date().toISOString()
+  }).eq("id", messageId).eq("sender_id", me.id);
+  if (error) return note("സന്ദേശം തിരുത്താനായില്ല: " + error.message);
+  await loadMessages();
+  note("സന്ദേശം തിരുത്തി.");
+}
+
+async function deleteOwnMessage(messageId) {
+  const message = visibleMessagesById.get(messageId);
+  if (!message || message.sender_id !== me.id) return;
+  if (!confirm("ഈ സന്ദേശം എല്ലാവർക്കും വേണ്ടി നീക്കം ചെയ്യണോ?")) return;
+  const { error } = await db.from("messages").delete()
+    .eq("id", messageId).eq("sender_id", me.id);
+  if (error) return note("സന്ദേശം നീക്കം ചെയ്യാനായില്ല: " + error.message);
+
+  if (["image", "video", "file"].includes(message.message_type)
+      && String(message.content || "").startsWith(me.id + "/")) {
+    const { error: storageError } = await db.storage.from("ichu-media").remove([message.content]);
+    if (storageError) console.warn("Attachment cleanup:", storageError.message);
+  }
+  await loadMessages();
+  note("സന്ദേശം നീക്കം ചെയ്തു.");
+}
+
+async function openForwardPicker(messageId) {
+  const message = visibleMessagesById.get(messageId);
+  if (!message || message.sender_id === "" || message.message_type !== "text") {
+    return note("ഇപ്പോൾ ടെക്സ്റ്റ് സന്ദേശങ്ങൾ മാത്രമാണ് ഫോർവേഡ് ചെയ്യാൻ കഴിയുക.");
+  }
+  forwardingMessageId = messageId;
+  const list = $("forwardChatList");
+  if (!list) return;
+  list.innerHTML = "<p>ചാറ്റുകൾ കണ്ടെത്തുന്നു…</p>";
+  visible("forwardPicker", true);
+
+  const { data: memberships, error: memberError } = await db.from("chat_members")
+    .select("chat_id").eq("user_id", me.id);
+  if (memberError) {
+    list.innerHTML = "";
+    return note(memberError.message);
+  }
+  const ids = [...new Set((memberships || []).map(row => row.chat_id))].filter(id => id !== activeChat);
+  if (!ids.length) {
+    list.innerHTML = "<p>ഫോർവേഡ് ചെയ്യാൻ മറ്റൊരു ചാറ്റില്ല.</p>";
+    return;
+  }
+  const { data: chats, error: chatError } = await db.from("chats")
+    .select("id,chat_type,title").in("id", ids);
+  if (chatError) {
+    list.innerHTML = "";
+    return note(chatError.message);
+  }
+  const { data: members } = await db.from("chat_members")
+    .select("chat_id,user_id").in("chat_id", ids);
+  const otherIds = [...new Set((members || []).filter(row => row.user_id !== me.id).map(row => row.user_id))];
+  const { data: profiles } = otherIds.length
+    ? await db.from("profiles").select("id,full_name").in("id", otherIds)
+    : { data: [] };
+  const names = Object.fromEntries((profiles || []).map(profile => [profile.id, profile.full_name]));
+  const labels = (chats || []).map(chat => {
+    let label = chat.title || (chat.chat_type === "public" ? "ICHU COMMUNITY" : "Private Chat");
+    if (chat.chat_type === "private") {
+      const peer = (members || []).find(row => row.chat_id === chat.id && row.user_id !== me.id);
+      label = names[peer?.user_id] || "Private Chat";
+    }
+    return { id: chat.id, label };
+  });
+  list.innerHTML = labels.map(chat =>
+    `<button type="button" class="forward-chat-option" data-forward-chat="${chat.id}">${esc(chat.label)}</button>`
+  ).join("") || "<p>ഫോർവേഡ് ചെയ്യാൻ ചാറ്റുകളില്ല.</p>";
+}
+
+async function forwardTextToChat(chatId) {
+  const message = visibleMessagesById.get(forwardingMessageId);
+  if (!message || message.message_type !== "text") return;
+  const { error } = await db.from("messages").insert({
+    chat_id: chatId,
+    sender_id: me.id,
+    message_type: "text",
+    content: message.content,
+    forwarded_from_id: message.id
+  });
+  if (error) return note("ഫോർവേഡ് ചെയ്യാനായില്ല: " + error.message);
+  visible("forwardPicker", false);
+  forwardingMessageId = null;
+  note("സന്ദേശം ഫോർവേഡ് ചെയ്തു.");
 }
 
 const MAX_CHAT_FILE_BYTES = 20 * 1024 * 1024;
@@ -1978,6 +2128,21 @@ document.addEventListener("click", async e => {
   const translation = e.target.closest("[data-translate]");
   if (translation) return translateMessage(translation.dataset.translate);
 
+  const replyButton = e.target.closest("[data-reply]");
+  if (replyButton) return setReplyTarget(replyButton.dataset.reply);
+
+  const editButton = e.target.closest("[data-edit-message]");
+  if (editButton) return editOwnMessage(editButton.dataset.editMessage);
+
+  const deleteButton = e.target.closest("[data-delete-message]");
+  if (deleteButton) return deleteOwnMessage(deleteButton.dataset.deleteMessage);
+
+  const forwardButton = e.target.closest("[data-forward]");
+  if (forwardButton) return openForwardPicker(forwardButton.dataset.forward);
+
+  const forwardChat = e.target.closest("[data-forward-chat]");
+  if (forwardChat) return forwardTextToChat(forwardChat.dataset.forwardChat);
+
   const reaction = e.target.closest("[data-react]");
   if (reaction) return react(reaction.dataset.react);
 });
@@ -2011,6 +2176,11 @@ $("contactVcfInput")?.addEventListener("change", e => {
 $("createGroupBtn")?.addEventListener("click", createGroup);
 $("addStatusBtn")?.addEventListener("click", addStatus);
 $("messageForm")?.addEventListener("submit", sendMessage);
+$("cancelReplyBtn")?.addEventListener("click", clearReplyTarget);
+$("cancelForwardBtn")?.addEventListener("click", () => {
+  visible("forwardPicker", false);
+  forwardingMessageId = null;
+});
 $("attachFileBtn")?.addEventListener("click", () => $("chatFileInput")?.click());
 $("chatFileInput")?.addEventListener("change", e => {
   const file = e.target.files?.[0];
