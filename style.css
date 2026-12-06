@@ -1307,3 +1307,191 @@ input:focus { border-color: var(--wa-green); background: white; }
  .status-add-main { width:100%; }
  .status-create-options button small { font-size:9px; }
 }
+
+
+/* ICHU CHAT — polished home dashboard */
+.topbar {
+  background: linear-gradient(112deg, #082f49 0%, #075e68 58%, #087f78 100%);
+  min-height: 74px;
+  padding: 11px 18px;
+  box-shadow: 0 3px 14px #082f4920;
+}
+.brand-icon {
+  width: 46px;
+  height: 46px;
+  border-radius: 15px;
+  font-size: 25px;
+}
+.brand h2 { font-size: 18px; letter-spacing: 1.35px; }
+.brand small { font-size: 11px; letter-spacing: .2px; }
+.brand .brand-owner {
+  display: block;
+  color: #b9e8e3;
+  font-size: 9px;
+  letter-spacing: .65px;
+  margin-top: 3px;
+  font-weight: 700;
+}
+#homeScreen { background: #f6f9fb; }
+.welcome.home-hero {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 148px;
+  margin: 14px 14px 13px;
+  padding: 20px 19px;
+  overflow: hidden;
+  border: 1px solid #dce9ee;
+  border-radius: 19px;
+  background: linear-gradient(118deg, #f0f8fa 0%, #e8f5f2 55%, #eaf0fb 100%);
+  box-shadow: 0 5px 18px #0b34400c;
+}
+.home-hero-copy { position: relative; z-index: 1; min-width: 0; }
+.home-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #08746d;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1.05px;
+  margin-bottom: 11px;
+}
+.home-eyebrow i {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #27a99b;
+}
+#homeScreen .welcome h2 {
+  color: #102f43;
+  font-size: clamp(21px, 5vw, 26px);
+  line-height: 1.25;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+#homeScreen .welcome p {
+  color: #486475;
+  font-size: 13px;
+  margin-top: 5px;
+}
+.home-hero-note {
+  color: #607b86;
+  font-size: 11px;
+  line-height: 1.55;
+  margin-top: 9px;
+  max-width: 290px;
+}
+.home-hero-mark {
+  flex: 0 0 66px;
+  width: 66px;
+  height: 66px;
+  display: grid;
+  place-items: center;
+  border-radius: 22px;
+  color: #fff;
+  font-size: 39px;
+  font-weight: 900;
+  letter-spacing: -3px;
+  background: linear-gradient(145deg, #12a99d, #286ed1);
+  border: 3px solid #ffffffc9;
+  box-shadow: 0 7px 20px #126b7430, inset 0 0 0 1px #ffffff60;
+  transform: rotate(5deg);
+}
+.quick-actions.whatsapp-tabs {
+  margin: 0 14px;
+  padding: 0 5px;
+  min-height: 54px;
+  border-radius: 14px;
+  background: #fff;
+  border: 1px solid #e4edf0;
+  box-shadow: 0 3px 12px #173b4b0b;
+  overflow: hidden;
+}
+.quick-actions.whatsapp-tabs button {
+  color: #617783;
+  font-size: 12px;
+  padding: 15px 3px 13px;
+}
+.quick-actions.whatsapp-tabs button.active { color: #08746d; }
+.quick-actions.whatsapp-tabs button.active::after {
+  left: 12px;
+  right: 12px;
+  height: 3px;
+  background: linear-gradient(90deg, #13a99b, #2878e8);
+}
+#chatsTab { padding: 13px 16px 24px; }
+#chatsTab .public-card {
+  position: relative;
+  margin: 0 0 20px;
+  padding: 17px 18px;
+  border: 1px solid #08776d;
+  border-radius: 15px;
+  background: linear-gradient(115deg, #075e54, #087f78 72%, #146d91);
+  box-shadow: 0 7px 18px #075e5420;
+  font-size: 15px;
+  letter-spacing: .2px;
+}
+#chatsTab .public-card span {
+  color: #d5f4ee;
+  font-size: 11px;
+  line-height: 1.55;
+  margin-top: 6px;
+}
+#chatsTab .section-heading {
+  margin: 4px 0 11px;
+  color: #17384a;
+  font-size: 16px;
+  letter-spacing: -.15px;
+}
+.private-search-box {
+  padding: 5px;
+  gap: 6px;
+  margin-bottom: 13px;
+  border: 1px solid #e0e9ed;
+  border-radius: 14px;
+  background: #fff;
+  box-shadow: 0 2px 9px #173b4b08;
+}
+.private-search-box input {
+  border: 0;
+  background: transparent;
+  font-size: 13px;
+  padding: 11px 9px;
+}
+.private-search-box input:focus { background: #f7fbfc; }
+.private-search-box button {
+  min-height: 41px;
+  border-radius: 10px;
+  font-size: 12px;
+}
+.private-search-box .contact-pick-btn {
+  border-radius: 10px;
+  background: #edf7f5;
+  border-color: #d7ebe6;
+}
+#chatList > button, #groupList > button {
+  border-radius: 12px;
+  margin-bottom: 5px;
+  padding: 14px 12px;
+  border: 1px solid #edf1f3;
+  box-shadow: 0 2px 7px #173b4b06;
+}
+#groupsTab, #statusTab, #profileTab { padding: 8px 16px 24px; }
+#groupsTab > .section-heading,
+#statusTab .section-heading,
+#profileTab > .section-heading { color: #17384a; }
+#groupsTab > .primary-btn,
+#profileTab .push-notification-tools .primary-btn,
+#profileTab .profile-photo-tools .primary-btn { border-radius: 12px; }
+@media (max-width: 380px) {
+  .welcome.home-hero { margin: 10px 10px 11px; padding: 17px 14px; min-height: 137px; }
+  .home-hero-mark { flex-basis: 54px; width: 54px; height: 54px; border-radius: 18px; font-size: 32px; }
+  .home-eyebrow { font-size: 8px; letter-spacing: .7px; }
+  .home-hero-note { font-size: 10px; }
+  .quick-actions.whatsapp-tabs { margin: 0 10px; }
+  #chatsTab { padding-left: 12px; padding-right: 12px; }
+}
