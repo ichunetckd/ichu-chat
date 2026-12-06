@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="ICHU CHAT">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261206-headercenter2">
+  <link rel="stylesheet" href="style.css?v=20261206-profiletop1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -175,6 +175,21 @@
           <div class="settings-hero-glow"></div>
         </div>
         <div class="settings-intro"><span class="settings-intro-dot"></span> <span data-i18n="settingsIntro">നിങ്ങളുടെ അക്കൗണ്ടും ആപ്പ് അനുഭവവും ഒരിടത്ത് നിയന്ത്രിക്കാം</span></div>
+        <div id="profileTab" class="settings-section profile-settings">
+          <h3 data-i18n="myProfile">My Profile</h3>
+          <div id="profileInfo"></div>
+          <div class="push-notification-tools">
+            <button id="enablePushBtn" type="button" class="primary-btn" data-i18n="pushEnable">🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക</button>
+            <small id="pushStatus" role="status" data-i18n="pushHelp">ഫോൺ അടച്ചിരിക്കുമ്പോൾ അറിയിപ്പ് ലഭിക്കാൻ ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക.</small>
+          </div>
+          <div class="profile-photo-tools">
+            <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button id="changePhotoBtn" type="button" class="primary-btn" data-i18n="changePhoto">Change photo</button>
+            <button id="removePhotoBtn" type="button" class="secondary-btn" data-i18n="removePhoto">Remove photo</button>
+            <small data-i18n="photoSizeLimit">JPG, PNG or WebP · Maximum 3 MB</small>
+          </div>
+          <button id="logoutBtn" class="secondary-btn" data-i18n="logout">Logout</button>
+        </div>
         <div class="settings-section language-settings"><div class="settings-card-icon">🌐</div><div class="settings-card-copy">
           <h3 data-i18n="languageTitle">🌐 ഭാഷ / Language</h3>
           <p data-i18n="languageHelp">ആപ്പിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക.</p>
@@ -220,21 +235,7 @@
           <p data-i18n="removeChatsHelp">ഇവിടെ Remove അമർത്തിയാൽ നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാത്രം മാറും. മറ്റുള്ളവരുടെ ചാറ്റുകളോ സന്ദേശങ്ങളോ ഡിലീറ്റ് ചെയ്യില്ല.</p>
           <div id="settingsManageList"></div>
         </div>
-        <div id="profileTab" class="settings-section profile-settings">
-          <h3 data-i18n="myProfile">My Profile</h3>
-          <div id="profileInfo"></div>
-          <div class="push-notification-tools">
-            <button id="enablePushBtn" type="button" class="primary-btn" data-i18n="pushEnable">🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക</button>
-            <small id="pushStatus" role="status" data-i18n="pushHelp">ഫോൺ അടച്ചിരിക്കുമ്പോൾ അറിയിപ്പ് ലഭിക്കാൻ ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക.</small>
-          </div>
-          <div class="profile-photo-tools">
-            <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-            <button id="changePhotoBtn" type="button" class="primary-btn" data-i18n="changePhoto">Change photo</button>
-            <button id="removePhotoBtn" type="button" class="secondary-btn" data-i18n="removePhoto">Remove photo</button>
-            <small data-i18n="photoSizeLimit">JPG, PNG or WebP · Maximum 3 MB</small>
-          </div>
-          <button id="logoutBtn" class="secondary-btn" data-i18n="logout">Logout</button>
-        </div>
+
       </section>
 
       <!-- CHAT WINDOW -->
@@ -336,7 +337,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261206-refreshdata1"></script>
+<script defer src="app.js?v=20261206-profileload1"></script>
 </body>
  </html>
  
