@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="ICHU CHAT">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261206-contactsync1">
+  <link rel="stylesheet" href="style.css?v=20261206-betanotice2">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -30,11 +30,11 @@
   <main>
 
     <!-- LOGIN -->
+    <div id="betaNotice" class="beta-notice" role="status" aria-live="polite">
+      <strong>🚧 ICHU CHAT പരീക്ഷണ ഘട്ടത്തിലാണ്</strong>
+      <p>ചില സൗകര്യങ്ങൾ ഇപ്പോഴും വികസിപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ്. നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദേശങ്ങളും സ്വാഗതം ചെയ്യുന്നു.</p>
+    </div>
     <section id="authScreen" class="auth-screen">
-      <div id="betaNotice" class="beta-notice hidden" role="status" aria-live="polite">
-        <strong>🚧 ICHU CHAT പരീക്ഷണ ഘട്ടത്തിലാണ്</strong>
-        <p>ചില സൗകര്യങ്ങൾ ഇപ്പോഴും വികസിപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ്. നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദേശങ്ങളും സ്വാഗതം ചെയ്യുന്നു.</p>
-      </div>
       <div class="auth-logo">I</div>
       <h1 data-i18n="welcomeTitle">Welcome to ICHU CHAT</h1>
       <p data-i18n="authSubtitle">നിങ്ങളുടെ സ്വന്തം ചാറ്റ് ലോകം</p>
@@ -354,16 +354,11 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261206-contactsync1"></script>
+<script defer src="app.js?v=20261206-betanotice2"></script>
   <script>
     (function () {
       const notice = document.getElementById('betaNotice');
       if (!notice) return;
-      let alreadySeen = false;
-      try { alreadySeen = localStorage.getItem('ichu_beta_notice_seen_v1') === 'yes'; } catch (_) {}
-      if (alreadySeen) return;
-      notice.classList.remove('hidden');
-      try { localStorage.setItem('ichu_beta_notice_seen_v1', 'yes'); } catch (_) {}
       window.setTimeout(() => notice.classList.add('hidden'), 30000);
     })();
   </script>
