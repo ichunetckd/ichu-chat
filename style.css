@@ -1648,3 +1648,11 @@ main{padding-bottom:88px}
  #statusTab .status-page-heading{align-items:flex-start;flex-direction:column;gap:10px}
  #statusTab .status-add-main{width:100%}
 }
+
+
+/* Center the ICHU CHAT wordmark while keeping actions at the right */
+.topbar{position:relative;justify-content:center}
+.topbar .brand-wordmark{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);justify-content:center;white-space:nowrap;z-index:1}
+.topbar .header-actions{position:relative;z-index:2;margin-left:auto;flex:0 0 auto}
+.topbar .header-actions .icon-btn{position:relative;z-index:2}
+@media(max-width:360px){.topbar .brand-wordmark h2{font-size:17px;letter-spacing:.7px}.topbar{padding-left:9px;padding-right:9px}}
