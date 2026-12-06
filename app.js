@@ -703,6 +703,38 @@ async function loadMessages() {
       }
     }
 
+    if (m.message_type === "poll") {
+      try {
+        const poll = JSON.parse(m.content || "{}");
+        const options = Array.isArray(poll.options) ? poll.options.slice(0, 8) : [];
+        const { data: votes, error: voteError } = await db.from("poll_votes")
+          .select("user_id,option_index").eq("message_id", m.id);
+        if (voteError) console.warn("Poll votes:", voteError.message);
+        const rows = votes || [];
+        const ownVote = rows.find(v => v.user_id === me.id);
+        const total = rows.length;
+        body = '<div class="ichu-poll"><b class="ichu-poll-question">' + esc(poll.question || "Poll") + '</b>' +
+          options.map((option, index) => {
+            const count = rows.filter(v => Number(v.option_index) === index).length;
+            const percent = total ? Math.round(count * 100 / total) : 0;
+            return '<button type="button" class="ichu-poll-option" data-poll-vote="' + m.id + '" data-poll-option="' + index + '"' +
+              (ownVote ? ' disabled' : '') + '><span>' + esc(option) + '</span><b>' + count + '</b><i style="width:' + percent + '%"></i></button>';
+          }).join("") + '<small>' + total + ' vote(s)' + (ownVote ? ' · You voted' : ' · One vote per person') + '</small></div>';
+      } catch (_) { body = '<span class="voice-unavailable">Poll unavailable</span>'; }
+    } else if (m.message_type === "location") {
+      try {
+        const loc = JSON.parse(m.content || "{}");
+        const lat = Number(loc.latitude), lng = Number(loc.longitude);
+        if (!Number.isFinite(lat) || !Number.isFinite(lng)) throw new Error("bad location");
+        const mapUrl = "https://www.google.com/maps?q=" + encodeURIComponent(lat + "," + lng);
+        body = '<a class="ichu-location-card" href="' + mapUrl + '" target="_blank" rel="noopener noreferrer">📍 <span><b>Location shared</b><small>Tap to open map</small></span></a>';
+      } catch (_) { body = '<span class="voice-unavailable">Location unavailable</span>'; }
+    } else if (m.message_type === "contact") {
+      try {
+        const contact = JSON.parse(m.content || "{}");
+        body = '<div class="ichu-shared-contact">👤 <span><b>' + esc(contact.name || "Contact") + '</b><small>' + esc(contact.phone || "") + '</small></span><a href="tel:' + esc(String(contact.phone || "").replace(/[^+0-9]/g, "")) + '">Call</a></div>';
+      } catch (_) { body = '<span class="voice-unavailable">Contact unavailable</span>'; }
+    }
     if (m.message_type === "text") {
       tools = `<button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>`;
     }
@@ -996,6 +1028,84 @@ function safeAttachmentName(name) {
     .replace(/\.{2,}/g, ".")
     .slice(0, 90);
   return cleaned || "attachment";
+}
+
+
+/* CHAT ATTACHMENT MENU, LOCATION, POLLS AND CONTACT SHARING */
+function closeAttachmentMenu() { visible("attachmentMenu", false); }
+function openAttachmentMenu() {
+  if (!activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
+  visible("attachmentMenu", true);
+}
+async function sendStructuredMessage(type, value) {
+  if (!me || !activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
+  const { error } = await db.from("messages").insert({
+    chat_id: activeChat, sender_id: me.id, message_type: type,
+    content: JSON.stringify(value)
+  });
+  if (error) return note("സന്ദേശം അയയ്ക്കാനായില്ല: " + error.message);
+  closeAttachmentMenu();
+  await loadMessages();
+}
+async function shareCurrentLocation() {
+  closeAttachmentMenu();
+  if (!navigator.geolocation) return note("ഈ ബ്രൗസറിൽ ലൊക്കേഷൻ പിന്തുണയില്ല.");
+  note("ലൊക്കേഷൻ അനുമതി കാത്തിരിക്കുന്നു…");
+  navigator.geolocation.getCurrentPosition(async position => {
+    const { latitude, longitude, accuracy } = position.coords;
+    await sendStructuredMessage("location", { latitude, longitude, accuracy });
+    note("ലൊക്കേഷൻ പങ്കിട്ടു.");
+  }, error => {
+    const message = error.code === 1 ? "ലൊക്കേഷൻ അനുമതി അനുവദിക്കുക." :
+      error.code === 2 ? "ലൊക്കേഷൻ കണ്ടെത്താനായില്ല." : "ലൊക്കേഷൻ ലഭിക്കാൻ സമയം കഴിഞ്ഞു.";
+    note(message);
+  }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
+}
+async function createChatPoll() {
+  closeAttachmentMenu();
+  const question = prompt(appLanguage === "ml" ? "പോൾ ചോദ്യം എഴുതുക:" : "Enter poll question:");
+  if (!question?.trim()) return;
+  const raw = prompt(appLanguage === "ml"
+    ? "ഓപ്ഷനുകൾ ഓരോന്നും പുതിയ വരിയിൽ എഴുതുക (കുറഞ്ഞത് 2):"
+    : "Enter options, one per line (at least 2):");
+  if (!raw) return;
+  const options = raw.split(/\n|,/).map(x => x.trim()).filter(Boolean).slice(0, 8);
+  if (options.length < 2) return note("കുറഞ്ഞത് രണ്ട് ഓപ്ഷനുകൾ വേണം.");
+  await sendStructuredMessage("poll", { question: question.trim().slice(0, 180), options });
+}
+async function voteInPoll(messageId, optionIndex) {
+  if (!me || !messageId || !Number.isInteger(optionIndex) || optionIndex < 0) return;
+  const { error } = await db.from("poll_votes").insert({
+    message_id: messageId, user_id: me.id, option_index: optionIndex
+  });
+  if (error) {
+    if (error.code === "23505") return note("ഈ പോളിൽ നിങ്ങൾ ഇതിനകം വോട്ട് ചെയ്തു.");
+    return note("വോട്ട് രേഖപ്പെടുത്താനായില്ല: " + error.message);
+  }
+  await loadMessages();
+}
+async function shareChatContact() {
+  closeAttachmentMenu();
+  let name = "", phone = "";
+  if (navigator.contacts && typeof navigator.contacts.select === "function") {
+    try {
+      const picked = await navigator.contacts.select(["name", "tel"], { multiple: false });
+      const contact = picked?.[0];
+      if (!contact) return;
+      name = Array.isArray(contact.name) ? contact.name[0] : (contact.name || "");
+      phone = Array.isArray(contact.tel) ? contact.tel[0] : (contact.tel || "");
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+    }
+  }
+  if (!phone) {
+    name = prompt(appLanguage === "ml" ? "കോൺടാക്ടിന്റെ പേര്:" : "Contact name:") || "";
+    if (!name.trim()) return;
+    phone = prompt(appLanguage === "ml" ? "ഫോൺ നമ്പർ:" : "Phone number:") || "";
+  }
+  phone = String(phone).trim();
+  if (phoneDigits(phone).length < 7) return note("ശരിയായ ഫോൺ നമ്പർ നൽകുക.");
+  await sendStructuredMessage("contact", { name: name.trim().slice(0, 100), phone: phone.slice(0, 40) });
 }
 
 async function uploadChatAttachment(file) {
@@ -2834,7 +2944,33 @@ $("cancelForwardBtn")?.addEventListener("click", () => {
   visible("forwardPicker", false);
   forwardingMessageId = null;
 });
-$("attachFileBtn")?.addEventListener("click", () => $("chatFileInput")?.click());
+$("attachFileBtn")?.addEventListener("click", openAttachmentMenu);
+$("attachmentMenu")?.addEventListener("click", event => {
+  const action = event.target.closest("[data-attach-action]")?.dataset.attachAction;
+  if (!action) return;
+  if (action === "location") shareCurrentLocation();
+  else if (action === "poll") createChatPoll();
+  else if (action === "contact") shareChatContact();
+  else {
+    closeAttachmentMenu();
+    const input = $("chatFileInput");
+    if (!input) return;
+    input.removeAttribute("capture");
+    if (action === "camera") {
+      input.accept = "image/*";
+      input.setAttribute("capture", "environment");
+    } else if (action === "gallery") {
+      input.accept = "image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime";
+    } else {
+      input.accept = "application/pdf,text/plain,text/csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx";
+    }
+    input.click();
+  }
+});
+$("messages")?.addEventListener("click", event => {
+  const vote = event.target.closest("[data-poll-vote]");
+  if (vote && !vote.disabled) voteInPoll(vote.dataset.pollVote, Number(vote.dataset.pollOption));
+});
 $("chatFileInput")?.addEventListener("change", e => {
   const file = e.target.files?.[0];
   if (!file) return;
