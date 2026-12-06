@@ -24,6 +24,7 @@ let onlineChannel = null;
 let onlineUserIds = new Set();
 let lastSeenTimer = null;
 let typingStopTimer = null;
+let privacyPrefs = { lastSeen: true, readReceipts: true };
 let voiceRecorder = null;
 let voiceStream = null;
 let voiceChunks = [];
@@ -86,12 +87,12 @@ async function loadChatHeaderAvatar(chatId, type) {
   if (error) return;
   const otherId = (rows || []).map(x => x.user_id).find(id => id !== me.id);
   if (!otherId) return;
-  const { data: profile } = await db.from("profiles").select("id,full_name,avatar_url,last_seen").eq("id", otherId).maybeSingle();
+  const { data: profile } = await db.from("profiles").select("id,full_name,avatar_url,last_seen,privacy_last_seen").eq("id", otherId).maybeSingle();
   if (!profile) return;
   const subtitle = $("chatSubtitle");
-  if (subtitle) subtitle.textContent = onlineUserIds.has(otherId)
+  if (subtitle) subtitle.textContent = profile.privacy_last_seen === false ? "" : (onlineUserIds.has(otherId)
     ? (appLanguage === "ml" ? "ഓൺലൈൻ" : "Online")
-    : formatLastSeen(profile.last_seen);
+    : formatLastSeen(profile.last_seen));
   const safeUrl = safeAvatarUrl(profile.avatar_url);
   button.innerHTML = avatarMarkup(safeUrl, profile.full_name, "chat-header-avatar-image");
   if (safeUrl) button.dataset.viewPhoto = safeUrl;
@@ -128,9 +129,40 @@ function formatLastSeen(value) {
 }
 
 async function updateLastSeen() {
-  if (!me) return;
+  if (!me || privacyPrefs.lastSeen === false) return;
   const { error } = await db.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", me.id);
   if (error) console.warn("Last seen update:", error.message);
+}
+
+async function loadPrivacySettings() {
+  if (!me) return;
+  const { data, error } = await db.from("profiles")
+    .select("privacy_last_seen,privacy_read_receipts").eq("id", me.id).maybeSingle();
+  if (error) { console.warn("Privacy settings:", error.message); return; }
+  privacyPrefs = {
+    lastSeen: data?.privacy_last_seen !== false,
+    readReceipts: data?.privacy_read_receipts !== false
+  };
+  if ($("privacyLastSeen")) $("privacyLastSeen").checked = privacyPrefs.lastSeen;
+  if ($("privacyReadReceipts")) $("privacyReadReceipts").checked = privacyPrefs.readReceipts;
+}
+
+async function savePrivacyPreference(field, value) {
+  if (!me || !["privacy_last_seen", "privacy_read_receipts"].includes(field)) return;
+  const update = { [field]: !!value };
+  const { error } = await db.from("profiles").update(update).eq("id", me.id);
+  if (error) {
+    await loadPrivacySettings();
+    return note("Privacy setting save failed: " + error.message);
+  }
+  if (field === "privacy_last_seen") {
+    privacyPrefs.lastSeen = !!value;
+    if (value) await updateLastSeen();
+    if (activeChat && activeChatType === "private") await loadChatHeaderAvatar(activeChat, "private");
+  } else {
+    privacyPrefs.readReceipts = !!value;
+  }
+  note(value ? "സ്വകാര്യതാ ക്രമീകരണം ഓൺ ചെയ്തു." : "സ്വകാര്യതാ ക്രമീകരണം ഓഫ് ചെയ്തു.");
 }
 
 async function startPresence() {
@@ -563,7 +595,7 @@ async function loadMessages() {
   const sentIds = messageRows.filter(m => m.sender_id === me.id).map(m => m.id);
   let readCounts = {};
 
-  if (incomingIds.length) {
+  if (privacyPrefs.readReceipts && incomingIds.length) {
     const { data: ownReceipts, error: ownReceiptError } = await db.from("message_receipts")
       .select("message_id,status").eq("user_id", me.id).in("message_id", incomingIds);
     if (!ownReceiptError) {
@@ -579,7 +611,7 @@ async function loadMessages() {
     } else console.warn("Read receipt lookup:", ownReceiptError.message);
   }
 
-  if (sentIds.length) {
+  if (privacyPrefs.readReceipts && sentIds.length) {
     const { data: receipts, error: receiptError } = await db.from("message_receipts")
       .select("message_id,user_id").eq("status", "read").in("message_id", sentIds);
     if (!receiptError) {
@@ -1829,7 +1861,7 @@ async function openSettings() {
   visible("bottomNav", false);
   visible("settingsScreen", true);
   applyLanguage();
-  await loadManageList();
+  await Promise.all([loadManageList(), loadPrivacySettings()]);
 }
 
 async function closeSettings() {
@@ -2537,6 +2569,8 @@ $("refreshBtn")?.addEventListener("click", () => {
 });
 $("settingsBtn")?.addEventListener("click", openSettings);
 $("appLanguage")?.addEventListener("change", e => chooseAppLanguage(e.target.value));
+$("privacyLastSeen")?.addEventListener("change", e => savePrivacyPreference("privacy_last_seen", e.target.checked));
+$("privacyReadReceipts")?.addEventListener("change", e => savePrivacyPreference("privacy_read_receipts", e.target.checked));
 $("settingsBackBtn")?.addEventListener("click", closeSettings);
 $("settingsAddNumberBtn")?.addEventListener("click", addNumberFromSettings);
 $("settingsCreateGroupBtn")?.addEventListener("click", createGroup);
