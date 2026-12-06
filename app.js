@@ -1195,6 +1195,34 @@ $("discardVoicePreviewBtn")?.addEventListener("click", () => {
 
 /* PRIVATE CHATS */
 
+async function openMemberProfile(profileId) {
+  if (!me || !profileId || profileId === me.id) return;
+  const modal = $("memberProfileModal");
+  const content = $("memberProfileContent");
+  if (!modal || !content) return;
+  content.innerHTML = '<p class="member-profile-loading">വിവരങ്ങൾ ലഭിക്കുന്നു…</p>';
+  visible("memberProfileModal", true);
+  const { data, error } = await db.from("profiles")
+    .select("id,full_name,username,avatar_url,created_at")
+    .eq("id", profileId).maybeSingle();
+  if (error || !data) {
+    content.innerHTML = '<p class="member-profile-loading">അംഗത്തിന്റെ വിവരങ്ങൾ ലഭ്യമല്ല.</p>';
+    return;
+  }
+  const name = data.full_name || data.username || "ICHU CHAT അംഗം";
+  const joined = data.created_at ? new Date(data.created_at).toLocaleDateString() : "—";
+  const avatar = avatarMarkup(data.avatar_url, name, "member-profile-avatar");
+  content.innerHTML = `
+    <div class="member-profile-identity">${avatar}
+      <h3>${esc(name)}</h3>
+      <p>ICHU CHAT അംഗം</p>
+    </div>
+    <div class="member-profile-details">
+      <div><small>യൂസർനെയിം</small><b>${esc(data.username || "ലഭ്യമല്ല")}</b></div>
+      <div><small>അംഗമായ തീയതി</small><b>${esc(joined)}</b></div>
+    </div>`;
+}
+
 async function loadChats() {
   if (!me) return;
   const box = $("chatList");
@@ -1240,7 +1268,7 @@ async function loadChats() {
     return `<button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private">
       <span class="chat-avatar-wrap">${avatarMarkup(person?.avatar_url, title)}${isOnline ? '<i class="online-dot" aria-label="Online"></i>' : ''}</span>
       <span class="chat-list-copy">
-        <span class="chat-list-top"><span class="chat-list-name">${esc(title)}</span><time class="chat-list-time">${esc(formatChatTime(latest?.created_at))}</time></span>
+        <span class="chat-list-top"><span class="chat-list-name" data-member-profile="${esc(person?.id || "")}" role="button" tabindex="0" aria-label="View member profile">${esc(title)}</span><time class="chat-list-time">${esc(formatChatTime(latest?.created_at))}</time></span>
         <span class="chat-list-preview">${esc(preview)}</span>
       </span>
     </button>`;
@@ -2678,6 +2706,13 @@ document.addEventListener("click", async e => {
     if (name === "profile") await loadProfile();
     applyLanguage();
     return;
+  }
+
+  const memberProfile = e.target.closest("[data-member-profile]");
+  if (memberProfile) {
+    e.preventDefault();
+    e.stopPropagation();
+    return openMemberProfile(memberProfile.dataset.memberProfile);
   }
 
   const open = e.target.closest("[data-open]");
