@@ -1777,13 +1777,18 @@ async function loadProfile() {
     : `<div class="profile-avatar profile-avatar-fallback">${esc((data?.full_name || me.full_name || "I").trim().charAt(0).toUpperCase())}</div>`;
 
   $("profileInfo").innerHTML = `
-    <div class="profile-avatar-wrap">${avatar}</div>
+    <div class="profile-avatar-wrap">${avatar}
+      <button class="profile-avatar-edit" type="button" data-profile-change-photo aria-label="Change profile photo" title="Change profile photo">📷</button>
+    </div>
     <h3>${esc(data?.full_name || me.full_name)}</h3>
     <p>${esc(t("phone"))}: ${esc(me.phone || "")}</p>
     <p>${esc(t("username"))}: ${esc(data?.username || "")}</p>
+    <div class="profile-photo-actions">
+      <button id="changePhotoBtn" type="button" class="primary-btn" data-profile-change-photo data-i18n="changePhoto">📷 ${esc(t("changePhoto"))}</button>
+      <button id="removePhotoBtn" type="button" class="secondary-btn" data-profile-remove-photo data-i18n="removePhoto" ${data?.avatar_url ? "" : "disabled"}>🗑️ ${esc(t("removePhoto"))}</button>
+      <small data-i18n="photoSizeLimit">${esc(t("photoSizeLimit"))}</small>
+    </div>
   `;
-  const removeBtn = $("removePhotoBtn");
-  if (removeBtn) removeBtn.disabled = !data?.avatar_url;
 }
 
 async function uploadProfilePhoto(file) {
@@ -2443,6 +2448,10 @@ document.addEventListener("click", async e => {
     }
     return;
   }
+  const changeProfilePhoto = e.target.closest("[data-profile-change-photo]");
+  if (changeProfilePhoto) { e.preventDefault(); return $("profilePhotoInput")?.click(); }
+  const removeProfilePhotoButton = e.target.closest("[data-profile-remove-photo]");
+  if (removeProfilePhotoButton) { e.preventDefault(); return removeProfilePhoto(); }
   const photo = e.target.closest("[data-view-photo]");
   if (photo) { e.preventDefault(); return showPhoto(photo.dataset.viewPhoto); }
 
@@ -2488,9 +2497,7 @@ document.addEventListener("click", async e => {
 $("loginBtn")?.addEventListener("click", login);
 $("registerBtn")?.addEventListener("click", register);
 $("logoutBtn")?.addEventListener("click", logout);
-$("changePhotoBtn")?.addEventListener("click", () => $("profilePhotoInput")?.click());
 $("profilePhotoInput")?.addEventListener("change", e => uploadProfilePhoto(e.target.files?.[0]));
-$("removePhotoBtn")?.addEventListener("click", removeProfilePhoto);
 $("chatHeaderAvatar")?.addEventListener("click", () => {
   const url = $("chatHeaderAvatar")?.dataset.viewPhoto;
   if (url) showPhoto(url);
