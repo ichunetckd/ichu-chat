@@ -287,6 +287,7 @@ async function showApp() {
 
   if (me) {
     applyLanguage();
+    await loadPrivacySettings();
     if ($("welcomeName")) $("welcomeName").textContent =
       t("hello") + ", " + (me.full_name || me.phone || "ICHU");
     showTab("chats");
@@ -2642,7 +2643,7 @@ document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") updateLastSeen();
 });
 window.addEventListener("pagehide", () => {
-  if (me) db.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", me.id);
+  if (me && privacyPrefs.lastSeen !== false) db.from("profiles").update({ last_seen: new Date().toISOString() }).eq("id", me.id);
 });
 
 /* PWA SERVICE WORKER */
