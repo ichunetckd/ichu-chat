@@ -106,10 +106,18 @@
         </div>
 
         <div id="statusTab" class="tab-content hidden">
-          <div class="section-heading" data-i18n="statusUpdates">Status Updates</div>
-          <button id="addStatusBtn" class="primary-btn">
-            ＋ <span data-i18n="addStatus">Add Status</span>
-          </button>
+          <div class="status-page-heading">
+            <div><div class="section-heading">സ്റ്റാറ്റസ്</div><small>ഫോട്ടോ, വീഡിയോ, എഴുത്ത് · 24 മണിക്കൂർ</small></div>
+            <button id="addStatusBtn" class="primary-btn status-add-main">＋ സ്റ്റാറ്റസ് ചേർക്കുക</button>
+          </div>
+          <div class="status-create-options">
+            <button type="button" data-open-status="text"><span>✍️</span><b>എഴുത്ത്</b><small>നിറമുള്ള പശ്ചാത്തലം</small></button>
+            <button type="button" data-open-status="image"><span>📷</span><b>ഫോട്ടോ</b><small>ക്യാമറ / ഗാലറി</small></button>
+            <button type="button" data-open-status="video"><span>🎬</span><b>വീഡിയോ</b><small>വീഡിയോ പങ്കിടുക</small></button>
+          </div>
+          <input id="statusImageInput" type="file" accept="image/*" capture="environment" hidden>
+          <input id="statusVideoInput" type="file" accept="video/*" capture="environment" hidden>
+          <div class="section-heading status-recent-heading">പുതിയ സ്റ്റാറ്റസുകൾ</div>
           <div id="statusList"></div>
         </div>
 
@@ -130,6 +138,32 @@
         </div>
       </div>
 
+      <div id="statusComposer" class="status-composer hidden" role="dialog" aria-modal="true" aria-label="Create status">
+        <div class="status-composer-card">
+          <div class="status-composer-header"><b>പുതിയ സ്റ്റാറ്റസ്</b><button id="closeStatusComposerBtn" type="button" aria-label="Close">×</button></div>
+          <div class="status-mode-tabs">
+            <button type="button" data-status-mode="text" class="active">✍️ എഴുത്ത്</button>
+            <button type="button" data-status-mode="image">📷 ഫോട്ടോ</button>
+            <button type="button" data-status-mode="video">🎬 വീഡിയോ</button>
+          </div>
+          <p id="statusComposerHint">നിറമുള്ള പശ്ചാത്തലത്തിൽ നിങ്ങളുടെ സന്ദേശം എഴുതാം</p>
+          <div id="statusTextWrap">
+            <div id="statusTextPreview" class="status-text-preview">നിങ്ങളുടെ സ്റ്റാറ്റസ് ഇവിടെ കാണാം</div>
+            <textarea id="statusComposerText" maxlength="700" rows="4" placeholder="എന്താണ് മനസ്സിലുള്ളത്?"></textarea>
+            <div id="statusTextTools" class="status-color-options">
+              <button type="button" data-status-color="#075e54" style="background:#075e54" aria-label="Background color 1"></button><button type="button" data-status-color="#6b3fa0" style="background:#6b3fa0" aria-label="Background color 2"></button><button type="button" data-status-color="#c0395b" style="background:#c0395b" aria-label="Background color 3"></button><button type="button" data-status-color="#d35400" style="background:#d35400" aria-label="Background color 4"></button><button type="button" data-status-color="#2471a3" style="background:#2471a3" aria-label="Background color 5"></button><button type="button" data-status-color="#34495e" style="background:#34495e" aria-label="Background color 6"></button><button type="button" data-status-color="#17202a" style="background:#17202a" aria-label="Background color 7"></button><button type="button" data-status-color="#8e6e24" style="background:#8e6e24" aria-label="Background color 8"></button>
+            </div>
+          </div>
+          <div id="statusFilePreview" class="status-file-preview"></div>
+          <label id="statusCaptionWrap" class="status-caption-wrap hidden">ക്യാപ്ഷൻ (ആവശ്യമെങ്കിൽ)
+            <textarea id="statusCaption" maxlength="300" rows="2" placeholder="ഒരു കുറിപ്പ് ചേർക്കാം…"></textarea>
+          </label>
+          <div class="status-composer-footer"><button id="cancelStatusComposerBtn" type="button" class="secondary-btn">റദ്ദാക്കുക</button><button id="publishStatusBtn" type="button" class="primary-btn">സ്റ്റാറ്റസ് പങ്കിടുക</button></div>
+        </div>
+      </div>
+      <div id="statusViewer" class="status-viewer hidden" role="dialog" aria-modal="true" aria-label="View status">
+        <div id="statusViewerContent" class="status-viewer-card"></div>
+      </div>
       <div id="photoViewer" class="photo-viewer hidden" role="dialog" aria-modal="true" aria-label="Profile photo">
         <button id="closePhotoViewer" class="photo-viewer-close" type="button" aria-label="Close">×</button>
         <img id="photoViewerImage" alt="Profile photo">
