@@ -1875,7 +1875,7 @@ async function openSettings() {
   visible("bottomNav", false);
   visible("settingsScreen", true);
   applyLanguage();
-  await Promise.all([loadManageList(), loadPrivacySettings()]);
+  await Promise.all([loadProfile(), loadManageList(), loadPrivacySettings()]);
 }
 
 async function closeSettings() {
