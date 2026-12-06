@@ -2744,6 +2744,20 @@ document.addEventListener("click", async e => {
 
 /* BUTTONS */
 
+$("closeMemberProfileBtn")?.addEventListener("click", () => visible("memberProfileModal", false));
+$("memberProfileModal")?.addEventListener("click", event => {
+  if (event.target?.id === "memberProfileModal") visible("memberProfileModal", false);
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && $("memberProfileModal") && !$("memberProfileModal").classList.contains("hidden")) {
+    visible("memberProfileModal", false);
+  }
+  if ((event.key === "Enter" || event.key === " ") && event.target?.matches?.("[data-member-profile]")) {
+    event.preventDefault();
+    openMemberProfile(event.target.dataset.memberProfile);
+  }
+});
+
 $("loginBtn")?.addEventListener("click", login);
 $("registerBtn")?.addEventListener("click", register);
 $("cancelRegisterBtn")?.addEventListener("click", cancelRegistration);
