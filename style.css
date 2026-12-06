@@ -1692,3 +1692,17 @@ main{padding-bottom:88px}
 .ichu-product-footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:24px 16px 18px;padding:15px 10px 17px;border-top:1px solid #e5ebf3;color:#8997a8;text-align:center;font-size:10px;line-height:1.5;letter-spacing:.25px}
 .ichu-product-footer span:first-child{font-weight:700;color:#71849a}
 .ichu-product-footer span:last-child{font-weight:500}
+
+
+/* ICHU CHAT registered phone contacts */
+.synced-contacts{margin:10px 0 14px;padding:12px;background:#f7fbf9;border:1px solid #dcebe5;border-radius:15px}
+.synced-contacts-heading{display:flex;flex-direction:column;gap:3px;margin:0 0 8px;color:#164b40}
+.synced-contacts-heading b{font-size:14px}
+.synced-contacts-heading small{font-size:11px;color:#718096}
+.synced-contact-row{display:flex;align-items:center;gap:10px;width:100%;padding:10px 4px;border:0;border-top:1px solid #e6efeb;background:transparent;text-align:left;color:#193b35}
+.synced-contact-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:3px}
+.synced-contact-copy b,.synced-contact-copy small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.synced-contact-copy b{font-size:13px}
+.synced-contact-copy small{font-size:11px;color:#718096}
+.synced-contact-open{font-size:12px;font-weight:700;color:#087b5b;white-space:nowrap}
+.synced-contacts-empty{padding:10px 2px;color:#64748b;font-size:12px}
