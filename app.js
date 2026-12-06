@@ -11,6 +11,11 @@ const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
 let me = null, activeChat = null, realtime = null, activeChatType = null;
+let statusDraftFile = null;
+let statusDraftMode = 'text';
+let statusDraftColor = '#075e54';
+let loadedStatusesById = new Map();
+let statusPreviewObjectUrl = null;
 let replyToMessage = null;
 let visibleMessagesById = new Map();
 let forwardingMessageId = null;
@@ -1456,43 +1461,202 @@ async function leaveCurrentGroup() {
 
 /* STATUS */
 
+const STATUS_COLORS = ["#075e54", "#6b3fa0", "#c0395b", "#d35400", "#2471a3", "#34495e", "#17202a", "#8e6e24"];
+
+function openStatusComposer(mode = "text") {
+  statusDraftMode = mode;
+  statusDraftFile = null;
+  if (statusPreviewObjectUrl) URL.revokeObjectURL(statusPreviewObjectUrl);
+  statusPreviewObjectUrl = null;
+  const text = $("statusComposerText");
+  if (text) text.value = "";
+  const caption = $("statusCaption");
+  if (caption) caption.value = "";
+  const filePreview = $("statusFilePreview");
+  if (filePreview) filePreview.innerHTML = "";
+  visible("statusComposer", true);
+  updateStatusComposerMode();
+  if (mode === "text") text?.focus();
+  else if (mode === "image") $("statusImageInput")?.click();
+  else if (mode === "video") $("statusVideoInput")?.click();
+}
+
+function updateStatusComposerMode() {
+  document.querySelectorAll("[data-status-mode]").forEach(button => {
+    button.classList.toggle("active", button.dataset.statusMode === statusDraftMode);
+  });
+  visible("statusTextTools", statusDraftMode === "text");
+  visible("statusCaptionWrap", statusDraftMode !== "text");
+  visible("statusTextWrap", statusDraftMode === "text");
+  const preview = $("statusTextPreview");
+  if (preview) {
+    preview.style.background = statusDraftColor;
+    preview.textContent = $("statusComposerText")?.value || "നിങ്ങളുടെ സ്റ്റാറ്റസ് ഇവിടെ കാണാം";
+  }
+  const hint = $("statusComposerHint");
+  if (hint) hint.textContent = statusDraftMode === "text"
+    ? "നിറമുള്ള പശ്ചാത്തലത്തിൽ നിങ്ങളുടെ സന്ദേശം എഴുതാം"
+    : statusDraftMode === "image" ? "ഫോട്ടോ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ക്യാമറ ഉപയോഗിക്കുക"
+    : "വീഡിയോ തിരഞ്ഞെടുക്കുക";
+}
+
+function previewStatusFile(file) {
+  if (!file) return;
+  const isImage = file.type.startsWith("image/");
+  const isVideo = file.type.startsWith("video/");
+  if (statusDraftMode === "image" && !isImage) return note("ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക.");
+  if (statusDraftMode === "video" && !isVideo) return note("ഒരു വീഡിയോ തിരഞ്ഞെടുക്കുക.");
+  if (file.size > 20 * 1024 * 1024) return note("സ്റ്റാറ്റസ് ഫയൽ 20 MB-ൽ താഴെയായിരിക്കണം.");
+  if (statusPreviewObjectUrl) URL.revokeObjectURL(statusPreviewObjectUrl);
+  statusDraftFile = file;
+  statusPreviewObjectUrl = URL.createObjectURL(file);
+  const box = $("statusFilePreview");
+  if (!box) return;
+  box.innerHTML = isImage
+    ? `<img src="${statusPreviewObjectUrl}" alt="Status preview">`
+    : `<video src="${statusPreviewObjectUrl}" controls playsinline></video>`;
+  updateStatusComposerMode();
+}
+
+async function publishStatus() {
+  if (!me) return;
+  const content = statusDraftMode === "text"
+    ? String($("statusComposerText")?.value || "").trim()
+    : String($("statusCaption")?.value || "").trim();
+  if (statusDraftMode === "text" && !content) return note("സ്റ്റാറ്റസ് എഴുതുക.");
+  if (statusDraftMode !== "text" && !statusDraftFile) return note("ഫോട്ടോയോ വീഡിയോയോ തിരഞ്ഞെടുക്കുക.");
+
+  const publish = $("publishStatusBtn");
+  if (publish) { publish.disabled = true; publish.textContent = "പങ്കിടുന്നു…"; }
+  let mediaPath = null;
+  let mediaType = statusDraftMode;
+
+  try {
+    if (statusDraftFile) {
+      const file = statusDraftFile;
+      const extension = (file.name.split(".").pop() || (mediaType === "image" ? "jpg" : "mp4"))
+        .toLowerCase().replace(/[^a-z0-9]/g, "").slice(0, 8);
+      const safeName = (file.name.replace(/[^a-zA-Z0-9._-]/g, "_").slice(-70) || "status");
+      mediaPath = me.id + "/" + Date.now() + "_" + safeName;
+      const { error: uploadError } = await db.storage.from("status-media").upload(mediaPath, file, {
+        cacheControl: "3600", contentType: file.type, upsert: false
+      });
+      if (uploadError) throw uploadError;
+    }
+
+    const { error } = await db.from("statuses").insert({
+      user_id: me.id,
+      content,
+      media_url: mediaPath,
+      status_type: mediaType,
+      background_color: statusDraftColor,
+      expires_at: new Date(Date.now() + 86400000).toISOString()
+    });
+    if (error) {
+      if (mediaPath) await db.storage.from("status-media").remove([mediaPath]);
+      throw error;
+    }
+
+    visible("statusComposer", false);
+    statusDraftFile = null;
+    if (statusPreviewObjectUrl) URL.revokeObjectURL(statusPreviewObjectUrl);
+    statusPreviewObjectUrl = null;
+    await loadStatuses();
+    note("സ്റ്റാറ്റസ് പങ്കുവെച്ചു. 24 മണിക്കൂറിന് ശേഷം ഇത് സ്വയം അപ്രത്യക്ഷമാകും.");
+  } catch (error) {
+    note("സ്റ്റാറ്റസ് പങ്കുവെക്കാനായില്ല: " + (error?.message || "അറിയാത്ത പിശക്"));
+  } finally {
+    if (publish) { publish.disabled = false; publish.textContent = "സ്റ്റാറ്റസ് പങ്കിടുക"; }
+  }
+}
+
 async function loadStatuses() {
   if (!me || !$("statusList")) return;
-
   const { data, error } = await db.from("statuses").select("*")
     .gt("expires_at", new Date().toISOString())
     .order("created_at", { ascending: false });
   if (error) return note(error.message);
+
   const ids = [...new Set((data || []).map(s => s.user_id))];
   const { data: profiles, error: profileError } = ids.length
     ? await db.from("profiles").select("id,full_name,username,avatar_url").in("id", ids)
     : { data: [], error: null };
   if (profileError) return note(profileError.message);
   const byId = Object.fromEntries((profiles || []).map(p => [p.id, p]));
-  $("statusList").innerHTML = (data || []).map(s => {
-    const person = byId[s.user_id], name = person?.full_name || person?.username || t("memberName");
-    return `<div class="status-item status-with-avatar">
-      ${avatarMarkup(person?.avatar_url, name)}
-      <div class="status-copy"><b>${esc(name)}</b><p>${esc(s.content)}</p>
-      <small>${new Date(s.created_at).toLocaleString()}</small></div>
-    </div>`;
-  }).join("") || t("noStatuses");
+  loadedStatusesById = new Map();
+  const rendered = await Promise.all((data || []).map(async status => {
+    const person = byId[status.user_id];
+    const name = person?.full_name || person?.username || t("memberName");
+    let mediaUrl = "";
+    if (status.media_url) {
+      const { data: signed, error: signedError } = await db.storage
+        .from("status-media").createSignedUrl(status.media_url, 3600);
+      if (!signedError) mediaUrl = signed?.signedUrl || "";
+      else console.warn("Status media URL:", signedError.message);
+    }
+    const item = { ...status, mediaUrl, person, name };
+    loadedStatusesById.set(status.id, item);
+    const preview = status.status_type === "image" && mediaUrl
+      ? `<img class="status-thumb" src="${esc(mediaUrl)}" alt="Status photo">`
+      : status.status_type === "video"
+        ? `<div class="status-video-thumb">▶ <span>വീഡിയോ സ്റ്റാറ്റസ്</span></div>`
+        : `<div class="status-text-thumb" style="background:${esc(status.background_color || "#075e54")}">${esc(status.content || "സ്റ്റാറ്റസ്")}</div>`;
+    return `<button type="button" class="status-item status-card" data-view-status="${status.id}">
+      <span class="status-avatar-ring">${avatarMarkup(person?.avatar_url, name)}</span>
+      <span class="status-copy"><b>${esc(name)} ${status.user_id === me.id ? "<small>· നിങ്ങളുടെ സ്റ്റാറ്റസ്</small>" : ""}</b>
+      ${preview}
+      <small>${new Date(status.created_at).toLocaleString()}</small></span>
+    </button>`;
+  }));
+  $("statusList").innerHTML = rendered.join("") || `<div class="status-empty"><div>◉</div><b>ഇപ്പോൾ സ്റ്റാറ്റസുകളൊന്നുമില്ല</b><span>ഒരു ഫോട്ടോയോ വീഡിയോയോ സന്ദേശമോ പങ്കുവെച്ച് തുടങ്ങൂ.</span></div>`;
 }
 
-async function addStatus() {
-  const content = prompt(t("addStatusPrompt"));
-  if (!content?.trim()) return;
+async function openStatusViewer(statusId) {
+  const status = loadedStatusesById.get(statusId);
+  if (!status) return;
+  const viewer = $("statusViewerContent");
+  if (!viewer) return;
+  const isMine = status.user_id === me.id;
+  const time = new Date(status.created_at).toLocaleString();
+  let content = "";
+  if (status.status_type === "image" && status.mediaUrl) {
+    content = `<img class="status-view-media" src="${esc(status.mediaUrl)}" alt="Status photo">`;
+  } else if (status.status_type === "video" && status.mediaUrl) {
+    content = `<video class="status-view-media" src="${esc(status.mediaUrl)}" controls autoplay playsinline></video>`;
+  } else {
+    content = `<div class="status-view-text" style="background:${esc(status.background_color || "#075e54")}">${esc(status.content || "")}</div>`;
+  }
+  viewer.innerHTML = `<div class="status-view-top">
+    <div>${avatarMarkup(status.person?.avatar_url, status.name)} <span><b>${esc(status.name)}</b><small>${esc(time)}</small></span></div>
+    <button id="closeStatusViewerBtn" type="button" aria-label="Close">×</button>
+  </div>
+  <div class="status-view-stage">${content}</div>
+  ${status.content && status.status_type !== "text" ? `<p class="status-view-caption">${esc(status.content)}</p>` : ""}
+  ${isMine ? `<button id="deleteViewedStatusBtn" type="button" class="status-delete-btn">🗑 എന്റെ സ്റ്റാറ്റസ് നീക്കം ചെയ്യുക</button>` : ""}`;
 
-  const { error } = await db.from("statuses").insert({
-    user_id: me.id,
-    content: content.trim(),
-    expires_at: new Date(Date.now() + 86400000).toISOString()
-  });
+  visible("statusViewer", true);
+  if (!isMine) {
+    const { error } = await db.from("status_views").upsert({
+      status_id: status.id, viewer_id: me.id, viewed_at: new Date().toISOString()
+    }, { onConflict: "status_id,viewer_id" });
+    if (error) console.warn("Status view record:", error.message);
+  }
+}
 
-  if (error) return note(error.message);
-
+async function deleteViewedStatus() {
+  const statusId = $("statusViewer")?.dataset.statusId;
+  const status = loadedStatusesById.get(statusId);
+  if (!status || status.user_id !== me.id) return;
+  if (!confirm("ഈ സ്റ്റാറ്റസ് നീക്കം ചെയ്യണോ?")) return;
+  const { error } = await db.from("statuses").delete().eq("id", status.id).eq("user_id", me.id);
+  if (error) return note("സ്റ്റാറ്റസ് നീക്കം ചെയ്യാനായില്ല: " + error.message);
+  if (status.media_url) {
+    const { error: storageError } = await db.storage.from("status-media").remove([status.media_url]);
+    if (storageError) console.warn("Status media cleanup:", storageError.message);
+  }
+  visible("statusViewer", false);
   await loadStatuses();
-  note(t("statusAdded"));
+  note("സ്റ്റാറ്റസ് നീക്കം ചെയ്തു.");
 }
 
 /* PROFILE */
@@ -2243,7 +2407,39 @@ $("contactVcfInput")?.addEventListener("change", e => {
   e.target.value = "";
 });
 $("createGroupBtn")?.addEventListener("click", createGroup);
-$("addStatusBtn")?.addEventListener("click", addStatus);
+$("addStatusBtn")?.addEventListener("click", () => openStatusComposer("text"));
+$("statusImageInput")?.addEventListener("change", e => previewStatusFile(e.target.files?.[0]));
+$("statusVideoInput")?.addEventListener("change", e => previewStatusFile(e.target.files?.[0]));
+$("statusComposerText")?.addEventListener("input", updateStatusComposerMode);
+$("publishStatusBtn")?.addEventListener("click", publishStatus);
+$("closeStatusComposerBtn")?.addEventListener("click", () => visible("statusComposer", false));
+$("cancelStatusComposerBtn")?.addEventListener("click", () => visible("statusComposer", false));
+document.addEventListener("click", event => {
+  const mode = event.target.closest("[data-status-mode]");
+  if (mode) {
+    const next = mode.dataset.statusMode;
+    if (next === "image") { statusDraftMode = "image"; updateStatusComposerMode(); $("statusImageInput")?.click(); return; }
+    if (next === "video") { statusDraftMode = "video"; updateStatusComposerMode(); $("statusVideoInput")?.click(); return; }
+    statusDraftMode = "text"; statusDraftFile = null; updateStatusComposerMode(); return;
+  }
+  const color = event.target.closest("[data-status-color]");
+  if (color) {
+    statusDraftColor = color.dataset.statusColor;
+    document.querySelectorAll("[data-status-color]").forEach(button => button.classList.toggle("active", button === color));
+    updateStatusComposerMode();
+    return;
+  }
+  const open = event.target.closest("[data-open-status]");
+  if (open) return openStatusComposer(open.dataset.openStatus);
+  const card = event.target.closest("[data-view-status]");
+  if (card) {
+    const statusId = card.dataset.viewStatus;
+    $("statusViewer").dataset.statusId = statusId;
+    return openStatusViewer(statusId);
+  }
+  if (event.target.closest("#closeStatusViewerBtn")) return visible("statusViewer", false);
+  if (event.target.closest("#deleteViewedStatusBtn")) return deleteViewedStatus();
+});
 $("messageForm")?.addEventListener("submit", sendMessage);
 $("messageSearchInput")?.addEventListener("input", filterChatMessages);
 $("cancelReplyBtn")?.addEventListener("click", clearReplyTarget);
