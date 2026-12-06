@@ -214,6 +214,11 @@ Object.assign(languageText.en, {"statusHeading":"Status","statusMediaHelp":"Phot
 Object.assign(languageText.ar, {"statusHeading":"الحالة","statusMediaHelp":"صورة، فيديو، نص · 24 ساعة","addStatus":"＋ إضافة حالة","writeStatus":"نص","photoStatus":"صورة","videoStatus":"فيديو","coloredBackground":"خلفية ملونة","cameraGallery":"الكاميرا / المعرض","shareVideo":"مشاركة فيديو","recentStatuses":"الحالات الأخيرة","newStatus":"حالة جديدة","statusHint":"اكتب رسالتك على خلفية ملونة","statusPreview":"ستظهر معاينة حالتك هنا","statusPlaceholder":"بماذا تفكر؟","captionOptional":"تعليق (اختياري)","captionPlaceholder":"أضف ملاحظة…","cancel":"إلغاء","publishStatus":"مشاركة الحالة","privacyTitle":"الخصوصية","privacyHelp":"تحكم في معلومات اتصالك وإيصالات القراءة.","lastSeen":"آخر ظهور والاتصال","lastSeenHelp":"حالة اتصالك ووقت آخر ظهور","readReceipts":"إيصالات القراءة","readReceiptsHelp":"علامتا الصح الزرقاوان عند قراءة الرسالة","pushEnable":"🔔 تفعيل الإشعارات وتنبيهات المكالمات","pushHelp":"فعّلها مرة واحدة لتلقي التنبيهات عند إغلاق التطبيق.","groupPhoto":"صورة المجموعة","changeGroupPhoto":"تغيير الصورة","removeGroupPhoto":"إزالة الصورة","groupPhotoLimit":"JPG أو PNG أو WebP · الحد الأقصى 3 MB","searchThisChat":"ابحث في رسائل هذه المحادثة","speakerOff":"🔊 إيقاف الصوت","micOff":"🎙️ إيقاف الميكروفون","cameraOff":"📷 إيقاف الكاميرا","endCall":"📵 إنهاء المكالمة","forwardMessage":"إعادة توجيه الرسالة","discard":"🗑️ تجاهل","send":"➤ إرسال","attach":"إرسال صورة / فيديو / مستند","settingsIntro":"تحكم في حسابك وتجربة التطبيق من مكان واحد","accountControl":"إدارة الحساب"});
 Object.assign(languageText.hi, {"statusHeading":"स्टेटस","statusMediaHelp":"फ़ोटो, वीडियो, टेक्स्ट · 24 घंटे","addStatus":"＋ स्टेटस जोड़ें","writeStatus":"टेक्स्ट","photoStatus":"फ़ोटो","videoStatus":"वीडियो","coloredBackground":"रंगीन बैकग्राउंड","cameraGallery":"कैमरा / गैलरी","shareVideo":"वीडियो साझा करें","recentStatuses":"हाल के स्टेटस","newStatus":"नया स्टेटस","statusHint":"रंगीन बैकग्राउंड पर अपना संदेश लिखें","statusPreview":"आपका स्टेटस यहाँ दिखेगा","statusPlaceholder":"आपके मन में क्या है?","captionOptional":"कैप्शन (वैकल्पिक)","captionPlaceholder":"एक नोट जोड़ें…","cancel":"रद्द करें","publishStatus":"स्टेटस साझा करें","privacyTitle":"गोपनीयता","privacyHelp":"अपनी ऑनलाइन जानकारी और रीड रिसीट नियंत्रित करें।","lastSeen":"लास्ट सीन और ऑनलाइन","lastSeenHelp":"आपकी ऑनलाइन स्थिति और अंतिम बार देखे जाने का समय","readReceipts":"रीड रिसीट","readReceiptsHelp":"संदेश पढ़ने पर नीले टिक","pushEnable":"🔔 नोटिफ़िकेशन / इनकमिंग कॉल अलर्ट चालू करें","pushHelp":"ऐप बंद होने पर अलर्ट पाने के लिए एक बार चालू करें।","groupPhoto":"ग्रुप फ़ोटो","changeGroupPhoto":"फ़ोटो बदलें","removeGroupPhoto":"फ़ोटो हटाएँ","groupPhotoLimit":"JPG, PNG या WebP · अधिकतम 3 MB","searchThisChat":"इस चैट में संदेश खोजें","speakerOff":"🔊 स्पीकर बंद","micOff":"🎙️ माइक बंद","cameraOff":"📷 कैमरा बंद","endCall":"📵 कॉल समाप्त करें","forwardMessage":"संदेश फ़ॉरवर्ड करें","discard":"🗑️ हटाएँ","send":"➤ भेजें","attach":"फ़ोटो / वीडियो / दस्तावेज़ भेजें","settingsIntro":"अपने खाते और ऐप अनुभव को एक ही जगह नियंत्रित करें","accountControl":"खाता नियंत्रण"});
 Object.assign(languageText.ur, {"statusHeading":"اسٹیٹس","statusMediaHelp":"تصویر، ویڈیو، متن · 24 گھنٹے","addStatus":"＋ اسٹیٹس شامل کریں","writeStatus":"تحریر","photoStatus":"تصویر","videoStatus":"ویڈیو","coloredBackground":"رنگین پس منظر","cameraGallery":"کیمرہ / گیلری","shareVideo":"ویڈیو شیئر کریں","recentStatuses":"حالیہ اسٹیٹس","newStatus":"نیا اسٹیٹس","statusHint":"رنگین پس منظر پر اپنا پیغام لکھیں","statusPreview":"آپ کا اسٹیٹس یہاں نظر آئے گا","statusPlaceholder":"آپ کے ذہن میں کیا ہے؟","captionOptional":"کیپشن (اختیاری)","captionPlaceholder":"ایک نوٹ شامل کریں…","cancel":"منسوخ","publishStatus":"اسٹیٹس شیئر کریں","privacyTitle":"رازداری","privacyHelp":"اپنی آن لائن معلومات اور پڑھنے کی رسیدیں کنٹرول کریں۔","lastSeen":"آخری بار دیکھا اور آن لائن","lastSeenHelp":"آپ کی آن لائن حالت اور آخری بار دیکھنے کا وقت","readReceipts":"پڑھنے کی رسیدیں","readReceiptsHelp":"پیغام پڑھنے پر نیلے ٹِک","pushEnable":"🔔 نوٹیفکیشن / آنے والی کال کے الرٹس آن کریں","pushHelp":"ایپ بند ہونے پر الرٹس حاصل کرنے کے لیے ایک بار آن کریں۔","groupPhoto":"گروپ تصویر","changeGroupPhoto":"تصویر تبدیل کریں","removeGroupPhoto":"تصویر ہٹائیں","groupPhotoLimit":"JPG، PNG یا WebP · زیادہ سے زیادہ 3 MB","searchThisChat":"اس چیٹ میں پیغامات تلاش کریں","speakerOff":"🔊 اسپیکر بند","micOff":"🎙️ مائیک بند","cameraOff":"📷 کیمرہ بند","endCall":"📵 کال ختم کریں","forwardMessage":"پیغام آگے بھیجیں","discard":"🗑️ مسترد کریں","send":"➤ بھیجیں","attach":"تصویر / ویڈیو / دستاویز بھیجیں","settingsIntro":"اپنے اکاؤنٹ اور ایپ کے تجربے کو ایک جگہ کنٹرول کریں","accountControl":"اکاؤنٹ کنٹرول"});
+Object.assign(languageText.ml, {"statusImageHint":"ഫോട്ടോ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ക്യാമറ ഉപയോഗിക്കുക","statusVideoHint":"വീഡിയോ തിരഞ്ഞെടുക്കുക","choosePhoto":"ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക.","chooseVideo":"ഒരു വീഡിയോ തിരഞ്ഞെടുക്കുക.","statusFileLimit":"സ്റ്റാറ്റസ് ഫയൽ 20 MB-ൽ താഴെയായിരിക്കണം.","writeYourStatus":"സ്റ്റാറ്റസ് എഴുതുക.","chooseStatusMedia":"ഫോട്ടോയോ വീഡിയോയോ തിരഞ്ഞെടുക്കുക.","sharingStatus":"പങ്കിടുന്നു…","statusPublished":"സ്റ്റാറ്റസ് പങ്കുവെച്ചു. 24 മണിക്കൂറിന് ശേഷം ഇത് സ്വയം അപ്രത്യക്ഷമാകും.","statusPublishFailed":"സ്റ്റാറ്റസ് പങ്കുവെക്കാനായില്ല","unknownError":"അറിയാത്ത പിശക്","videoStatusLabel":"വീഡിയോ സ്റ്റാറ്റസ്","statusLabel":"സ്റ്റാറ്റസ്","yourStatus":"നിങ്ങളുടെ സ്റ്റാറ്റസ്","noStatusNow":"ഇപ്പോൾ സ്റ്റാറ്റസുകളൊന്നുമില്ല","startStatusHint":"ഒരു ഫോട്ടോയോ വീഡിയോയോ സന്ദേശമോ പങ്കുവെച്ച് തുടങ്ങൂ.","deleteMyStatus":"🗑 എന്റെ സ്റ്റാറ്റസ് നീക്കം ചെയ്യുക","confirmDeleteStatus":"ഈ സ്റ്റാറ്റസ് നീക്കം ചെയ്യണോ?","statusDeleteFailed":"സ്റ്റാറ്റസ് നീക്കം ചെയ്യാനായില്ല","statusDeleted":"സ്റ്റാറ്റസ് നീക്കം ചെയ്തു."});
+Object.assign(languageText.en, {"statusImageHint":"Choose a photo or use the camera","statusVideoHint":"Choose a video","choosePhoto":"Please choose a photo.","chooseVideo":"Please choose a video.","statusFileLimit":"Status files must be smaller than 20 MB.","writeYourStatus":"Write your status.","chooseStatusMedia":"Please choose a photo or video.","sharingStatus":"Sharing…","statusPublished":"Status shared. It will disappear automatically after 24 hours.","statusPublishFailed":"Could not share status","unknownError":"Unknown error","videoStatusLabel":"Video status","statusLabel":"Status","yourStatus":"Your status","noStatusNow":"No status updates yet","startStatusHint":"Share a photo, video or message to get started.","deleteMyStatus":"🗑 Delete my status","confirmDeleteStatus":"Delete this status?","statusDeleteFailed":"Could not delete status","statusDeleted":"Status deleted."});
+Object.assign(languageText.ar, {"statusImageHint":"اختر صورة أو استخدم الكاميرا","statusVideoHint":"اختر فيديو","choosePhoto":"يرجى اختيار صورة.","chooseVideo":"يرجى اختيار فيديو.","statusFileLimit":"يجب أن يكون حجم ملف الحالة أقل من 20 MB.","writeYourStatus":"اكتب حالتك.","chooseStatusMedia":"يرجى اختيار صورة أو فيديو.","sharingStatus":"جارٍ المشاركة…","statusPublished":"تمت مشاركة الحالة. ستختفي تلقائيًا بعد 24 ساعة.","statusPublishFailed":"تعذرت مشاركة الحالة","unknownError":"خطأ غير معروف","videoStatusLabel":"حالة فيديو","statusLabel":"الحالة","yourStatus":"حالتك","noStatusNow":"لا توجد حالات حاليًا","startStatusHint":"شارك صورة أو فيديو أو رسالة للبدء.","deleteMyStatus":"🗑 حذف حالتي","confirmDeleteStatus":"هل تريد حذف هذه الحالة؟","statusDeleteFailed":"تعذر حذف الحالة","statusDeleted":"تم حذف الحالة."});
+Object.assign(languageText.hi, {"statusImageHint":"फ़ोटो चुनें या कैमरे का उपयोग करें","statusVideoHint":"वीडियो चुनें","choosePhoto":"कृपया फ़ोटो चुनें।","chooseVideo":"कृपया वीडियो चुनें।","statusFileLimit":"स्टेटस फ़ाइल 20 MB से छोटी होनी चाहिए।","writeYourStatus":"अपना स्टेटस लिखें।","chooseStatusMedia":"कृपया फ़ोटो या वीडियो चुनें।","sharingStatus":"शेयर हो रहा है…","statusPublished":"स्टेटस साझा किया गया। यह 24 घंटे बाद अपने आप हट जाएगा।","statusPublishFailed":"स्टेटस साझा नहीं हो सका","unknownError":"अज्ञात त्रुटि","videoStatusLabel":"वीडियो स्टेटस","statusLabel":"स्टेटस","yourStatus":"आपका स्टेटस","noStatusNow":"अभी कोई स्टेटस नहीं है","startStatusHint":"शुरू करने के लिए फ़ोटो, वीडियो या संदेश साझा करें।","deleteMyStatus":"🗑 मेरा स्टेटस हटाएँ","confirmDeleteStatus":"क्या यह स्टेटस हटाएँ?","statusDeleteFailed":"स्टेटस हटाया नहीं जा सका","statusDeleted":"स्टेटस हटा दिया गया।"});
+Object.assign(languageText.ur, {"statusImageHint":"تصویر منتخب کریں یا کیمرہ استعمال کریں","statusVideoHint":"ویڈیو منتخب کریں","choosePhoto":"براہِ کرم تصویر منتخب کریں۔","chooseVideo":"براہِ کرم ویڈیو منتخب کریں۔","statusFileLimit":"اسٹیٹس فائل 20 MB سے کم ہونی چاہیے۔","writeYourStatus":"اپنا اسٹیٹس لکھیں۔","chooseStatusMedia":"براہِ کرم تصویر یا ویڈیو منتخب کریں۔","sharingStatus":"شیئر کیا جا رہا ہے…","statusPublished":"اسٹیٹس شیئر ہوگیا۔ یہ 24 گھنٹے بعد خود بخود غائب ہوجائے گا۔","statusPublishFailed":"اسٹیٹس شیئر نہیں ہوسکا","unknownError":"نامعلوم خرابی","videoStatusLabel":"ویڈیو اسٹیٹس","statusLabel":"اسٹیٹس","yourStatus":"آپ کا اسٹیٹس","noStatusNow":"ابھی کوئی اسٹیٹس نہیں","startStatusHint":"شروع کرنے کے لیے تصویر، ویڈیو یا پیغام شیئر کریں۔","deleteMyStatus":"🗑 میرا اسٹیٹس حذف کریں","confirmDeleteStatus":"کیا یہ اسٹیٹس حذف کرنا ہے؟","statusDeleteFailed":"اسٹیٹس حذف نہیں ہوسکا","statusDeleted":"اسٹیٹس حذف ہوگیا۔"});
 let appLanguage = "ml";
 function t(key) { return (languageText[appLanguage] || languageText.ml)[key] || (languageText.ml[key] || key); }
 function languageKey() { return "ichu_language_" + (me?.id || "guest"); }
@@ -1588,22 +1593,22 @@ function updateStatusComposerMode() {
   const preview = $("statusTextPreview");
   if (preview) {
     preview.style.background = statusDraftColor;
-    preview.textContent = $("statusComposerText")?.value || "നിങ്ങളുടെ സ്റ്റാറ്റസ് ഇവിടെ കാണാം";
+    preview.textContent = $("statusComposerText")?.value || t("statusPreview");
   }
   const hint = $("statusComposerHint");
   if (hint) hint.textContent = statusDraftMode === "text"
-    ? "നിറമുള്ള പശ്ചാത്തലത്തിൽ നിങ്ങളുടെ സന്ദേശം എഴുതാം"
-    : statusDraftMode === "image" ? "ഫോട്ടോ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ക്യാമറ ഉപയോഗിക്കുക"
-    : "വീഡിയോ തിരഞ്ഞെടുക്കുക";
+    ? t("statusHint")
+    : statusDraftMode === "image" ? t("statusImageHint")
+    : t("statusVideoHint");
 }
 
 function previewStatusFile(file) {
   if (!file) return;
   const isImage = file.type.startsWith("image/");
   const isVideo = file.type.startsWith("video/");
-  if (statusDraftMode === "image" && !isImage) return note("ഒരു ഫോട്ടോ തിരഞ്ഞെടുക്കുക.");
-  if (statusDraftMode === "video" && !isVideo) return note("ഒരു വീഡിയോ തിരഞ്ഞെടുക്കുക.");
-  if (file.size > 20 * 1024 * 1024) return note("സ്റ്റാറ്റസ് ഫയൽ 20 MB-ൽ താഴെയായിരിക്കണം.");
+  if (statusDraftMode === "image" && !isImage) return note(t("choosePhoto"));
+  if (statusDraftMode === "video" && !isVideo) return note(t("chooseVideo"));
+  if (file.size > 20 * 1024 * 1024) return note(t("statusFileLimit"));
   if (statusPreviewObjectUrl) URL.revokeObjectURL(statusPreviewObjectUrl);
   statusDraftFile = file;
   statusPreviewObjectUrl = URL.createObjectURL(file);
@@ -1620,11 +1625,11 @@ async function publishStatus() {
   const content = statusDraftMode === "text"
     ? String($("statusComposerText")?.value || "").trim()
     : String($("statusCaption")?.value || "").trim();
-  if (statusDraftMode === "text" && !content) return note("സ്റ്റാറ്റസ് എഴുതുക.");
-  if (statusDraftMode !== "text" && !statusDraftFile) return note("ഫോട്ടോയോ വീഡിയോയോ തിരഞ്ഞെടുക്കുക.");
+  if (statusDraftMode === "text" && !content) return note(t("writeYourStatus"));
+  if (statusDraftMode !== "text" && !statusDraftFile) return note(t("chooseStatusMedia"));
 
   const publish = $("publishStatusBtn");
-  if (publish) { publish.disabled = true; publish.textContent = "പങ്കിടുന്നു…"; }
+  if (publish) { publish.disabled = true; publish.textContent = t("sharingStatus"); }
   let mediaPath = null;
   let mediaType = statusDraftMode;
 
@@ -1659,11 +1664,11 @@ async function publishStatus() {
     if (statusPreviewObjectUrl) URL.revokeObjectURL(statusPreviewObjectUrl);
     statusPreviewObjectUrl = null;
     await loadStatuses();
-    note("സ്റ്റാറ്റസ് പങ്കുവെച്ചു. 24 മണിക്കൂറിന് ശേഷം ഇത് സ്വയം അപ്രത്യക്ഷമാകും.");
+    note(t("statusPublished"));
   } catch (error) {
-    note("സ്റ്റാറ്റസ് പങ്കുവെക്കാനായില്ല: " + (error?.message || "അറിയാത്ത പിശക്"));
+    note(t("statusPublishFailed") + ": " + (error?.message || t("unknownError")));
   } finally {
-    if (publish) { publish.disabled = false; publish.textContent = "സ്റ്റാറ്റസ് പങ്കിടുക"; }
+    if (publish) { publish.disabled = false; publish.textContent = t("publishStatus"); }
   }
 }
 
@@ -1696,16 +1701,16 @@ async function loadStatuses() {
     const preview = status.status_type === "image" && mediaUrl
       ? `<img class="status-thumb" src="${esc(mediaUrl)}" alt="Status photo">`
       : status.status_type === "video"
-        ? `<div class="status-video-thumb">▶ <span>വീഡിയോ സ്റ്റാറ്റസ്</span></div>`
-        : `<div class="status-text-thumb" style="background:${esc(status.background_color || "#075e54")}">${esc(status.content || "സ്റ്റാറ്റസ്")}</div>`;
+        ? `<div class="status-video-thumb">▶ <span>${esc(t("videoStatusLabel"))}</span></div>`
+        : `<div class="status-text-thumb" style="background:${esc(status.background_color || "#075e54")}">${esc(status.content || t("statusLabel"))}</div>`;
     return `<button type="button" class="status-item status-card" data-view-status="${status.id}">
       <span class="status-avatar-ring">${avatarMarkup(person?.avatar_url, name)}</span>
-      <span class="status-copy"><b>${esc(name)} ${status.user_id === me.id ? "<small>· നിങ്ങളുടെ സ്റ്റാറ്റസ്</small>" : ""}</b>
+      <span class="status-copy"><b>${esc(name)} ${status.user_id === me.id ? `<small>· ${esc(t("yourStatus"))}</small>` : ""}</b>
       ${preview}
       <small>${new Date(status.created_at).toLocaleString()}</small></span>
     </button>`;
   }));
-  $("statusList").innerHTML = rendered.join("") || `<div class="status-empty"><div>◉</div><b>ഇപ്പോൾ സ്റ്റാറ്റസുകളൊന്നുമില്ല</b><span>ഒരു ഫോട്ടോയോ വീഡിയോയോ സന്ദേശമോ പങ്കുവെച്ച് തുടങ്ങൂ.</span></div>`;
+  $("statusList").innerHTML = rendered.join("") || `<div class="status-empty"><div>◉</div><b>${esc(t("noStatusNow"))}</b><span>${esc(t("startStatusHint"))}</span></div>`;
 }
 
 async function openStatusViewer(statusId) {
@@ -1729,7 +1734,7 @@ async function openStatusViewer(statusId) {
   </div>
   <div class="status-view-stage">${content}</div>
   ${status.content && status.status_type !== "text" ? `<p class="status-view-caption">${esc(status.content)}</p>` : ""}
-  ${isMine ? `<button id="deleteViewedStatusBtn" type="button" class="status-delete-btn">🗑 എന്റെ സ്റ്റാറ്റസ് നീക്കം ചെയ്യുക</button>` : ""}`;
+  ${isMine ? `<button id="deleteViewedStatusBtn" type="button" class="status-delete-btn">${esc(t("deleteMyStatus"))}</button>` : ""}`;
 
   visible("statusViewer", true);
   if (!isMine) {
@@ -1744,16 +1749,16 @@ async function deleteViewedStatus() {
   const statusId = $("statusViewer")?.dataset.statusId;
   const status = loadedStatusesById.get(statusId);
   if (!status || status.user_id !== me.id) return;
-  if (!confirm("ഈ സ്റ്റാറ്റസ് നീക്കം ചെയ്യണോ?")) return;
+  if (!confirm(t("confirmDeleteStatus"))) return;
   const { error } = await db.from("statuses").delete().eq("id", status.id).eq("user_id", me.id);
-  if (error) return note("സ്റ്റാറ്റസ് നീക്കം ചെയ്യാനായില്ല: " + error.message);
+  if (error) return note(t("statusDeleteFailed") + ": " + error.message);
   if (status.media_url) {
     const { error: storageError } = await db.storage.from("status-media").remove([status.media_url]);
     if (storageError) console.warn("Status media cleanup:", storageError.message);
   }
   visible("statusViewer", false);
   await loadStatuses();
-  note("സ്റ്റാറ്റസ് നീക്കം ചെയ്തു.");
+  note(t("statusDeleted"));
 }
 
 /* PROFILE */
