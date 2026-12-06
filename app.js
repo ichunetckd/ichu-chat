@@ -219,12 +219,24 @@ Object.assign(languageText.en, {"statusImageHint":"Choose a photo or use the cam
 Object.assign(languageText.ar, {"statusImageHint":"اختر صورة أو استخدم الكاميرا","statusVideoHint":"اختر فيديو","choosePhoto":"يرجى اختيار صورة.","chooseVideo":"يرجى اختيار فيديو.","statusFileLimit":"يجب أن يكون حجم ملف الحالة أقل من 20 MB.","writeYourStatus":"اكتب حالتك.","chooseStatusMedia":"يرجى اختيار صورة أو فيديو.","sharingStatus":"جارٍ المشاركة…","statusPublished":"تمت مشاركة الحالة. ستختفي تلقائيًا بعد 24 ساعة.","statusPublishFailed":"تعذرت مشاركة الحالة","unknownError":"خطأ غير معروف","videoStatusLabel":"حالة فيديو","statusLabel":"الحالة","yourStatus":"حالتك","noStatusNow":"لا توجد حالات حاليًا","startStatusHint":"شارك صورة أو فيديو أو رسالة للبدء.","deleteMyStatus":"🗑 حذف حالتي","confirmDeleteStatus":"هل تريد حذف هذه الحالة؟","statusDeleteFailed":"تعذر حذف الحالة","statusDeleted":"تم حذف الحالة."});
 Object.assign(languageText.hi, {"statusImageHint":"फ़ोटो चुनें या कैमरे का उपयोग करें","statusVideoHint":"वीडियो चुनें","choosePhoto":"कृपया फ़ोटो चुनें।","chooseVideo":"कृपया वीडियो चुनें।","statusFileLimit":"स्टेटस फ़ाइल 20 MB से छोटी होनी चाहिए।","writeYourStatus":"अपना स्टेटस लिखें।","chooseStatusMedia":"कृपया फ़ोटो या वीडियो चुनें।","sharingStatus":"शेयर हो रहा है…","statusPublished":"स्टेटस साझा किया गया। यह 24 घंटे बाद अपने आप हट जाएगा।","statusPublishFailed":"स्टेटस साझा नहीं हो सका","unknownError":"अज्ञात त्रुटि","videoStatusLabel":"वीडियो स्टेटस","statusLabel":"स्टेटस","yourStatus":"आपका स्टेटस","noStatusNow":"अभी कोई स्टेटस नहीं है","startStatusHint":"शुरू करने के लिए फ़ोटो, वीडियो या संदेश साझा करें।","deleteMyStatus":"🗑 मेरा स्टेटस हटाएँ","confirmDeleteStatus":"क्या यह स्टेटस हटाएँ?","statusDeleteFailed":"स्टेटस हटाया नहीं जा सका","statusDeleted":"स्टेटस हटा दिया गया।"});
 Object.assign(languageText.ur, {"statusImageHint":"تصویر منتخب کریں یا کیمرہ استعمال کریں","statusVideoHint":"ویڈیو منتخب کریں","choosePhoto":"براہِ کرم تصویر منتخب کریں۔","chooseVideo":"براہِ کرم ویڈیو منتخب کریں۔","statusFileLimit":"اسٹیٹس فائل 20 MB سے کم ہونی چاہیے۔","writeYourStatus":"اپنا اسٹیٹس لکھیں۔","chooseStatusMedia":"براہِ کرم تصویر یا ویڈیو منتخب کریں۔","sharingStatus":"شیئر کیا جا رہا ہے…","statusPublished":"اسٹیٹس شیئر ہوگیا۔ یہ 24 گھنٹے بعد خود بخود غائب ہوجائے گا۔","statusPublishFailed":"اسٹیٹس شیئر نہیں ہوسکا","unknownError":"نامعلوم خرابی","videoStatusLabel":"ویڈیو اسٹیٹس","statusLabel":"اسٹیٹس","yourStatus":"آپ کا اسٹیٹس","noStatusNow":"ابھی کوئی اسٹیٹس نہیں","startStatusHint":"شروع کرنے کے لیے تصویر، ویڈیو یا پیغام شیئر کریں۔","deleteMyStatus":"🗑 میرا اسٹیٹس حذف کریں","confirmDeleteStatus":"کیا یہ اسٹیٹس حذف کرنا ہے؟","statusDeleteFailed":"اسٹیٹس حذف نہیں ہوسکا","statusDeleted":"اسٹیٹس حذف ہوگیا۔"});
+const betaNoticeText = {
+  ml: { title: "🚧 ICHU CHAT പരീക്ഷണ ഘട്ടത്തിലാണ്", body: "ചില സൗകര്യങ്ങൾ ഇപ്പോഴും വികസിപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ്. നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദേശങ്ങളും സ്വാഗതം ചെയ്യുന്നു." },
+  en: { title: "🚧 ICHU CHAT is in beta", body: "Some features are still being developed. Your feedback and suggestions are welcome." },
+  ar: { title: "🚧 ICHU CHAT في المرحلة التجريبية", body: "لا تزال بعض الميزات قيد التطوير. نرحب بآرائكم واقتراحاتكم." },
+  hi: { title: "🚧 ICHU CHAT परीक्षण चरण में है", body: "कुछ सुविधाएँ अभी विकसित की जा रही हैं। आपकी राय और सुझावों का स्वागत है।" },
+  ur: { title: "🚧 ICHU CHAT آزمائشی مرحلے میں ہے", body: "کچھ سہولیات ابھی تیار کی جا رہی ہیں۔ آپ کی رائے اور تجاویز خوش آمدید ہیں۔" }
+};
 let appLanguage = "ml";
 function t(key) { return (languageText[appLanguage] || languageText.ml)[key] || (languageText.ml[key] || key); }
 function languageKey() { return "ichu_language_" + (me?.id || "guest"); }
 function applyLanguage() {
   appLanguage = localStorage.getItem(languageKey()) || "ml";
   const dict = languageText[appLanguage] || languageText.ml;
+  const betaText = betaNoticeText[appLanguage] || betaNoticeText.ml;
+  const betaTitle = $("betaNoticeTitle");
+  const betaBody = $("betaNoticeBody");
+  if (betaTitle) betaTitle.textContent = betaText.title;
+  if (betaBody) betaBody.textContent = betaText.body;
   document.documentElement.lang = appLanguage;
   document.documentElement.dir = appLanguage === "ar" || appLanguage === "ur" ? "rtl" : "ltr";
   document.querySelectorAll("[data-i18n]").forEach(el => {
