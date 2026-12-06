@@ -1061,17 +1061,26 @@ async function shareCurrentLocation() {
     note(message);
   }, { enableHighAccuracy: true, timeout: 15000, maximumAge: 30000 });
 }
-async function createChatPoll() {
+function createChatPoll() {
   closeAttachmentMenu();
-  const question = prompt(appLanguage === "ml" ? "പോൾ ചോദ്യം എഴുതുക:" : "Enter poll question:");
-  if (!question?.trim()) return;
-  const raw = prompt(appLanguage === "ml"
-    ? "ഓപ്ഷനുകൾ ഓരോന്നും പുതിയ വരിയിൽ എഴുതുക (കുറഞ്ഞത് 2):"
-    : "Enter options, one per line (at least 2):");
-  if (!raw) return;
-  const options = raw.split(/\n|,/).map(x => x.trim()).filter(Boolean).slice(0, 8);
-  if (options.length < 2) return note("കുറഞ്ഞത് രണ്ട് ഓപ്ഷനുകൾ വേണം.");
-  await sendStructuredMessage("poll", { question: question.trim().slice(0, 180), options });
+  const modal = $("pollComposer");
+  if (!modal) return note("പോൾ ഫോം ലഭ്യമല്ല. പേജ് പുതുക്കുക.");
+  $("pollQuestionInput").value = "";
+  $("pollOption1Input").value = "";
+  $("pollOption2Input").value = "";
+  $("pollOption3Input").value = "";
+  visible("pollComposer", true);
+  $("pollQuestionInput").focus();
+}
+async function submitChatPoll(event) {
+  event.preventDefault();
+  const question = $("pollQuestionInput")?.value.trim() || "";
+  const options = ["pollOption1Input", "pollOption2Input", "pollOption3Input"]
+    .map(id => $(id)?.value.trim() || "").filter(Boolean);
+  if (!question) return note("ദയവായി പോൾ ചോദ്യം എഴുതുക.");
+  if (options.length < 2) return note("കുറഞ്ഞത് രണ്ട് ഉത്തരങ്ങളെങ്കിലും നൽകണം.");
+  visible("pollComposer", false);
+  await sendStructuredMessage("poll", { question: question.slice(0, 180), options });
 }
 async function voteInPoll(messageId, optionIndex) {
   if (!me || !messageId || !Number.isInteger(optionIndex) || optionIndex < 0) return;
@@ -2943,6 +2952,11 @@ $("cancelReplyBtn")?.addEventListener("click", clearReplyTarget);
 $("cancelForwardBtn")?.addEventListener("click", () => {
   visible("forwardPicker", false);
   forwardingMessageId = null;
+});
+$("pollComposerForm")?.addEventListener("submit", submitChatPoll);
+$("cancelPollComposerBtn")?.addEventListener("click", () => visible("pollComposer", false));
+$("pollComposer")?.addEventListener("click", event => {
+  if (event.target.id === "pollComposer") visible("pollComposer", false);
 });
 $("attachFileBtn")?.addEventListener("click", openAttachmentMenu);
 $("attachmentMenu")?.addEventListener("click", event => {
