@@ -1686,3 +1686,9 @@ main{padding-bottom:88px}
 .profile-crop-zoom{width:100%;display:flex;align-items:center;gap:12px;font-size:13px;font-weight:600}.profile-crop-zoom input{flex:1;accent-color:#087f75}
 .profile-crop-actions{width:100%;display:flex;gap:10px}.profile-crop-actions button{flex:1;min-height:44px;font-size:13px}
 @media(max-width:380px){.profile-crop-card{padding:15px}.profile-crop-actions{flex-direction:column}}
+
+
+/* Subtle ICHUNETCKD credit at the end of the main home menu */
+.ichu-product-footer{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;margin:24px 16px 18px;padding:15px 10px 17px;border-top:1px solid #e5ebf3;color:#8997a8;text-align:center;font-size:10px;line-height:1.5;letter-spacing:.25px}
+.ichu-product-footer span:first-child{font-weight:700;color:#71849a}
+.ichu-product-footer span:last-child{font-weight:500}
