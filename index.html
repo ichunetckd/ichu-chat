@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="ICHU CHAT">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261206-galleryfix1">
+  <link rel="stylesheet" href="style.css?v=20261206-homepolish1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -67,12 +67,15 @@
     <section id="mainScreen" class="hidden">
 
       <div id="homeScreen">
-        <div class="welcome">
-          <h2 id="welcomeName">Hello!</h2>
-          <p data-i18n="homeSubtitle">Stay connected with everyone.</p>
-        </div>
-
-        <a class="primary-btn" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" style="display:block;text-align:center;text-decoration:none;margin:12px 0 16px">🤖 ChatGPT AI · സൗജന്യമായി തുറക്കുക ↗</a>
+        <section class="welcome home-hero" aria-label="ICHU CHAT home">
+          <div class="home-hero-copy">
+            <span class="home-eyebrow">ICHU CHAT <i></i> CONNECT BEYOND LIMITS</span>
+            <h2 id="welcomeName">Hello!</h2>
+            <p data-i18n="homeSubtitle">Stay connected with everyone.</p>
+            <div class="home-hero-note">സ്വകാര്യ സംഭാഷണങ്ങൾക്കും കൂട്ടായ ചർച്ചകൾക്കും നിങ്ങളുടെ സ്വന്തം ഇടം.</div>
+          </div>
+          <div class="home-hero-mark" aria-hidden="true">I</div>
+        </section>
 
         <nav class="quick-actions whatsapp-tabs" aria-label="Main navigation">
           <button data-tab="chats" class="active"><span data-i18n="chats">Chats</span></button>
@@ -347,7 +350,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261206-galleryfix1"></script>
+<script defer src="app.js?v=20261206-homepolish1"></script>
 </body>
  </html>
  
