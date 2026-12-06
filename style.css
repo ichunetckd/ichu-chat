@@ -1732,3 +1732,23 @@ main{padding-bottom:88px}
 .member-profile-details small{color:#8291a4;font-size:11px}
 .member-profile-details b{color:#244663;font-size:13px;overflow-wrap:anywhere}
 .member-profile-loading{text-align:center;padding:30px 10px;color:#63788d}
+
+
+/* ICHU CHAT contact shortcut and attachment menu */
+.private-chats-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:8px 0}
+.private-chats-heading .section-heading{margin:0}
+.contact-add-btn{width:42px;height:42px;border-radius:50%;background:#e7f5ef;color:#087b5b;font-size:27px;line-height:1;border:1px solid #cce8dc}
+.attachment-menu{position:absolute;z-index:30;bottom:76px;left:12px;display:grid;grid-template-columns:repeat(2,minmax(110px,1fr));gap:7px;width:min(290px,calc(100% - 24px));padding:12px;background:#fff;border:1px solid #e1e9e5;border-radius:17px;box-shadow:0 12px 36px #102b2530}
+.attachment-menu.hidden{display:none!important}
+.attachment-menu button{display:flex;align-items:center;gap:9px;min-height:43px;padding:8px 10px;border-radius:11px;background:#f4f8f6;color:#234b3d;text-align:left;font-size:14px}
+.message-form{position:relative}
+.ichu-poll{min-width:220px;max-width:100%;display:grid;gap:8px}
+.ichu-poll-question{font-size:14px;color:#183c33}
+.ichu-poll-option{position:relative;overflow:hidden;display:flex;justify-content:space-between;gap:12px;padding:10px 12px;border:1px solid #dce9e3;border-radius:10px;background:#f8fbf9;color:#234b3d;text-align:left}
+.ichu-poll-option i{position:absolute;left:0;bottom:0;height:3px;background:#25a879}
+.ichu-poll-option:disabled{opacity:1}
+.ichu-poll small{font-size:11px;color:#718096}
+.ichu-location-card,.ichu-shared-contact{display:flex;align-items:center;gap:10px;min-width:190px;padding:11px;border-radius:12px;background:#f1f8f5;color:#205445;text-decoration:none}
+.ichu-location-card span,.ichu-shared-contact span{display:flex;flex-direction:column;gap:3px}
+.ichu-location-card small,.ichu-shared-contact small{font-size:11px;color:#647b72}
+.ichu-shared-contact a{margin-left:auto;color:#087b5b;font-weight:700}
