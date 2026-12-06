@@ -1589,3 +1589,62 @@ main{padding-bottom:88px}
 .profile-settings .profile-photo-tools button{margin:5px 5px 5px 0}
 .profile-settings #logoutBtn{margin-top:10px}
 @media(max-width:420px){.topbar .brand-wordmark h2{font-size:19px;letter-spacing:1px}}
+
+
+/* ICHU CHAT — premium Status screen refresh */
+#statusTab{padding:16px 14px 30px;background:linear-gradient(180deg,#f3f7fc 0%,#f8fafc 42%,#fff 100%);min-height:calc(100vh - 150px)}
+#statusTab .status-page-heading{position:relative;overflow:hidden;align-items:center;min-height:126px;margin:0 0 15px;padding:20px 17px;border-radius:21px;background:linear-gradient(120deg,#0b2d55 0%,#174f86 62%,#07858b 100%);box-shadow:0 12px 28px #123d7228}
+#statusTab .status-page-heading:after{content:"";position:absolute;width:170px;height:170px;right:-57px;top:-91px;border:1px solid #ffffff2a;border-radius:50%;box-shadow:0 0 0 18px #ffffff0b,0 0 0 38px #ffffff08;pointer-events:none}
+#statusTab .status-page-heading>div{position:relative;z-index:1;min-width:0}
+#statusTab .status-page-heading .section-heading{color:#fff;font-size:24px;font-weight:850;letter-spacing:-.4px}
+#statusTab .status-page-heading>div>small{color:#d7e9f7;font-size:11px;margin-top:7px}
+#statusTab .status-add-main{position:relative;z-index:1;flex:0 0 auto;width:auto;min-height:42px;padding:10px 13px;border:1px solid #ffffff38;border-radius:13px;background:linear-gradient(135deg,#fff,#eaf7fa);color:#10446c;box-shadow:0 5px 14px #061e3c28;font-size:12px;font-weight:800}
+#statusTab .status-create-options{gap:10px;margin:0 0 21px}
+#statusTab .status-create-options button{position:relative;overflow:hidden;min-height:119px;padding:13px 6px;border:1px solid #e4ebf4;border-radius:17px;background:linear-gradient(155deg,#fff,#f8fbff);box-shadow:0 5px 15px #173b5b0b;transition:transform .18s,box-shadow .18s,border-color .18s}
+#statusTab .status-create-options button:active{transform:scale(.97)}
+#statusTab .status-create-options button>span{display:grid;place-items:center;width:43px;height:43px;margin-bottom:3px;border-radius:14px;background:linear-gradient(145deg,#e4f6f5,#e8f0fb);font-size:23px}
+#statusTab .status-create-options button b{font-size:13px;color:#183c5d;font-weight:800}
+#statusTab .status-create-options button small{font-size:9px;color:#71859b;line-height:1.35}
+#statusTab .status-recent-heading{display:flex;align-items:center;gap:9px;margin:0 0 9px;padding:0 3px;color:#183b5d;font-size:15px;font-weight:850}
+#statusTab .status-recent-heading:before{content:"";width:4px;height:18px;border-radius:5px;background:linear-gradient(#18b6ac,#17639a)}
+#statusTab #statusList{overflow:hidden;border:1px solid #e8eef5;border-radius:17px;background:#fff;box-shadow:0 6px 20px #173b5b09}
+#statusTab #statusList .status-card{min-height:100px;gap:12px;padding:13px 12px;border-bottom:1px solid #edf2f7;background:#fff;transition:background .15s}
+#statusTab #statusList .status-card:last-child{border-bottom:0}
+#statusTab #statusList .status-card:active{background:#f5f9fc}
+#statusTab .status-avatar-ring{width:57px;height:57px;flex-basis:57px;border:2px solid #18b6a5;padding:3px;box-shadow:0 0 0 3px #18b6a514}
+#statusTab .status-copy{gap:5px}
+#statusTab .status-copy>b{color:#1b3855;font-size:13px;font-weight:800}
+#statusTab .status-copy b small{display:inline-block;margin-left:3px;color:#0b8a83;font-size:10px;font-weight:700}
+#statusTab .status-copy>small{font-size:10px;color:#8a9aae}
+#statusTab .status-thumb,#statusTab .status-text-thumb,#statusTab .status-video-thumb{max-width:100%;width:100%;height:66px;min-height:66px;border-radius:11px;object-fit:cover}
+#statusTab .status-text-thumb{font-size:11px}
+#statusTab .status-video-thumb{background:linear-gradient(135deg,#102e52,#087e88);font-size:17px}
+#statusTab .status-video-thumb span{font-size:11px}
+#statusTab .status-empty{padding:35px 18px;background:linear-gradient(145deg,#fff,#f7fbff)}
+#statusTab .status-empty>div{display:grid;place-items:center;width:58px;height:58px;border-radius:19px;background:#e8f6f5;color:#0a8988;font-size:30px}
+#statusTab .status-empty b{font-size:14px;color:#1c3d5d}
+#statusTab .status-empty span{max-width:250px;line-height:1.6;color:#8192a5}
+.status-composer-card{border:1px solid #e4edf5;border-radius:22px;box-shadow:0 24px 70px #031a3455}
+.status-composer-header{color:#143d63}
+.status-mode-tabs button{border:1px solid #e4ebf2;background:#f4f7fb;color:#526b83;font-weight:700}
+.status-mode-tabs button.active{border-color:#123d72;background:linear-gradient(110deg,#123d72,#087f89);box-shadow:0 5px 13px #123d7225}
+#statusComposerHint{line-height:1.55}
+.status-text-preview{border-radius:16px;box-shadow:inset 0 0 0 1px #ffffff20}
+#statusComposerText,.status-caption-wrap textarea{border-color:#dce7f1;border-radius:13px}
+.status-composer-footer .primary-btn{border-radius:12px}
+.status-viewer-card{max-width:460px}
+.status-view-stage{border:1px solid #ffffff24;box-shadow:0 12px 35px #0004}
+@media(max-width:420px){
+ #statusTab{padding:12px 10px 25px}
+ #statusTab .status-page-heading{min-height:116px;padding:16px 13px;border-radius:18px}
+ #statusTab .status-page-heading .section-heading{font-size:22px}
+ #statusTab .status-add-main{padding:9px 10px;font-size:11px}
+ #statusTab .status-create-options{gap:7px}
+ #statusTab .status-create-options button{min-height:110px;border-radius:15px}
+ #statusTab .status-create-options button>span{width:39px;height:39px;border-radius:12px}
+ #statusTab #statusList .status-card{padding:11px 10px;gap:10px}
+}
+@media(max-width:340px){
+ #statusTab .status-page-heading{align-items:flex-start;flex-direction:column;gap:10px}
+ #statusTab .status-add-main{width:100%}
+}
