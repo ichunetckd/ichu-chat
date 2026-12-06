@@ -275,6 +275,7 @@ async function register() {
   if (profileError) return note(profileError.message);
   registering = false;
   await showApp();
+  await syncPushButtonState();
 }
 
 /* LOGIN */
@@ -327,6 +328,7 @@ async function login() {
     }
 
     await showApp();
+    await syncPushButtonState();
 
     if (profileSyncError) {
       console.warn("ICHU CHAT profile sync:", profileSyncError.message);
@@ -2531,6 +2533,7 @@ async function startApp() {
     }
 
     await showApp();
+    await syncPushButtonState();
     applyLanguage();
   } catch (e) {
     note("ആപ്പ് ആരംഭിക്കാൻ കഴിഞ്ഞില്ല: " + e.message);
@@ -2563,6 +2566,46 @@ const ICHU_FIREBASE_CONFIG = {
   measurementId: "G-3HHMK5C8S4"
 };
 const ICHU_FCM_VAPID_KEY = "BGdlkoyACsMfZMexSj04M1ooU2wyDe5YPdPgp4Hb1ebf252XzkC_v8hztPxMBFvvpdZ91E2b9ZKrdXQwYKW5dNA";
+
+async function syncPushButtonState() {
+  const button = $("enablePushBtn");
+  const status = $("pushStatus");
+  if (!button || !me) return;
+
+  if (!("Notification" in window) || !("serviceWorker" in navigator) ||
+      Notification.permission !== "granted" || !window.firebase?.messaging) {
+    button.textContent = "🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക";
+    if (status) status.textContent = Notification?.permission === "denied"
+      ? "ബ്രൗസർ ക്രമീകരണത്തിൽ ICHU CHAT അറിയിപ്പുകൾ Allow ചെയ്യുക."
+      : "ഈ ഫോണിൽ അറിയിപ്പുകൾ ഓൺ ചെയ്യാൻ ഒരിക്കൽ അമർത്തുക.";
+    return;
+  }
+
+  try {
+    if (!firebase.apps.length) firebase.initializeApp(ICHU_FIREBASE_CONFIG);
+    const registration = await navigator.serviceWorker.ready;
+    const token = await firebase.messaging().getToken({
+      vapidKey: ICHU_FCM_VAPID_KEY,
+      serviceWorkerRegistration: registration
+    });
+    if (!token) throw new Error("Token unavailable");
+    const { data, error } = await db.from("push_subscriptions")
+      .select("id").eq("user_id", me.id).eq("fcm_token", token).maybeSingle();
+    if (error) throw error;
+
+    if (data) {
+      button.textContent = "✅ അറിയിപ്പുകൾ ഓൺ ആണ്";
+      if (status) status.textContent = "ഈ ഫോണിൽ Incoming Call Alerts രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്.";
+    } else {
+      button.textContent = "🔔 അറിയിപ്പുകൾ വീണ്ടും രജിസ്റ്റർ ചെയ്യുക";
+      if (status) status.textContent = "അനുമതി ലഭിച്ചിട്ടുണ്ട്. ഈ ഫോണിന്റെ അറിയിപ്പ് രജിസ്ട്രേഷൻ പൂർത്തിയാക്കുക.";
+    }
+  } catch (error) {
+    console.warn("ICHU push status check:", error.message);
+    button.textContent = "🔔 അറിയിപ്പുകൾ വീണ്ടും ക്രമീകരിക്കുക";
+    if (status) status.textContent = "അറിയിപ്പ് നില പരിശോധിക്കാനായില്ല. വീണ്ടും ഓൺ ചെയ്യാം.";
+  }
+}
 
 async function enablePushNotifications() {
   const button = $("enablePushBtn");
@@ -2604,7 +2647,7 @@ async function enablePushNotifications() {
     }, { onConflict: "user_id,fcm_token" });
     if (error) throw error;
 
-    if (status) status.textContent = "✅ ഈ ഫോണിൽ അറിയിപ്പുകൾ രജിസ്റ്റർ ചെയ്തു. Incoming Call Alert ലഭിക്കാൻ സെർവർ അയയ്ക്കുന്ന ഭാഗം ഇനി ബന്ധിപ്പിക്കണം.";
+    if (status) status.textContent = "✅ ഈ ഫോണിൽ അറിയിപ്പുകൾ രജിസ്റ്റർ ചെയ്തു. Incoming Call Alerts ലഭിക്കാൻ തയ്യാറാണ്.";
     if (button) button.textContent = "✅ അറിയിപ്പുകൾ ഓൺ ചെയ്തു";
   } catch (error) {
     console.error("ICHU push registration failed:", error);
