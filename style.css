@@ -1495,3 +1495,7 @@ input:focus { border-color: var(--wa-green); background: white; }
   .quick-actions.whatsapp-tabs { margin: 0 10px; }
   #chatsTab { padding-left: 12px; padding-right: 12px; }
 }
+
+
+/* Privacy preferences */
+.privacy-option{display:flex;align-items:flex-start;gap:12px;padding:13px 0;border-top:1px solid var(--border-color,#e5e7eb);cursor:pointer}.privacy-option input{width:20px;height:20px;margin-top:2px;accent-color:#087f8c;flex:0 0 auto}.privacy-option span{display:flex;flex-direction:column;gap:4px}.privacy-option small{opacity:.72;line-height:1.45}
