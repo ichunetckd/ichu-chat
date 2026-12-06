@@ -707,6 +707,13 @@ async function deleteOwnMessage(messageId) {
       && String(message.content || "").startsWith(me.id + "/")) {
     const { error: storageError } = await db.storage.from("ichu-media").remove([message.content]);
     if (storageError) console.warn("Attachment cleanup:", storageError.message);
+  } else if (message.message_type === "audio") {
+    const parts = String(message.content || "").split("/");
+    if (parts.length >= 3 && parts[0] === String(message.chat_id)
+        && parts[1] === me.id && !parts.includes("..")) {
+      const { error: storageError } = await db.storage.from("voice-messages").remove([message.content]);
+      if (storageError) console.warn("Voice cleanup:", storageError.message);
+    }
   }
   await loadMessages();
   note("സന്ദേശം നീക്കം ചെയ്തു.");
