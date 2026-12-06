@@ -2576,10 +2576,25 @@ $("backBtn")?.addEventListener("click", async () => {
   await refreshHome();
 });
 
-$("refreshBtn")?.addEventListener("click", () => {
+$("refreshBtn")?.addEventListener("click", async () => {
   const btn = $("refreshBtn");
+  if (!me) {
+    window.location.reload();
+    return;
+  }
+  if (btn?.disabled) return;
   if (btn) { btn.disabled = true; btn.classList.add("is-refreshing"); }
-  window.location.reload();
+  try {
+    await refreshHome();
+    if (activeChat && activeChatType) {
+      await loadMessages();
+    }
+  } catch (error) {
+    console.error("Refresh failed:", error);
+    note(t("refreshFailed") || "Refresh failed. Please try again.");
+  } finally {
+    if (btn) { btn.disabled = false; btn.classList.remove("is-refreshing"); }
+  }
 });
 $("settingsBtn")?.addEventListener("click", openSettings);
 $("appLanguage")?.addEventListener("change", e => chooseAppLanguage(e.target.value));
