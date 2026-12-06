@@ -23,6 +23,7 @@ let registering = false;
 let onlineChannel = null;
 let onlineUserIds = new Set();
 let lastSeenTimer = null;
+let typingStopTimer = null;
 let voiceRecorder = null;
 let voiceStream = null;
 let voiceChunks = [];
@@ -518,6 +519,14 @@ async function openChat(id, title, type) {
   await loadMessages();
 
   realtime = db.channel("chat-" + id)
+    .on("broadcast", { event: "typing" }, event => {
+      const payload = event?.payload || {};
+      if (!me || payload.user_id === me.id || activeChat !== id) return;
+      if ($("chatSubtitle")) $("chatSubtitle").textContent = payload.is_typing
+        ? (appLanguage === "ml" ? "എഴുതിക്കൊണ്ടിരിക്കുന്നു…" : "typing…")
+        : (activeChatType === "private" ? " " : t("groupChat"));
+      if (!payload.is_typing && activeChatType === "private") loadChatHeaderAvatar(activeChat, "private");
+    })
     .on("postgres_changes", {
       event: "*", schema: "public", table: "messages",
       filter: "chat_id=eq." + id
@@ -675,6 +684,16 @@ function filterChatMessages() {
   });
 }
 
+async function sendTypingState(isTyping) {
+  if (!realtime || !me || !activeChat) return;
+  try {
+    await realtime.send({
+      type: "broadcast", event: "typing",
+      payload: { user_id: me.id, is_typing: !!isTyping }
+    });
+  } catch (error) { console.warn("Typing indicator:", error.message); }
+}
+
 async function sendMessage(e) {
   e.preventDefault();
   const input = $("messageInput");
@@ -693,6 +712,8 @@ async function sendMessage(e) {
 
   if (error) return note(error.message);
 
+  if (typingStopTimer) clearTimeout(typingStopTimer);
+  await sendTypingState(false);
   input.value = "";
   clearReplyTarget();
   await loadMessages();
@@ -2478,6 +2499,12 @@ document.addEventListener("click", event => {
 });
 $("messageForm")?.addEventListener("submit", sendMessage);
 $("messageSearchInput")?.addEventListener("input", filterChatMessages);
+$("messageInput")?.addEventListener("input", () => {
+  if (!activeChat || !realtime) return;
+  sendTypingState(true);
+  if (typingStopTimer) clearTimeout(typingStopTimer);
+  typingStopTimer = setTimeout(() => sendTypingState(false), 1600);
+});
 $("cancelReplyBtn")?.addEventListener("click", clearReplyTarget);
 $("cancelForwardBtn")?.addEventListener("click", () => {
   visible("forwardPicker", false);
