@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="ICHU CHAT">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261206-premium1">
+  <link rel="stylesheet" href="style.css?v=20261206-brandclean1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -21,13 +21,8 @@
 <div id="app">
 
   <header class="topbar">
-    <div class="brand">
-      <div class="brand-icon">I</div>
-      <div>
-        <h2>ICHU CHAT</h2>
-        <small>Connect Beyond Limits</small>
-        <span class="brand-owner">A Product of ICHUNETCKD</span>
-      </div>
+    <div class="brand brand-wordmark">
+      <h2>ICHU CHAT</h2>
     </div>
     <div class="header-actions"><button id="refreshBtn" class="icon-btn refresh-btn" type="button" aria-label="Refresh" title="Refresh">↻</button><button id="settingsBtn" class="icon-btn menu-dots" aria-label="Settings" title="Settings">⋮</button></div>
   </header>
@@ -67,21 +62,10 @@
     <section id="mainScreen" class="hidden">
 
       <div id="homeScreen">
-        <section class="welcome home-hero" aria-label="ICHU CHAT home">
-          <div class="home-hero-copy">
-            <span class="home-eyebrow">ICHU CHAT <i></i> CONNECT BEYOND LIMITS</span>
-            <h2 id="welcomeName">Hello!</h2>
-            <p data-i18n="homeSubtitle">Stay connected with everyone.</p>
-            <div class="home-hero-note">സ്വകാര്യ സംഭാഷണങ്ങൾക്കും കൂട്ടായ ചർച്ചകൾക്കും നിങ്ങളുടെ സ്വന്തം ഇടം.</div>
-          </div>
-          <div class="home-hero-mark" aria-hidden="true">I</div>
-        </section>
-
         <nav class="quick-actions whatsapp-tabs" aria-label="Main navigation">
           <button data-tab="chats" class="active"><span data-i18n="chats">Chats</span></button>
           <button data-tab="groups"><span data-i18n="groups">Groups</span></button>
           <button data-tab="status"><span data-i18n="status">Status</span></button>
-          <button data-tab="profile"><span data-i18n="profile">Profile</span></button>
         </nav>
 
         <div id="chatsTab" class="tab-content">
@@ -124,21 +108,6 @@
           <div id="statusList"></div>
         </div>
 
-        <div id="profileTab" class="tab-content hidden">
-          <div class="section-heading" data-i18n="myProfile">My Profile</div>
-          <div id="profileInfo"></div>
-          <div class="push-notification-tools">
-            <button id="enablePushBtn" type="button" class="primary-btn">🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക</button>
-            <small id="pushStatus" role="status">ഫോൺ അടച്ചിരിക്കുമ്പോൾ അറിയിപ്പ് ലഭിക്കാൻ ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക.</small>
-          </div>
-          <div class="profile-photo-tools">
-            <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-            <button id="changePhotoBtn" type="button" class="primary-btn" data-i18n="changePhoto">Change photo</button>
-            <button id="removePhotoBtn" type="button" class="secondary-btn" data-i18n="removePhoto">Remove photo</button>
-            <small data-i18n="photoSizeLimit">JPG, PNG or WebP · Maximum 3 MB</small>
-          </div>
-          <button id="logoutBtn" class="secondary-btn" data-i18n="logout">Logout</button>
-        </div>
       </div>
 
       <div id="statusComposer" class="status-composer hidden" role="dialog" aria-modal="true" aria-label="Create status">
@@ -251,6 +220,21 @@
           <p data-i18n="removeChatsHelp">ഇവിടെ Remove അമർത്തിയാൽ നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാത്രം മാറും. മറ്റുള്ളവരുടെ ചാറ്റുകളോ സന്ദേശങ്ങളോ ഡിലീറ്റ് ചെയ്യില്ല.</p>
           <div id="settingsManageList"></div>
         </div>
+        <div id="profileTab" class="settings-section profile-settings">
+          <h3 data-i18n="myProfile">My Profile</h3>
+          <div id="profileInfo"></div>
+          <div class="push-notification-tools">
+            <button id="enablePushBtn" type="button" class="primary-btn">🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക</button>
+            <small id="pushStatus" role="status">ഫോൺ അടച്ചിരിക്കുമ്പോൾ അറിയിപ്പ് ലഭിക്കാൻ ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക.</small>
+          </div>
+          <div class="profile-photo-tools">
+            <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button id="changePhotoBtn" type="button" class="primary-btn" data-i18n="changePhoto">Change photo</button>
+            <button id="removePhotoBtn" type="button" class="secondary-btn" data-i18n="removePhoto">Remove photo</button>
+            <small data-i18n="photoSizeLimit">JPG, PNG or WebP · Maximum 3 MB</small>
+          </div>
+          <button id="logoutBtn" class="secondary-btn" data-i18n="logout">Logout</button>
+        </div>
       </section>
 
       <!-- CHAT WINDOW -->
@@ -342,17 +326,11 @@
         <button data-tab="chats">💬<span>Chats</span></button>
         <button data-tab="groups">👥<span>Groups</span></button>
         <button data-tab="status">⭕<span>Status</span></button>
-        <button data-tab="profile">👤<span>Profile</span></button>
       </nav>
 
     </section>
   </main>
 
-  <footer class="app-footer">
-    <span>ICHU CHAT · Connect Beyond Limits</span>
-    <strong>A Product of ICHUNETCKD</strong>
-    <small>© 2026 ICHUNETCKD. All Rights Reserved.</small>
-  </footer>
   <div id="toast" class="toast"></div>
 </div>
 
