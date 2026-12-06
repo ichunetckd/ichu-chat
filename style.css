@@ -1706,3 +1706,11 @@ main{padding-bottom:88px}
 .synced-contact-copy small{font-size:11px;color:#718096}
 .synced-contact-open{font-size:12px;font-weight:700;color:#087b5b;white-space:nowrap}
 .synced-contacts-empty{padding:10px 2px;color:#64748b;font-size:12px}
+
+
+/* One-time 30-second beta notice on the login screen */
+.beta-notice{margin:0 auto 18px;padding:14px 16px;max-width:560px;border:1px solid #f1d49a;border-radius:15px;background:linear-gradient(135deg,#fff8e8,#fffdf7);color:#765018;text-align:left;box-shadow:0 6px 18px #7a54100f;animation:betaNoticeIn .35s ease-out}
+.beta-notice strong{display:block;font-size:13px;font-weight:850;color:#80510b;line-height:1.45}
+.beta-notice p{margin:6px 0 0;font-size:11px;line-height:1.6;color:#806b4d}
+@keyframes betaNoticeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.beta-notice{animation:none}}
