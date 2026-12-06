@@ -478,6 +478,9 @@ async function openChat(id, title, type) {
       event: "*", schema: "public", table: "messages",
       filter: "chat_id=eq." + id
     }, () => loadMessages())
+    .on("postgres_changes", {
+      event: "*", schema: "public", table: "message_receipts"
+    }, () => loadMessages())
     .subscribe();
 }
 
@@ -501,6 +504,36 @@ async function loadMessages() {
     : { data: [], error: null };
   if (senderError) return note(senderError.message);
   const bySender = Object.fromEntries((senders || []).map(p => [p.id, p]));
+  const messageRows = data || [];
+  const incomingIds = messageRows.filter(m => m.sender_id !== me.id).map(m => m.id);
+  const sentIds = messageRows.filter(m => m.sender_id === me.id).map(m => m.id);
+  let readCounts = {};
+
+  if (incomingIds.length) {
+    const { data: ownReceipts, error: ownReceiptError } = await db.from("message_receipts")
+      .select("message_id,status").eq("user_id", me.id).in("message_id", incomingIds);
+    if (!ownReceiptError) {
+      const alreadyRead = new Set((ownReceipts || []).filter(r => r.status === "read").map(r => r.message_id));
+      const pending = incomingIds.filter(id => !alreadyRead.has(id)).map(message_id => ({
+        message_id, user_id: me.id, status: "read", updated_at: new Date().toISOString()
+      }));
+      if (pending.length) {
+        const { error: markReadError } = await db.from("message_receipts")
+          .upsert(pending, { onConflict: "message_id,user_id" });
+        if (markReadError) console.warn("Read receipt update:", markReadError.message);
+      }
+    } else console.warn("Read receipt lookup:", ownReceiptError.message);
+  }
+
+  if (sentIds.length) {
+    const { data: receipts, error: receiptError } = await db.from("message_receipts")
+      .select("message_id,user_id").eq("status", "read").in("message_id", sentIds);
+    if (!receiptError) {
+      for (const receipt of receipts || []) {
+        readCounts[receipt.message_id] = (readCounts[receipt.message_id] || 0) + 1;
+      }
+    } else console.warn("Read receipt display:", receiptError.message);
+  }
 
   const rendered = await Promise.all((data || []).map(async m => {
     const sender = bySender[m.sender_id];
@@ -550,9 +583,13 @@ async function loadMessages() {
       tools = `<button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>`;
     }
     tools += `<button type="button" data-react="${m.id}">❤️</button>`;
+    const readCount = readCounts[m.id] || 0;
+    const readState = m.sender_id === me.id
+      ? `<span class="message-read-state" title="${readCount ? readCount + " read" : "Sent"}">${readCount ? "✓✓" : "✓"}</span>`
+      : "";
     return `<div class="message ${m.sender_id === me.id ? "mine" : ""}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
-      <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()}</small>
+      <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${readState}</small>
       <div>${body}</div>
       <div class="message-tools">${tools}</div></div></div>`;
   }));
