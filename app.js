@@ -2575,7 +2575,7 @@ async function syncPushButtonState() {
   if (!("Notification" in window) || !("serviceWorker" in navigator) ||
       Notification.permission !== "granted" || !window.firebase?.messaging) {
     button.textContent = "🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക";
-    if (status) status.textContent = Notification?.permission === "denied"
+    if (status) status.textContent = ("Notification" in window && Notification.permission === "denied")
       ? "ബ്രൗസർ ക്രമീകരണത്തിൽ ICHU CHAT അറിയിപ്പുകൾ Allow ചെയ്യുക."
       : "ഈ ഫോണിൽ അറിയിപ്പുകൾ ഓൺ ചെയ്യാൻ ഒരിക്കൽ അമർത്തുക.";
     return;
