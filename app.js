@@ -588,9 +588,9 @@ async function loadMessages() {
     }
     tools += `<button type="button" data-react="${m.id}">❤️</button>`;
     tools += `<button type="button" data-reply="${m.id}">↩ Reply</button>`;
-    if (m.message_type === "text") {
-      tools += `<button type="button" data-forward="${m.id}">↗ Forward</button>`;
-      if (m.sender_id === me.id) tools += `<button type="button" data-edit-message="${m.id}">✎ Edit</button>`;
+    tools += `<button type="button" data-forward="${m.id}">↗ Forward</button>`;
+    if (m.message_type === "text" && m.sender_id === me.id) {
+      tools += `<button type="button" data-edit-message="${m.id}">✎ Edit</button>`;
     }
     if (m.sender_id === me.id) tools += `<button type="button" data-delete-message="${m.id}">🗑 Delete</button>`;
 
@@ -714,9 +714,7 @@ async function deleteOwnMessage(messageId) {
 
 async function openForwardPicker(messageId) {
   const message = visibleMessagesById.get(messageId);
-  if (!message || message.sender_id === "" || message.message_type !== "text") {
-    return note("ഇപ്പോൾ ടെക്സ്റ്റ് സന്ദേശങ്ങൾ മാത്രമാണ് ഫോർവേഡ് ചെയ്യാൻ കഴിയുക.");
-  }
+  if (!message) return note("സന്ദേശം കണ്ടെത്താനായില്ല.");
   forwardingMessageId = messageId;
   const list = $("forwardChatList");
   if (!list) return;
@@ -760,17 +758,72 @@ async function openForwardPicker(messageId) {
   ).join("") || "<p>ഫോർവേഡ് ചെയ്യാൻ ചാറ്റുകളില്ല.</p>";
 }
 
-async function forwardTextToChat(chatId) {
+async function forwardMessageToChat(chatId) {
   const message = visibleMessagesById.get(forwardingMessageId);
-  if (!message || message.message_type !== "text") return;
+  if (!message) return;
+  let content = message.content;
+  let uploadedPath = "";
+  let bucket = "";
+
+  if (message.message_type !== "text") {
+    const sourcePath = String(message.content || "");
+    if (message.message_type === "audio") {
+      if (!sourcePath.startsWith(String(message.chat_id) + "/") || sourcePath.includes("..")) {
+        return note("വോയിസ് ഫയൽ കണ്ടെത്താനായില്ല.");
+      }
+      bucket = "voice-messages";
+    } else if (["image", "video", "file"].includes(message.message_type)) {
+      const parts = sourcePath.split("/");
+      if (parts.length < 3 || parts[1] !== String(message.chat_id)
+          || !/^[0-9a-f-]{36}$/i.test(parts[0])
+          || parts.some(part => !part || part === "." || part === "..")) {
+        return note("അറ്റാച്ച്മെന്റ് ഫയൽ കണ്ടെത്താനായില്ല.");
+      }
+      bucket = "ichu-media";
+    } else return note("ഈ സന്ദേശ തരം ഫോർവേഡ് ചെയ്യാൻ കഴിയില്ല.");
+
+    note("ഫയൽ പകർത്തി ഫോർവേഡ് ചെയ്യുന്നു…");
+    const { data: fileBlob, error: downloadError } = await db.storage.from(bucket).download(sourcePath);
+    if (downloadError || !fileBlob) {
+      return note("പഴയ ഫയൽ ലഭിച്ചില്ല: " + (downloadError?.message || "Unknown error"));
+    }
+    const parts = sourcePath.split("/");
+    const sourceName = parts[parts.length - 1];
+    const extension = (sourceName.split(".").pop() || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    let targetPath;
+    if (bucket === "voice-messages") {
+      targetPath = chatId + "/" + me.id + "/" + Date.now() + "." + (extension || "webm");
+    } else {
+      const cleanName = safeAttachmentName(sourceName.replace(/^\d+_/, ""));
+      targetPath = me.id + "/" + chatId + "/" + Date.now() + "_" + cleanName;
+    }
+    let mime = fileBlob.type || "";
+    if (bucket === "voice-messages") {
+      if (!mime.startsWith("audio/")) mime = "audio/webm";
+    } else if (!CHAT_FILE_TYPES[mime]) {
+      mime = Object.keys(CHAT_FILE_TYPES).find(type => CHAT_FILE_TYPES[type].extensions.includes(extension)) || "";
+    }
+    if (!mime) return note("ഫയലിന്റെ തരം തിരിച്ചറിയാനായില്ല; ഫോർവേഡ് ചെയ്യാനായില്ല.");
+
+    const { error: uploadError } = await db.storage.from(bucket).upload(targetPath, fileBlob, {
+      cacheControl: "3600", contentType: mime, upsert: false
+    });
+    if (uploadError) return note("ഫയൽ പകർത്താനായില്ല: " + uploadError.message);
+    uploadedPath = targetPath;
+    content = targetPath;
+  }
+
   const { error } = await db.from("messages").insert({
     chat_id: chatId,
     sender_id: me.id,
-    message_type: "text",
-    content: message.content,
+    message_type: message.message_type,
+    content,
     forwarded_from_id: message.id
   });
-  if (error) return note("ഫോർവേഡ് ചെയ്യാനായില്ല: " + error.message);
+  if (error) {
+    if (uploadedPath) await db.storage.from(bucket).remove([uploadedPath]);
+    return note("ഫോർവേഡ് ചെയ്യാനായില്ല: " + error.message);
+  }
   visible("forwardPicker", false);
   forwardingMessageId = null;
   note("സന്ദേശം ഫോർവേഡ് ചെയ്തു.");
@@ -2150,7 +2203,7 @@ document.addEventListener("click", async e => {
   if (forwardButton) return openForwardPicker(forwardButton.dataset.forward);
 
   const forwardChat = e.target.closest("[data-forward-chat]");
-  if (forwardChat) return forwardTextToChat(forwardChat.dataset.forwardChat);
+  if (forwardChat) return forwardMessageToChat(forwardChat.dataset.forwardChat);
 
   const reaction = e.target.closest("[data-react]");
   if (reaction) return react(reaction.dataset.react);
