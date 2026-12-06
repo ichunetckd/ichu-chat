@@ -1226,3 +1226,21 @@ input:focus { border-color: var(--wa-green); background: white; }
   text-align: left;
 }
 .forward-picker-card > .secondary-btn { margin-top: 10px; }
+
+
+/* In-chat message search */
+.chat-message-search {
+  padding: 7px 10px;
+  background: #f7f9f8;
+  border-bottom: 1px solid #e5ece8;
+}
+.chat-message-search input {
+  width: 100%;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid #dce6e0;
+  border-radius: 18px;
+  background: #fff;
+  font-size: 13px;
+}
+.messages .message-search-hidden { display: none !important; }
