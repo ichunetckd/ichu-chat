@@ -1134,3 +1134,15 @@ input:focus { border-color: var(--wa-green); background: white; }
 }
 .chat-file-link span { font-size: 13px; }
 .chat-image-link { display: inline-block; }
+
+
+/* Message sent/read indicators */
+.message-read-state {
+  display: inline-block;
+  margin-left: 4px;
+  color: #7b8b86;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: -2px;
+}
+.message-read-state[title*="read"] { color: #1686d9; }
