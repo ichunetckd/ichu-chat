@@ -1235,63 +1235,144 @@ async function loadChats() {
   }).join("") || t("noPrivate");
 }
 
+function normalizeContactPhone(value) {
+  let digits = phoneDigits(value);
+  if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
+  if (digits.length === 11 && digits.startsWith("0")) digits = digits.slice(1);
+  return digits.length >= 8 ? digits : "";
+}
+
+function contactPhoneVariants(phone) {
+  const normalized = normalizeContactPhone(phone);
+  if (!normalized) return [];
+  return normalized.length === 10
+    ? [normalized, "91" + normalized]
+    : [normalized];
+}
+
 async function pickContactForChat() {
   if (navigator.contacts && typeof navigator.contacts.select === "function") {
     try {
-      const selected = await navigator.contacts.select(["name", "tel"], { multiple: false });
-      const contact = selected?.[0];
-      if (!contact) return;
-      const rawPhone = Array.isArray(contact.tel) ? contact.tel[0] : contact.tel;
-      let digits = phoneDigits(rawPhone);
-      if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-      if (digits.length < 8) return note(t("enterPhone"));
-      if ($("phoneSearch")) $("phoneSearch").value = digits;
-      return await searchMember(digits);
+      const selected = await navigator.contacts.select(["name", "tel"], { multiple: true });
+      if (!selected?.length) return;
+      const contacts = selected.flatMap(contact => {
+        const phones = Array.isArray(contact.tel) ? contact.tel : [contact.tel];
+        return phones.filter(Boolean).map(phone => ({
+          name: Array.isArray(contact.name) ? contact.name[0] : (contact.name || ""),
+          phone
+        }));
+      });
+      return await syncDeviceContacts(contacts);
     } catch (error) {
       if (error?.name === "AbortError") return;
-      note((appLanguage === "en" ? "Opening contact file as a fallback." : "കോൺടാക്ട് ഫയൽ തിരഞ്ഞെടുക്കാനുള്ള മാർഗം തുറക്കുന്നു."));
+      note("കോൺടാക്ട് Picker ലഭ്യമല്ല. എല്ലാ കോൺടാക്ടുകളും ഉള്ള .vcf ഫയൽ തിരഞ്ഞെടുക്കാം.");
     }
   }
-  note(appLanguage === "en"
-    ? "This browser cannot open contacts directly. Choose a .vcf contact file exported/shared from your phone's Contacts app."
-    : "ഈ ബ്രൗസറിൽ കോൺടാക്ട് നേരിട്ട് തുറക്കാനാകില്ല. Contacts ആപ്പിൽ നിന്ന് പങ്കിട്ടതോ എക്സ്പോർട്ട് ചെയ്തതോ ആയ .vcf ഫയൽ തിരഞ്ഞെടുക്കുക.");
+  note("ഫോണിലെ Contacts ആപ്പിൽ നിന്ന് Export ചെയ്ത് എല്ലാ കോൺടാക്ടുകളും ഉൾപ്പെട്ട .vcf ഫയൽ തിരഞ്ഞെടുക്കുക.");
   $("contactVcfInput")?.click();
 }
 
 async function importContactVcf(file) {
   if (!file) return;
   try {
-    const content = await file.text();
-    const unfolded = content.replace(/\r?\n[ \t]/g, "");
-    const name = unfolded.match(/^FN(?:;[^:]*)?:(.*)$/im)?.[1]?.trim() || "";
-    const telMatches = [...unfolded.matchAll(/^TEL(?:;[^:]*)?:(.*)$/gim)];
-    const rawPhone = telMatches[0]?.[1]?.trim();
-    if (!rawPhone) return note(appLanguage === "en" ? "No phone number found in this contact file." : "ഈ കോൺടാക്ട് ഫയലിൽ ഫോൺ നമ്പർ കണ്ടെത്തിയില്ല.");
-    let digits = phoneDigits(rawPhone);
-    if (digits.length === 12 && digits.startsWith("91")) digits = digits.slice(2);
-    if (digits.length < 8) return note(t("enterPhone"));
-    if ($("phoneSearch")) $("phoneSearch").value = digits;
-    if (name && !confirm((appLanguage === "en" ? "Open chat with " : "ഈ വ്യക്തിയുമായി ചാറ്റ് തുടങ്ങണോ: ") + name + "?")) return;
-    await searchMember(digits);
+    const content = (await file.text()).replace(/\r?\n[ \t]/g, "");
+    const cards = content.split(/BEGIN:VCARD/i).slice(1);
+    const contacts = [];
+    for (const card of cards) {
+      const block = card.split(/END:VCARD/i)[0] || "";
+      const name = block.match(/^FN(?:;[^:]*)?:(.*)$/im)?.[1]?.trim()
+        || block.match(/^N(?:;[^:]*)?:(.*)$/im)?.[1]?.trim() || "";
+      const phones = [...block.matchAll(/^TEL(?:;[^:]*)?:(.*)$/gim)]
+        .map(match => match[1].trim()).filter(Boolean);
+      for (const phone of phones) contacts.push({ name, phone });
+    }
+    if (!contacts.length) return note("ഈ VCF ഫയലിൽ ഫോൺ നമ്പറുകൾ കണ്ടെത്തിയില്ല.");
+    await syncDeviceContacts(contacts);
   } catch (error) {
-    note((appLanguage === "en" ? "Could not read contact file: " : "കോൺടാക്ട് ഫയൽ വായിക്കാനായില്ല: ") + (error?.message || ""));
+    note("കോൺടാക്ട് ഫയൽ വായിക്കാനായില്ല: " + (error?.message || ""));
   }
+}
+
+async function syncDeviceContacts(contacts) {
+  if (!me) return;
+  const box = $("syncedContacts");
+  const list = $("syncedContactsList");
+  if (!box || !list) return;
+  const unique = new Map();
+  for (const contact of contacts || []) {
+    const phone = normalizeContactPhone(contact.phone);
+    if (!phone || phone === normalizeContactPhone(me.phone)) continue;
+    const key = phone;
+    if (!unique.has(key)) unique.set(key, { name: String(contact.name || "").trim(), phone });
+  }
+  if (!unique.size) return note("തിരയാൻ സാധുവായ കോൺടാക്ട് നമ്പറുകൾ ലഭിച്ചില്ല.");
+  visible("syncedContacts", true);
+  list.innerHTML = "<p>കോൺടാക്ടുകൾ പരിശോധിക്കുന്നു…</p>";
+  const variants = [...new Set([...unique.values()].flatMap(item => contactPhoneVariants(item.phone)))];
+  const profiles = [];
+  for (let i = 0; i < variants.length; i += 80) {
+    const batch = variants.slice(i, i + 80);
+    const [byPhone, byUsername] = await Promise.all([
+      db.from("profiles").select("id,phone,username,full_name,avatar_url").in("phone", batch),
+      db.from("profiles").select("id,phone,username,full_name,avatar_url")
+        .in("username", batch.map(phone => "user" + phone))
+    ]);
+    if (byPhone.error) {
+      list.innerHTML = "";
+      return note("കോൺടാക്ടുകൾ പരിശോധിക്കാനായില്ല: " + byPhone.error.message);
+    }
+    if (byUsername.error) {
+      list.innerHTML = "";
+      return note("പഴയ അക്കൗണ്ടുകൾ പരിശോധിക്കാനായില്ല: " + byUsername.error.message);
+    }
+    profiles.push(...(byPhone.data || []), ...(byUsername.data || []));
+  }
+  const profileByPhone = new Map();
+  for (const profile of profiles) {
+    const phone = normalizeContactPhone(profile.phone)
+      || normalizeContactPhone(String(profile.username || "").replace(/^user/, ""));
+    if (phone && !profileByPhone.has(phone)) profileByPhone.set(phone, profile);
+  }
+  const matches = [];
+  const seenIds = new Set();
+  for (const contact of unique.values()) {
+    const profile = profileByPhone.get(contact.phone);
+    if (!profile || profile.id === me.id || seenIds.has(profile.id)) continue;
+    seenIds.add(profile.id);
+    matches.push({ ...contact, profile });
+  }
+  if (!matches.length) {
+    list.innerHTML = '<div class="synced-contacts-empty">നിങ്ങളുടെ കോൺടാക്ടുകളിൽ ICHU CHAT അക്കൗണ്ട് കണ്ടെത്തിയില്ല.</div>';
+    note("കോൺടാക്ടുകൾ പരിശോധിച്ചു. ICHU CHAT അക്കൗണ്ടുള്ളവരെ കണ്ടെത്തിയില്ല.");
+    return;
+  }
+  list.innerHTML = matches.map(item => {
+    const displayName = item.name || item.profile.full_name || "ICHU CHAT അംഗം";
+    return `<button type="button" class="synced-contact-row" data-contact-phone="${esc(item.phone)}">
+      ${avatarMarkup(item.profile.avatar_url, displayName, "list-avatar")}
+      <span class="synced-contact-copy"><b>${esc(displayName)}</b><small>${esc(item.profile.full_name || "ICHU CHAT അംഗം")} · ${esc(item.phone)}</small></span>
+      <span class="synced-contact-open">ചാറ്റ് ›</span>
+    </button>`;
+  }).join("");
+  note(matches.length + " ICHU CHAT അംഗങ്ങളെ കോൺടാക്ടുകളിൽ കണ്ടെത്തി.");
 }
 
 async function searchMember(phoneOverride = "") {
   const phone = phoneDigits(phoneOverride || $("phoneSearch")?.value);
   if (phone.length < 8) return note(t("enterPhone"));
 
-  // Find by the saved phone number first; keep legacy username lookup as fallback.
-  let { data, error } = await db.from("profiles")
-    .select("*").eq("phone", phone).maybeSingle();
+  // Match both local 10-digit and India +91 saved formats.
+  const variants = contactPhoneVariants(phone);
+  let { data: matches, error } = await db.from("profiles")
+    .select("*").in("phone", variants).limit(5);
+  let data = matches?.[0] || null;
 
   if (error) return note((appLanguage==="en"?"Search error: ":"") + error.message);
 
   if (!data) {
     const legacy = await db.from("profiles")
-      .select("*").eq("username", "user" + phone).maybeSingle();
-    data = legacy.data;
+      .select("*").in("username", variants.map(value => "user" + value)).limit(5);
+    data = legacy.data?.[0] || null;
     error = legacy.error;
   }
 
@@ -2640,6 +2721,10 @@ $("settingsPickContactBtn")?.addEventListener("click", pickContactForChat);
 $("contactVcfInput")?.addEventListener("change", e => {
   importContactVcf(e.target.files?.[0]);
   e.target.value = "";
+});
+$("syncedContactsList")?.addEventListener("click", event => {
+  const button = event.target.closest("[data-contact-phone]");
+  if (button) searchMember(button.dataset.contactPhone);
 });
 $("createGroupBtn")?.addEventListener("click", createGroup);
 $("addStatusBtn")?.addEventListener("click", () => openStatusComposer("text"));
