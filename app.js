@@ -2633,7 +2633,8 @@ $("publicChatBtn")?.addEventListener("click", openCommunityPage);
 $("communityBackBtn")?.addEventListener("click", closeCommunityPage);
 $("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
 $("joinCommunityBtn")?.addEventListener("click", publicChat);
-$("searchBtn")?.addEventListener("click", searchMember);
+$("searchBtn")?.addEventListener("click", () => searchMember());
+$("phoneSearch")?.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); searchMember(); } });
 $("pickContactBtn")?.addEventListener("click", pickContactForChat);
 $("settingsPickContactBtn")?.addEventListener("click", pickContactForChat);
 $("contactVcfInput")?.addEventListener("change", e => {
