@@ -1401,6 +1401,20 @@ function stopIncomingRingtone() {
   callToneGain = null;
 }
 
+function callErrorMessage(error) {
+  console.error("ICHU call setup failed:", error);
+  if (error?.name === "NotAllowedError" || error?.name === "PermissionDeniedError") {
+    return "മൈക്രോഫോൺ / ക്യാമറ അനുമതി അനുവദിച്ചിട്ടില്ല. ഫോണിലെ ആപ്പ് അനുമതികൾ പരിശോധിക്കുക.";
+  }
+  if (error?.name === "NotFoundError" || error?.name === "DevicesNotFoundError") {
+    return "ക്യാമറയോ മൈക്രോഫോണോ കണ്ടെത്താനായില്ല.";
+  }
+  if (error?.name === "NotReadableError" || error?.name === "TrackStartError") {
+    return "ക്യാമറയോ മൈക്രോഫോണോ മറ്റൊരു ആപ്പ് ഉപയോഗിക്കുന്നുണ്ടാകാം. മറ്റുള്ള ആപ്പുകൾ അടച്ച് വീണ്ടും ശ്രമിക്കുക.";
+  }
+  return "കോൾ ആരംഭിക്കാനായില്ല: " + (error?.message || "അറിയാത്ത പിശക്");
+}
+
 function callText(key) {
   const words = {
     ml:{voice:"വോയിസ് കോൾ",video:"വീഡിയോ കോൾ",incoming:"ഇൻകമിംഗ് കോൾ",accept:"സ്വീകരിക്കുക",decline:"നിരസിക്കുക",end:"കോൾ അവസാനിപ്പിക്കുക",connecting:"ബന്ധിപ്പിക്കുന്നു...",failed:"കോൾ ബന്ധിപ്പിക്കാനായില്ല",permission:"മൈക്രോഫോൺ / ക്യാമറ അനുമതി നൽകുക"},
@@ -1612,7 +1626,7 @@ async function startCall(mode) {
     });
   } catch (error) {
     closeCallMedia();
-    note(callText("permission") + ": " + error.message);
+    note(callErrorMessage(error));
   }
 }
 async function acceptIncomingCall(signal) {
@@ -1642,7 +1656,7 @@ async function acceptIncomingCall(signal) {
   } catch (error) {
     try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
     closeCallMedia();
-    note(callText("permission") + ": " + error.message);
+    note(callErrorMessage(error));
   }
 }
 async function handleCallSignal(row) {
