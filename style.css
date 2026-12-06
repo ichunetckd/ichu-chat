@@ -1714,3 +1714,21 @@ main{padding-bottom:88px}
 .beta-notice p{margin:6px 0 0;font-size:11px;line-height:1.6;color:#806b4d}
 @keyframes betaNoticeIn{from{opacity:0;transform:translateY(-7px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.beta-notice{animation:none}}
+
+
+/* Member profile preview opened from a private chat name */
+.chat-list-name[data-member-profile]{cursor:pointer}
+.chat-list-name[data-member-profile]:active{opacity:.72}
+.member-profile-modal{position:fixed;inset:0;z-index:10040;display:flex;align-items:center;justify-content:center;padding:18px;background:#07182dcc;backdrop-filter:blur(6px)}
+.member-profile-modal.hidden{display:none!important}
+.member-profile-card{position:relative;width:min(100%,370px);padding:25px 20px 22px;border:1px solid #e3edf5;border-radius:22px;background:#fff;box-shadow:0 24px 70px #061b3455}
+.member-profile-close{position:absolute;right:12px;top:10px;width:35px;height:35px;border:0;border-radius:50%;background:#eef4f8;color:#284963;font-size:25px}
+.member-profile-identity{display:flex;flex-direction:column;align-items:center;text-align:center;padding:12px 0 20px}
+.member-profile-avatar{width:94px;height:94px;border-radius:50%;object-fit:cover;border:4px solid #e5f3f4;box-shadow:0 5px 18px #123d7220}
+.member-profile-identity h3{margin:12px 0 4px;color:#173653;font-size:20px}
+.member-profile-identity p{margin:0;color:#8191a3;font-size:12px}
+.member-profile-details{display:grid;gap:10px}
+.member-profile-details>div{display:flex;flex-direction:column;gap:4px;padding:12px 13px;border:1px solid #e8eef5;border-radius:12px;background:#f8fafc}
+.member-profile-details small{color:#8291a4;font-size:11px}
+.member-profile-details b{color:#244663;font-size:13px;overflow-wrap:anywhere}
+.member-profile-loading{text-align:center;padding:30px 10px;color:#63788d}
