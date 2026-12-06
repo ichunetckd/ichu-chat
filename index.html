@@ -78,10 +78,14 @@
           <div class="section-heading" data-i18n="privateChats">Private Chats</div>
           <div class="search-box private-search-box">
             <input id="phoneSearch" placeholder="ഫോൺ നമ്പർ ഉപയോഗിച്ച് തിരയുക" data-i18n-placeholder="searchPhonePlaceholder">
-            <button id="pickContactBtn" type="button" class="contact-pick-btn">📇 <span data-i18n="pickContact">കോൺടാക്ട്</span></button>
+            <button id="pickContactBtn" type="button" class="contact-pick-btn">📇 <span>കോൺടാക്ടുകൾ Sync</span></button>
             <input id="contactVcfInput" type="file" accept=".vcf,text/vcard" hidden>
             <button id="searchBtn" data-i18n="search">Search</button>
           </div>
+          <section id="syncedContacts" class="synced-contacts hidden" aria-live="polite">
+            <div class="synced-contacts-heading"><b>📇 ICHU CHAT കോൺടാക്ടുകൾ</b><small>നിങ്ങളുടെ ഫോണിലെ രജിസ്റ്റർ ചെയ്ത അംഗങ്ങൾ</small></div>
+            <div id="syncedContactsList"></div>
+          </section>
           <div id="chatList"></div>
         </div>
 
