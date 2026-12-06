@@ -1095,3 +1095,42 @@ input:focus { border-color: var(--wa-green); background: white; }
   .call-action-btn { min-width:30px; padding:5px 3px; }
   .call-panel { inset:62px 8px 86px; }
 }
+
+
+/* Chat attachments */
+.message-form .attach-file-btn {
+  background: #e3eee9;
+  color: #075e54;
+  border: 1px solid #c9ddd4;
+  font-size: 21px;
+}
+.message-form button:disabled { opacity: .55; cursor: wait; }
+.chat-attachment-image {
+  display: block;
+  max-width: min(68vw, 300px);
+  max-height: 340px;
+  border-radius: 10px;
+  object-fit: contain;
+}
+.chat-attachment-video {
+  display: block;
+  width: min(70vw, 320px);
+  max-height: 300px;
+  border-radius: 10px;
+  background: #111;
+}
+.chat-file-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(72vw, 320px);
+  padding: 10px 12px;
+  border: 1px solid #d6e5dd;
+  border-radius: 10px;
+  background: #f7fbf8;
+  color: #075e54;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.chat-file-link span { font-size: 13px; }
+.chat-image-link { display: inline-block; }
