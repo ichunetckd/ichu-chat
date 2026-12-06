@@ -1661,3 +1661,16 @@ main{padding-bottom:88px}
 /* Ensure the account profile card is always visible at the top of Settings. */
 #settingsScreen #profileTab.profile-settings{display:block!important;visibility:visible!important;opacity:1!important;position:relative;order:-1;}
 #settingsScreen #profileTab.profile-settings h3{display:block!important;color:#173653;font-size:17px;font-weight:800;margin:0 0 12px;}
+
+
+/* Profile photo controls live inside the same account profile card. */
+.profile-settings #profileInfo{display:flex;flex-direction:column;align-items:center;text-align:center;padding:18px 14px!important}
+.profile-settings .profile-avatar-wrap{position:relative;width:104px;height:104px;margin:2px auto 12px}
+.profile-settings .profile-avatar{width:104px;height:104px;border-radius:50%;object-fit:cover;border:4px solid #e6f3f5;box-shadow:0 5px 18px #123d7220}
+.profile-settings .profile-avatar-edit{position:absolute;right:0;bottom:0;width:35px;height:35px;border-radius:50%;border:3px solid #fff;background:linear-gradient(135deg,#123d72,#087f89);color:#fff;font-size:16px;box-shadow:0 3px 10px #123d7230}
+.profile-settings #profileInfo>h3{font-size:17px;margin:2px 0 6px;color:#173653}
+.profile-settings #profileInfo>p{margin:2px 0;color:#718096;font-size:12px}
+.profile-settings .profile-photo-actions{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:8px;width:100%;margin-top:14px;padding-top:13px;border-top:1px solid #edf1f6}
+.profile-settings .profile-photo-actions button{margin:0!important;border-radius:11px;padding:10px 13px;font-size:12px}
+.profile-settings .profile-photo-actions small{flex-basis:100%;color:#8291a4;font-size:10px;line-height:1.5}
+.profile-settings .profile-photo-actions button:disabled{opacity:.45;cursor:not-allowed}
