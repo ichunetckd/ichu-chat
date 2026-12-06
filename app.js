@@ -312,12 +312,24 @@ async function showApp() {
 
 /* REGISTER */
 
+function cancelRegistration() {
+  registering = false;
+  visible("registerFields", false);
+  visible("loginBtn", true);
+  visible("cancelRegisterBtn", false);
+  if ($("fullName")) $("fullName").value = "";
+  if ($("registerBtn")) $("registerBtn").textContent = t("createAccount");
+  if ($("authMessage")) $("authMessage").textContent = "";
+}
+
 async function register() {
   if (!registering) {
     registering = true;
     visible("registerFields", true);
-    if ($("registerBtn")) $("registerBtn").textContent = t("createAccount");
-    note(t("createAccountPrompt"));
+    visible("loginBtn", false);
+    visible("cancelRegisterBtn", true);
+    if ($("registerBtn")) $("registerBtn").textContent = "അക്കൗണ്ട് സൃഷ്ടിക്കുക";
+    note("പേര്, ഫോൺ നമ്പർ, പാസ്‌വേഡ് നൽകി അക്കൗണ്ട് സൃഷ്ടിക്കുക.");
     $("fullName")?.focus();
     return;
   }
@@ -2606,6 +2618,7 @@ document.addEventListener("click", async e => {
 
 $("loginBtn")?.addEventListener("click", login);
 $("registerBtn")?.addEventListener("click", register);
+$("cancelRegisterBtn")?.addEventListener("click", cancelRegistration);
 $("logoutBtn")?.addEventListener("click", logout);
 $("profilePhotoInput")?.addEventListener("change", e => openProfileCropper(e.target.files?.[0]));
 initProfileCropper();
