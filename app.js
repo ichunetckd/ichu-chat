@@ -1791,6 +1791,112 @@ async function loadProfile() {
   `;
 }
 
+let profileCropImage = null;
+let profileCropObjectUrl = null;
+let profileCropCenterX = 0;
+let profileCropCenterY = 0;
+let profileCropSize = 0;
+let profileCropZoom = 1;
+let profileCropDragging = false;
+let profileCropLastX = 0;
+let profileCropLastY = 0;
+
+function drawProfileCrop() {
+  const canvas = $("profileCropCanvas");
+  if (!canvas || !profileCropImage) return;
+  const ctx = canvas.getContext("2d");
+  const size = Math.min(profileCropImage.naturalWidth, profileCropImage.naturalHeight);
+  profileCropSize = size / profileCropZoom;
+  profileCropCenterX = Math.max(profileCropSize / 2, Math.min(profileCropImage.naturalWidth - profileCropSize / 2, profileCropCenterX));
+  profileCropCenterY = Math.max(profileCropSize / 2, Math.min(profileCropImage.naturalHeight - profileCropSize / 2, profileCropCenterY));
+  const sx = profileCropCenterX - profileCropSize / 2;
+  const sy = profileCropCenterY - profileCropSize / 2;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  ctx.drawImage(profileCropImage, sx, sy, profileCropSize, profileCropSize, 0, 0, canvas.width, canvas.height);
+}
+function openProfileCropper(file) {
+  if (!file || !file.type.startsWith("image/")) return note(t("photoUploadError"));
+  if (file.size > 12 * 1024 * 1024) {
+    if ($("profilePhotoInput")) $("profilePhotoInput").value = "";
+    return note("ഫോട്ടോയുടെ വലുപ്പം 12 MB-ൽ താഴെയാക്കുക.");
+  }
+  if (profileCropObjectUrl) URL.revokeObjectURL(profileCropObjectUrl);
+  profileCropObjectUrl = URL.createObjectURL(file);
+  const img = new Image();
+  img.onload = () => {
+    profileCropImage = img;
+    profileCropCenterX = img.naturalWidth / 2;
+    profileCropCenterY = img.naturalHeight / 2;
+    profileCropZoom = 1;
+    const zoom = $("profileCropZoom");
+    if (zoom) zoom.value = "1";
+    drawProfileCrop();
+    visible("profileCropModal", true);
+  };
+  img.onerror = () => {
+    URL.revokeObjectURL(profileCropObjectUrl);
+    profileCropObjectUrl = null;
+    if ($("profilePhotoInput")) $("profilePhotoInput").value = "";
+    note(t("photoUploadError"));
+  };
+  img.src = profileCropObjectUrl;
+}
+function closeProfileCropper() {
+  visible("profileCropModal", false);
+  profileCropImage = null;
+  if (profileCropObjectUrl) URL.revokeObjectURL(profileCropObjectUrl);
+  profileCropObjectUrl = null;
+  if ($("profilePhotoInput")) $("profilePhotoInput").value = "";
+}
+async function saveProfileCrop() {
+  if (!profileCropImage) return;
+  const output = document.createElement("canvas");
+  output.width = 512;
+  output.height = 512;
+  const size = profileCropSize;
+  output.getContext("2d").drawImage(profileCropImage,
+    profileCropCenterX - size / 2, profileCropCenterY - size / 2, size, size,
+    0, 0, 512, 512);
+  const blob = await new Promise(resolve => output.toBlob(resolve, "image/jpeg", 0.88));
+  if (!blob) return note(t("photoUploadError"));
+  const croppedFile = new File([blob], "ichu-profile.jpg", { type: "image/jpeg", lastModified: Date.now() });
+  closeProfileCropper();
+  await uploadProfilePhoto(croppedFile);
+}
+function initProfileCropper() {
+  const canvas = $("profileCropCanvas");
+  if (!canvas || canvas.dataset.ready) return;
+  canvas.dataset.ready = "1";
+  canvas.addEventListener("pointerdown", e => {
+    if (!profileCropImage) return;
+    profileCropDragging = true;
+    profileCropLastX = e.clientX;
+    profileCropLastY = e.clientY;
+    canvas.setPointerCapture(e.pointerId);
+  });
+  canvas.addEventListener("pointermove", e => {
+    if (!profileCropDragging || !profileCropImage) return;
+    const scale = profileCropSize / canvas.width;
+    profileCropCenterX -= (e.clientX - profileCropLastX) * scale;
+    profileCropCenterY -= (e.clientY - profileCropLastY) * scale;
+    profileCropLastX = e.clientX;
+    profileCropLastY = e.clientY;
+    drawProfileCrop();
+  });
+  const stop = () => { profileCropDragging = false; };
+  canvas.addEventListener("pointerup", stop);
+  canvas.addEventListener("pointercancel", stop);
+  $("profileCropZoom")?.addEventListener("input", e => {
+    profileCropZoom = Number(e.target.value) || 1;
+    drawProfileCrop();
+  });
+  $("cancelProfileCropBtn")?.addEventListener("click", closeProfileCropper);
+  $("saveProfileCropBtn")?.addEventListener("click", saveProfileCrop);
+  $("profileCropModal")?.addEventListener("click", e => {
+    if (e.target.id === "profileCropModal") closeProfileCropper();
+  });
+}
+
 async function uploadProfilePhoto(file) {
   if (!me || !file) return;
   const allowed = ["image/jpeg", "image/png", "image/webp"];
@@ -2497,7 +2603,8 @@ document.addEventListener("click", async e => {
 $("loginBtn")?.addEventListener("click", login);
 $("registerBtn")?.addEventListener("click", register);
 $("logoutBtn")?.addEventListener("click", logout);
-$("profilePhotoInput")?.addEventListener("change", e => uploadProfilePhoto(e.target.files?.[0]));
+$("profilePhotoInput")?.addEventListener("change", e => openProfileCropper(e.target.files?.[0]));
+initProfileCropper();
 $("chatHeaderAvatar")?.addEventListener("click", () => {
   const url = $("chatHeaderAvatar")?.dataset.viewPhoto;
   if (url) showPhoto(url);
