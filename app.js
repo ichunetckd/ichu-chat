@@ -249,11 +249,12 @@ function applyLanguage() {
   const registerBtn = $("registerBtn");
   if (registerBtn && dict.createAccount && !registering) registerBtn.textContent = dict.createAccount;
 }
-function chooseAppLanguage(value) {
+async function chooseAppLanguage(value) {
   if (!languageText[value]) return;
   appLanguage = value;
   localStorage.setItem(languageKey(), value);
   applyLanguage();
+  if (me) await loadStatuses();
   note("Language changed to " + languageNames[value]);
 }
 function translateMessage(text) {
