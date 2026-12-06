@@ -1764,3 +1764,7 @@ main{padding-bottom:88px}
 .poll-composer-card input:focus{border-color:#25a879;box-shadow:0 0 0 3px #25a87920}
 .poll-composer-actions{display:flex;justify-content:flex-end;gap:9px;margin-top:10px}
 .poll-composer-actions button{min-height:42px;padding:9px 14px;border-radius:10px}
+
+/* Contact list refresh controls */
+.contact-heading-actions{display:flex;align-items:center;gap:8px}
+.contact-refresh-btn{min-height:38px;padding:0 12px;border:1px solid #cce8dc;border-radius:20px;background:#f3faf6;color:#087b5b;font-size:13px;font-weight:700}
