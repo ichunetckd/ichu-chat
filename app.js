@@ -1792,6 +1792,7 @@ async function loadProfile() {
 }
 
 let profileCropImage = null;
+let profileCropPurpose = "profile";
 let profileCropObjectUrl = null;
 let profileCropCenterX = 0;
 let profileCropCenterY = 0;
@@ -1814,7 +1815,8 @@ function drawProfileCrop() {
   ctx.clearRect(0, 0, canvas.width, canvas.height);
   ctx.drawImage(profileCropImage, sx, sy, profileCropSize, profileCropSize, 0, 0, canvas.width, canvas.height);
 }
-function openProfileCropper(file) {
+function openProfileCropper(file, purpose = "profile") {
+  profileCropPurpose = purpose;
   if (!file || !file.type.startsWith("image/")) return note(t("photoUploadError"));
   if (file.size > 12 * 1024 * 1024) {
     if ($("profilePhotoInput")) $("profilePhotoInput").value = "";
@@ -1860,8 +1862,10 @@ async function saveProfileCrop() {
   const blob = await new Promise(resolve => output.toBlob(resolve, "image/jpeg", 0.88));
   if (!blob) return note(t("photoUploadError"));
   const croppedFile = new File([blob], "ichu-profile.jpg", { type: "image/jpeg", lastModified: Date.now() });
+  const purpose = profileCropPurpose;
   closeProfileCropper();
-  await uploadProfilePhoto(croppedFile);
+  if (purpose === "chat") await uploadChatAttachment(croppedFile);
+  else await uploadProfilePhoto(croppedFile);
 }
 function initProfileCropper() {
   const canvas = $("profileCropCanvas");
@@ -2673,7 +2677,10 @@ $("cancelForwardBtn")?.addEventListener("click", () => {
 $("attachFileBtn")?.addEventListener("click", () => $("chatFileInput")?.click());
 $("chatFileInput")?.addEventListener("change", e => {
   const file = e.target.files?.[0];
-  if (file) uploadChatAttachment(file);
+  if (!file) return;
+  const spec = CHAT_FILE_TYPES[file.type];
+  if (spec?.type === "image") openProfileCropper(file, "chat");
+  else uploadChatAttachment(file);
 });
 $("voiceRecordBtn")?.addEventListener("click", toggleVoiceRecording);
 $("voiceCallBtn")?.addEventListener("click", () => startCall("voice"));
