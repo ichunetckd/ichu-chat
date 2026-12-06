@@ -319,6 +319,7 @@ async function showApp() {
     await startPresence();
     await startCallSignals();
     await refreshHome();
+    await refreshSavedContacts();
   }
 }
 
@@ -1452,7 +1453,19 @@ async function importContactVcf(file) {
   }
 }
 
-async function syncDeviceContacts(contacts) {
+function savedContactsKey() {
+  return me?.id ? "ichu_saved_contacts_" + me.id : "";
+}
+
+async function refreshSavedContacts() {
+  if (!me) return;
+  let saved = [];
+  try { saved = JSON.parse(localStorage.getItem(savedContactsKey()) || "[]"); } catch (error) {}
+  if (!saved.length) return note("ആദ്യമായി + അമർത്തി കോൺടാക്ടുകൾ തിരഞ്ഞെടുക്കുക. പിന്നീട് ഇവ സ്വയം കാണിക്കും.");
+  await syncDeviceContacts(saved, false);
+}
+
+async function syncDeviceContacts(contacts, save = true) {
   if (!me) return;
   const box = $("syncedContacts");
   const list = $("syncedContactsList");
@@ -1465,6 +1478,10 @@ async function syncDeviceContacts(contacts) {
     if (!unique.has(key)) unique.set(key, { name: String(contact.name || "").trim(), phone });
   }
   if (!unique.size) return note("തിരയാൻ സാധുവായ കോൺടാക്ട് നമ്പറുകൾ ലഭിച്ചില്ല.");
+  if (save) {
+    try { localStorage.setItem(savedContactsKey(), JSON.stringify([...unique.values()])); }
+    catch (error) { note("കോൺടാക്ടുകൾ ഈ ഫോണിൽ സൂക്ഷിക്കാനായില്ല."); }
+  }
   visible("syncedContacts", true);
   list.innerHTML = "<p>കോൺടാക്ടുകൾ പരിശോധിക്കുന്നു…</p>";
   const variants = [...new Set([...unique.values()].flatMap(item => contactPhoneVariants(item.phone)))];
@@ -2897,6 +2914,7 @@ $("joinCommunityBtn")?.addEventListener("click", publicChat);
 $("searchBtn")?.addEventListener("click", () => searchMember());
 $("phoneSearch")?.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); searchMember(); } });
 $("pickContactBtn")?.addEventListener("click", pickContactForChat);
+$("refreshContactsBtn")?.addEventListener("click", refreshSavedContacts);
 $("settingsPickContactBtn")?.addEventListener("click", pickContactForChat);
 $("contactVcfInput")?.addEventListener("change", e => {
   importContactVcf(e.target.files?.[0]);
