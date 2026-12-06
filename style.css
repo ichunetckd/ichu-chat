@@ -1573,3 +1573,19 @@ main{padding-bottom:88px}
 .messages .message.mine{background:#dceeff}
 .message-form button{background:linear-gradient(145deg,#123d72,#087f89)}
 @media(max-width:420px){.settings-screen{padding:11px 11px 28px}.settings-hero{padding:16px 13px;gap:10px}.settings-hero-mark{width:42px;height:42px;flex-basis:42px}.settings-hero-copy h2{font-size:21px}.settings-section{padding:14px;border-radius:15px}.privacy-settings>p{margin-left:0}.home-hero{padding:23px 17px}.home-hero-mark{right:9px;opacity:.75}}
+
+
+/* Minimal ICHU CHAT wordmark and profile inside the three-dot menu */
+.topbar .brand-wordmark{display:flex;align-items:center;min-height:42px;gap:0}
+.topbar .brand-wordmark h2{margin:0;color:#fff;font-size:21px;font-weight:850;letter-spacing:1.25px;line-height:1}
+#homeScreen{padding-top:8px}
+#homeScreen .quick-actions.whatsapp-tabs{margin-top:8px}
+.profile-settings{scroll-margin-top:12px}
+.profile-settings #profileInfo{margin:10px 0 14px;padding:13px}
+.profile-settings .push-notification-tools,
+.profile-settings .profile-photo-tools{margin:12px 0;padding:12px;border:1px solid #e8eef5;border-radius:13px;background:#f8fafc}
+.profile-settings .push-notification-tools small,
+.profile-settings .profile-photo-tools small{display:block;margin-top:8px;color:#718096;font-size:11px;line-height:1.5}
+.profile-settings .profile-photo-tools button{margin:5px 5px 5px 0}
+.profile-settings #logoutBtn{margin-top:10px}
+@media(max-width:420px){.topbar .brand-wordmark h2{font-size:19px;letter-spacing:1px}}
