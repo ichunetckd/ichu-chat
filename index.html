@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="ICHU CHAT">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261206-profilephotoinside1">
+  <link rel="stylesheet" href="style.css?v=20261206-profilecrop1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -135,6 +135,14 @@
       </div>
       <div id="statusViewer" class="status-viewer hidden" role="dialog" aria-modal="true" aria-label="View status">
         <div id="statusViewerContent" class="status-viewer-card"></div>
+      </div>
+      <div id="profileCropModal" class="profile-crop-modal hidden" role="dialog" aria-modal="true" aria-label="Crop profile photo">
+        <div class="profile-crop-card">
+          <div class="profile-crop-heading"><h3>ഫോട്ടോ ക്രോപ്പ് ചെയ്യുക</h3><p>ചിത്രം വലിച്ചുനീക്കി സ്ഥാനം ക്രമീകരിക്കുക</p></div>
+          <canvas id="profileCropCanvas" width="300" height="300" aria-label="Crop preview"></canvas>
+          <label class="profile-crop-zoom">Zoom <input id="profileCropZoom" type="range" min="1" max="3" step="0.05" value="1"></label>
+          <div class="profile-crop-actions"><button id="cancelProfileCropBtn" class="secondary-btn" type="button">റദ്ദാക്കുക</button><button id="saveProfileCropBtn" class="primary-btn" type="button">✓ ക്രോപ്പ് ചെയ്ത് സേവ് ചെയ്യുക</button></div>
+        </div>
       </div>
       <div id="photoViewer" class="photo-viewer hidden" role="dialog" aria-modal="true" aria-label="Profile photo">
         <button id="closePhotoViewer" class="photo-viewer-close" type="button" aria-label="Close">×</button>
@@ -332,7 +340,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261206-profilephotoinside1"></script>
+<script defer src="app.js?v=20261206-profilecrop1"></script>
 </body>
  </html>
  
