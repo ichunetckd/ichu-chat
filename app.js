@@ -262,6 +262,12 @@ const betaNoticeText = {
 let appLanguage = "ml";
 function t(key) { return (languageText[appLanguage] || languageText.ml)[key] || (languageText.ml[key] || key); }
 function languageKey() { return "ichu_language_" + (me?.id || "guest"); }
+Object.assign(languageText.ml, {calls:"കോളുകൾ"});
+Object.assign(languageText.en, {calls:"Calls"});
+Object.assign(languageText.ar, {calls:"المكالمات"});
+Object.assign(languageText.hi, {calls:"कॉल"});
+Object.assign(languageText.ur, {calls:"کالز"});
+
 function applyLanguage() {
   appLanguage = localStorage.getItem(languageKey()) || "ml";
   const dict = languageText[appLanguage] || languageText.ml;
@@ -322,7 +328,7 @@ function note(message) {
 }
 
 function showTab(tab) {
-  ["chats", "groups", "status", "profile"].forEach(name =>
+  ["chats", "groups", "status", "calls", "profile"].forEach(name =>
     visible(name + "Tab", name === tab)
   );
   document.querySelectorAll("[data-tab]").forEach(btn =>
@@ -2792,6 +2798,92 @@ async function setupCallPeer() {
   };
   callLocalStream.getTracks().forEach(track => callPC.addTrack(track, callLocalStream));
 }
+
+/* CALL HISTORY */
+function callHistoryText(key) {
+  const words = {
+    ml:{incoming:"ഇൻകമിംഗ്",outgoing:"ഔട്ട്ഗോയിംഗ്",missed:"മിസ്ഡ് കോൾ",declined:"നിരസിച്ചു",cancelled:"റദ്ദാക്കി",busy:"ബിസി",failed:"പരാജയപ്പെട്ടു",completed:"പൂർത്തിയായി",ringing:"വിളിക്കുന്നു",voice:"വോയിസ് കോൾ",video:"വീഡിയോ കോൾ",empty:"ഇതുവരെ കോൾ ഹിസ്റ്ററി ഇല്ല",duration:"ദൈർഘ്യം"},
+    en:{incoming:"Incoming",outgoing:"Outgoing",missed:"Missed call",declined:"Declined",cancelled:"Cancelled",busy:"Busy",failed:"Failed",completed:"Completed",ringing:"Ringing",voice:"Voice call",video:"Video call",empty:"No call history yet",duration:"Duration"},
+    ar:{incoming:"واردة",outgoing:"صادرة",missed:"مكالمة فائتة",declined:"مرفوضة",cancelled:"ألغيت",busy:"مشغول",failed:"فشلت",completed:"مكتملة",ringing:"جارٍ الاتصال",voice:"مكالمة صوتية",video:"مكالمة فيديو",empty:"لا يوجد سجل مكالمات",duration:"المدة"},
+    hi:{incoming:"आने वाली",outgoing:"जाने वाली",missed:"मिस्ड कॉल",declined:"अस्वीकृत",cancelled:"रद्द",busy:"व्यस्त",failed:"असफल",completed:"पूरी हुई",ringing:"कॉल हो रही है",voice:"वॉइस कॉल",video:"वीडियो कॉल",empty:"अभी कोई कॉल हिस्ट्री नहीं",duration:"अवधि"},
+    ur:{incoming:"آنے والی",outgoing:"جانے والی",missed:"مسڈ کال",declined:"مسترد",cancelled:"منسوخ",busy:"مصروف",failed:"ناکام",completed:"مکمل",ringing:"کال ہو رہی ہے",voice:"وائس کال",video:"ویڈیو کال",empty:"ابھی کال ہسٹری نہیں",duration:"دورانیہ"}
+  };
+  return (words[appLanguage] || words.ml)[key] || key;
+}
+function formatCallDuration(seconds) {
+  const value = Math.max(0, Number(seconds) || 0);
+  const mins = Math.floor(value / 60), secs = value % 60;
+  return mins ? mins + ":" + String(secs).padStart(2,"0") : secs + "s";
+}
+async function saveCallHistory(call, status = "ringing") {
+  if (!me || !call?.id || !call?.chatId || !call?.peerId) return;
+  const caller = call.incoming ? call.peerId : me.id;
+  const receiver = call.incoming ? me.id : call.peerId;
+  const callerName = call.incoming ? (call.peerName || "ICHU CHAT അംഗം") : (me.full_name || me.phone || "ICHU CHAT");
+  const receiverName = call.incoming ? (me.full_name || me.phone || "ICHU CHAT") : (call.peerName || "ICHU CHAT അംഗം");
+  const { error } = await db.from("call_history").upsert({
+    call_id: call.id, chat_id: call.chatId, caller_id: caller, receiver_id: receiver,
+    caller_name: callerName, receiver_name: receiverName,
+    call_type: call.mode === "video" ? "video" : "voice", status
+  }, { onConflict:"call_id", ignoreDuplicates:true });
+  if (error) console.warn("Call history save:", error.message);
+}
+async function updateCallHistory(status, answeredAt = null) {
+  if (!me || !currentCall?.id) return;
+  const terminal = ["completed","missed","declined","cancelled","busy","failed"].includes(status);
+  const patch = { status, ended_at: terminal ? new Date().toISOString() : null };
+  if (answeredAt) patch.answered_at = answeredAt;
+  if (terminal) {
+    const started = currentCall.answeredAt ? new Date(currentCall.answeredAt).getTime() : 0;
+    patch.duration_seconds = status === "completed" && started ? Math.max(0, Math.floor((Date.now()-started)/1000)) : 0;
+  }
+  const { error } = await db.from("call_history").update(patch).eq("call_id", currentCall.id);
+  if (error) console.warn("Call history update:", error.message);
+}
+async function loadCallHistory() {
+  const list = $("callHistoryList");
+  if (!list || !me) return;
+  list.replaceChildren();
+  const { data, error } = await db.from("call_history").select("*")
+    .or("caller_id.eq." + me.id + ",receiver_id.eq." + me.id)
+    .order("started_at", {ascending:false}).limit(100);
+  if (error) {
+    list.textContent = "കോൾ ഹിസ്റ്ററി ലഭിച്ചില്ല: " + error.message;
+    return;
+  }
+  if (!data?.length) {
+    const empty = document.createElement("div");
+    empty.className = "call-history-empty";
+    empty.textContent = callHistoryText("empty");
+    list.append(empty);
+    return;
+  }
+  const dateLocale = ({ml:"ml-IN",en:"en-IN",ar:"ar",hi:"hi-IN",ur:"ur"})[appLanguage] || "ml-IN";
+  for (const row of data) {
+    const outgoing = row.caller_id === me.id;
+    const item = document.createElement("article");
+    item.className = "call-history-item";
+    const icon = document.createElement("div");
+    icon.className = "call-history-icon " + (row.status === "missed" || row.status === "failed" ? "missed" : "");
+    icon.textContent = row.call_type === "video" ? "▣" : "☎";
+    const details = document.createElement("div");
+    details.className = "call-history-details";
+    const name = document.createElement("strong");
+    name.textContent = outgoing ? (row.receiver_name || "ICHU CHAT അംഗം") : (row.caller_name || "ICHU CHAT അംഗം");
+    const meta = document.createElement("span");
+    const direction = outgoing ? callHistoryText("outgoing") : callHistoryText("incoming");
+    const state = callHistoryText(row.status === "answered" ? "completed" : row.status);
+    meta.textContent = (outgoing ? "↗ " : "↙ ") + direction + " · " + (row.call_type === "video" ? callHistoryText("video") : callHistoryText("voice")) + " · " + state;
+    const date = document.createElement("small");
+    const stamp = new Date(row.started_at);
+    date.textContent = isNaN(stamp.getTime()) ? "" : stamp.toLocaleString(dateLocale, {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+    if (row.duration_seconds > 0) date.textContent += " · " + callHistoryText("duration") + ": " + formatCallDuration(row.duration_seconds);
+    details.append(name, meta, date);
+    item.append(icon, details);
+    list.append(item);
+  }
+}
+
 async function startCall(mode) {
   if (!me || !activeChat || activeChatType !== "private") return;
   if (currentCall) return note("ഒരു കോൾ ഇതിനകം സജീവമാണ്");
@@ -2802,6 +2894,7 @@ async function startCall(mode) {
   if (!peerId) return note("മറ്റേ അംഗത്തെ കണ്ടെത്താനായില്ല");
   const callId = crypto.randomUUID();
   currentCall = { id: callId, chatId: activeChat, peerId, mode, incoming: false, peerName: $("chatTitle")?.textContent || "ICHU CHAT" };
+  await saveCallHistory(currentCall, "ringing");
   // Play local ringback while the remote phone is ringing.
   unlockCallTone();
   startIncomingRingtone();
@@ -2823,6 +2916,7 @@ async function startCall(mode) {
       description: callPC.localDescription.toJSON(), mode
     });
   } catch (error) {
+    await updateCallHistory("failed");
     closeCallMedia();
     note(callErrorMessage(error));
   }
@@ -2851,6 +2945,8 @@ async function acceptIncomingCall(signal) {
     await sendCallSignal(row.sender_id, row.call_id, "answer", {
       description: callPC.localDescription.toJSON()
     });
+    currentCall.answeredAt = new Date().toISOString();
+    await updateCallHistory("answered", currentCall.answeredAt);
   } catch (error) {
     try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
     closeCallMedia();
@@ -2898,6 +2994,7 @@ async function handleCallSignal(row) {
     if (!accept) {
       currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id };
       try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
+      await updateCallHistory("missed");
       currentCall = null;
       return;
     }
@@ -2907,6 +3004,8 @@ async function handleCallSignal(row) {
   if (!currentCall || row.call_id !== currentCall.id) return;
   if (row.signal_type === "answer" && callPC) {
     stopIncomingRingtone();
+    currentCall.answeredAt = new Date().toISOString();
+    await updateCallHistory("answered", currentCall.answeredAt);
     await callPC.setRemoteDescription(new RTCSessionDescription(row.payload.description));
     for (const candidate of queuedIceCandidates) await callPC.addIceCandidate(candidate);
     queuedIceCandidates = [];
@@ -2915,6 +3014,8 @@ async function handleCallSignal(row) {
     if (callPC.remoteDescription) await callPC.addIceCandidate(candidate);
     else queuedIceCandidates.push(candidate);
   } else if (["reject","hangup","busy"].includes(row.signal_type)) {
+    const finalStatus = row.signal_type === "reject" ? "declined" : row.signal_type === "busy" ? "busy" : (currentCall.answeredAt ? "completed" : "missed");
+    await updateCallHistory(finalStatus);
     closeCallMedia();
     note(row.signal_type === "busy" ? "മറ്റേ അംഗം മറ്റൊരു കോളിലാണ്" :
       row.signal_type === "reject" ? "കോൾ നിരസിച്ചു" : "കോൾ അവസാനിച്ചു");
@@ -2995,6 +3096,7 @@ async function startCallSignals() {
 }
 async function endCall() {
   if (currentCall) {
+    await updateCallHistory(currentCall.answeredAt ? "completed" : "cancelled");
     try { await sendCallSignal(currentCall.peerId, currentCall.id, "hangup"); } catch (error) {
       console.warn("End call signal:", error.message);
     }
@@ -3047,6 +3149,7 @@ document.addEventListener("click", async e => {
     const name = tab.dataset.tab;
     showTab(name);
     if (name === "status") await loadStatuses();
+    if (name === "calls") await loadCallHistory();
     if (name === "profile") await loadProfile();
     applyLanguage();
     return;
