@@ -712,7 +712,9 @@ async function loadMessages() {
     const name = m.sender_id === me.id ? t("you") : (sender?.full_name || t("member"));
     let body = esc(m.content);
     let tools = "";
-    if (m.message_type === "audio") {
+    if (m.message_type === "sticker") {
+      body = '<div class="chat-sticker" aria-label="Sticker">' + esc(String(m.content || "")) + '</div>';
+    } else if (m.message_type === "audio") {
       const path = String(m.content || "");
       if (!path.startsWith(String(m.chat_id) + "/") || path.includes("..")) {
         body = '<span class="voice-unavailable">Voice message unavailable</span>';
@@ -801,6 +803,7 @@ async function loadMessages() {
         const parentSender = bySender[parent.sender_id];
         const parentName = parent.sender_id === me.id ? t("you") : (parentSender?.full_name || t("member"));
         const preview = parent.message_type === "text" ? parent.content
+          : parent.message_type === "sticker" ? "Sticker " + parent.content
           : parent.message_type === "image" ? "📷 Photo"
           : parent.message_type === "video" ? "🎬 Video"
           : parent.message_type === "audio" ? "🎙️ Voice message" : "📎 Attachment";
@@ -992,7 +995,9 @@ async function forwardMessageToChat(chatId) {
   let uploadedPath = "";
   let bucket = "";
 
-  if (message.message_type !== "text") {
+  if (message.message_type === "sticker") {
+    content = String(message.content || "");
+  } else if (message.message_type !== "text") {
     const sourcePath = String(message.content || "");
     if (message.message_type === "audio") {
       if (!sourcePath.startsWith(String(message.chat_id) + "/") || sourcePath.includes("..")) {
@@ -1092,6 +1097,27 @@ function closeAttachmentMenu() { visible("attachmentMenu", false); }
 function openAttachmentMenu() {
   if (!activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
   visible("attachmentMenu", true);
+}
+const ICHU_STICKERS = ["😍","🥰","😘","😂","🤣","😊","😎","🤩","🥳","😭","😢","😡","🤔","🙏","👏","👍","❤️","💕","💖","🔥","🎉","🌹","🌸","🌟","☀️","🌙","🤲","💐","🫶","😇","🤗","💯"];
+async function sendSticker(sticker) {
+  if (!me || !activeChat || !ICHU_STICKERS.includes(sticker)) return;
+  const chatId = activeChat;
+  const { error } = await db.from("messages").insert({
+    chat_id: chatId, sender_id: me.id, message_type: "sticker", content: sticker
+  });
+  if (error) return note("സ്റ്റിക്കർ അയയ്ക്കാനായില്ല: " + error.message);
+  visible("stickerPicker", false);
+  closeAttachmentMenu();
+  if (activeChat === chatId) await loadMessages();
+}
+function openStickerPicker() {
+  closeAttachmentMenu();
+  const picker = $("stickerPicker");
+  if (!picker) return note("സ്റ്റിക്കർ പാനൽ ലഭ്യമല്ല. പേജ് പുതുക്കുക.");
+  picker.innerHTML = '<div class="sticker-picker-head"><b>സ്റ്റിക്കറുകൾ</b><button type="button" data-sticker-close aria-label="Close">×</button></div><div class="sticker-grid">' +
+    ICHU_STICKERS.map(sticker => '<button type="button" data-sticker="' + sticker + '" aria-label="Send sticker">' + sticker + '</button>').join("") +
+    '</div>';
+  visible("stickerPicker", true);
 }
 async function sendStructuredMessage(type, value) {
   if (!me || !activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
@@ -3116,6 +3142,11 @@ $("pollComposer")?.addEventListener("click", event => {
   if (event.target.id === "pollComposer") visible("pollComposer", false);
 });
 $("attachFileBtn")?.addEventListener("click", openAttachmentMenu);
+$("stickerPicker")?.addEventListener("click", event => {
+  const sticker = event.target.closest("[data-sticker]");
+  if (sticker) return sendSticker(sticker.dataset.sticker);
+  if (event.target.closest("[data-sticker-close]")) visible("stickerPicker", false);
+});
 $("attachmentMenu")?.addEventListener("click", event => {
   const action = event.target.closest("[data-attach-action]")?.dataset.attachAction;
   if (!action) return;
