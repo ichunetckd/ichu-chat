@@ -71,6 +71,7 @@
           <button data-tab="chats" class="active"><span data-i18n="chats">Chats</span></button>
           <button data-tab="groups"><span data-i18n="groups">Groups</span></button>
           <button data-tab="status"><span data-i18n="status">Status</span></button>
+          <button data-tab="calls"><span data-i18n="calls">കോളുകൾ</span></button>
         </nav>
 
         <div id="chatsTab" class="tab-content">
@@ -113,6 +114,19 @@
           <input id="statusVideoInput" type="file" accept="video/*" hidden>
           <div class="section-heading status-recent-heading" data-i18n="recentStatuses">പുതിയ സ്റ്റാറ്റസുകൾ</div>
           <div id="statusList"></div>
+        </div>
+
+        <div id="callsTab" class="tab-content hidden">
+          <div class="call-history-heading">
+            <div>
+              <div class="section-heading" data-i18n="calls">കോളുകൾ</div>
+              <small>Incoming · Outgoing · Missed</small>
+            </div>
+            <span class="call-history-heading-icon">☎</span>
+          </div>
+          <div id="callHistoryList" class="call-history-list" aria-live="polite">
+            <div class="call-history-empty">കോൾ ഹിസ്റ്ററി ലോഡ് ചെയ്യുന്നു…</div>
+          </div>
         </div>
 
       </div>
@@ -381,6 +395,7 @@
         <button data-tab="chats">💬<span>Chats</span></button>
         <button data-tab="groups">👥<span>Groups</span></button>
         <button data-tab="status">⭕<span>Status</span></button>
+        <button data-tab="calls">☎<span>Calls</span></button>
       </nav>
 
     </section>
