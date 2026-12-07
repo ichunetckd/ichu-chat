@@ -1411,6 +1411,9 @@ function contactPhoneVariants(phone) {
 }
 
 async function pickContactForChat() {
+  // Native Android app: read the phone address book after the user grants permission.
+  if (window.AndroidContacts) return refreshSavedContacts();
+
   if (navigator.contacts && typeof navigator.contacts.select === "function") {
     try {
       const selected = await navigator.contacts.select(["name", "tel"], { multiple: true });
@@ -1459,6 +1462,30 @@ function savedContactsKey() {
 
 async function refreshSavedContacts() {
   if (!me) return;
+
+  // Native Android: read the current device contacts each time the app opens or refreshes.
+  if (window.AndroidContacts) {
+    try {
+      if (!window.AndroidContacts.hasPermission()) {
+        note("ഫോണിലെ കോൺടാക്ടുകൾ കാണിക്കാൻ Contacts അനുമതി അനുവദിക്കുക.");
+        window.AndroidContacts.requestPermission();
+        return;
+      }
+      const raw = window.AndroidContacts.getContacts();
+      const deviceContacts = JSON.parse(raw || "[]");
+      if (!deviceContacts.length) {
+        visible("syncedContacts", true);
+        $("syncedContactsList").innerHTML =
+          '<div class="synced-contacts-empty">ഫോണിൽ പേരും നമ്പറും ഉള്ള കോൺടാക്ടുകൾ കണ്ടെത്തിയില്ല.</div>';
+        return;
+      }
+      return await syncDeviceContacts(deviceContacts, true);
+    } catch (error) {
+      return note("ഫോൺ കോൺടാക്ടുകൾ വായിക്കാനായില്ല: " + (error?.message || ""));
+    }
+  }
+
+  // Website fallback: use contacts previously selected or imported by the user.
   let saved = [];
   try { saved = JSON.parse(localStorage.getItem(savedContactsKey()) || "[]"); } catch (error) {}
   if (!saved.length) return note("ആദ്യമായി + അമർത്തി കോൺടാക്ടുകൾ തിരഞ്ഞെടുക്കുക. പിന്നീട് ഇവ സ്വയം കാണിക്കും.");
@@ -2920,6 +2947,14 @@ $("settingsPickContactBtn")?.addEventListener("click", pickContactForChat);
 $("contactVcfInput")?.addEventListener("change", e => {
   importContactVcf(e.target.files?.[0]);
   e.target.value = "";
+});
+window.addEventListener("ichuNativeContactsPermissionResult", () => {
+  if (!me) return;
+  if (window.AndroidContacts?.hasPermission?.()) refreshSavedContacts();
+  else note("കോൺടാക്ടുകൾ കാണിക്കാൻ Android Contacts അനുമതി ആവശ്യമാണ്.");
+});
+window.addEventListener("ichuNativeAppResume", () => {
+  if (me && window.AndroidContacts?.hasPermission?.()) refreshSavedContacts();
 });
 $("syncedContactsList")?.addEventListener("click", event => {
   const button = event.target.closest("[data-contact-phone]");
