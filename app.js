@@ -633,31 +633,46 @@ async function loadMessages() {
   const incomingIds = messageRows.filter(m => m.sender_id !== me.id).map(m => m.id);
   const sentIds = messageRows.filter(m => m.sender_id === me.id).map(m => m.id);
   let readCounts = {};
+  let deliveredCounts = {};
 
-  if (privacyPrefs.readReceipts && incomingIds.length) {
+  if (incomingIds.length) {
     const { data: ownReceipts, error: ownReceiptError } = await db.from("message_receipts")
       .select("message_id,status").eq("user_id", me.id).in("message_id", incomingIds);
     if (!ownReceiptError) {
-      const alreadyRead = new Set((ownReceipts || []).filter(r => r.status === "read").map(r => r.message_id));
-      const pending = incomingIds.filter(id => !alreadyRead.has(id)).map(message_id => ({
-        message_id, user_id: me.id, status: "read", updated_at: new Date().toISOString()
+      const receiptByMessage = new Map((ownReceipts || []).map(r => [r.message_id, r.status]));
+      const pendingDelivered = incomingIds.filter(id => !receiptByMessage.has(id)).map(message_id => ({
+        message_id, user_id: me.id, status: "delivered", updated_at: new Date().toISOString()
       }));
-      if (pending.length) {
-        const { error: markReadError } = await db.from("message_receipts")
-          .upsert(pending, { onConflict: "message_id,user_id" });
-        if (markReadError) console.warn("Read receipt update:", markReadError.message);
+      if (pendingDelivered.length) {
+        const { error: deliveredError } = await db.from("message_receipts")
+          .upsert(pendingDelivered, { onConflict: "message_id,user_id" });
+        if (deliveredError) console.warn("Delivered receipt update:", deliveredError.message);
       }
-    } else console.warn("Read receipt lookup:", ownReceiptError.message);
+
+      if (privacyPrefs.readReceipts) {
+        const pendingRead = incomingIds.filter(id => receiptByMessage.get(id) !== "read").map(message_id => ({
+          message_id, user_id: me.id, status: "read", updated_at: new Date().toISOString()
+        }));
+        if (pendingRead.length) {
+          const { error: markReadError } = await db.from("message_receipts")
+            .upsert(pendingRead, { onConflict: "message_id,user_id" });
+          if (markReadError) console.warn("Read receipt update:", markReadError.message);
+        }
+      }
+    } else console.warn("Receipt lookup:", ownReceiptError.message);
   }
 
-  if (privacyPrefs.readReceipts && sentIds.length) {
+  if (sentIds.length) {
     const { data: receipts, error: receiptError } = await db.from("message_receipts")
-      .select("message_id,user_id").eq("status", "read").in("message_id", sentIds);
+      .select("message_id,user_id,status").in("message_id", sentIds);
     if (!receiptError) {
       for (const receipt of receipts || []) {
-        readCounts[receipt.message_id] = (readCounts[receipt.message_id] || 0) + 1;
+        deliveredCounts[receipt.message_id] = (deliveredCounts[receipt.message_id] || 0) + 1;
+        if (receipt.status === "read") {
+          readCounts[receipt.message_id] = (readCounts[receipt.message_id] || 0) + 1;
+        }
       }
-    } else console.warn("Read receipt display:", receiptError.message);
+    } else console.warn("Receipt display:", receiptError.message);
   }
 
   const rendered = await Promise.all((data || []).map(async m => {
@@ -764,8 +779,9 @@ async function loadMessages() {
       contextMarkup = '<div class="message-forwarded-label">↗ Forwarded</div>' + contextMarkup;
     }
     const readCount = readCounts[m.id] || 0;
+    const deliveredCount = deliveredCounts[m.id] || 0;
     const readState = m.sender_id === me.id
-      ? `<span class="message-read-state" title="${readCount ? readCount + " read" : "Sent"}">${readCount ? "✓✓" : "✓"}</span>`
+      ? `<span class="message-read-state" title="${readCount ? readCount + " read" : deliveredCount ? deliveredCount + " delivered" : "Sent"}">${deliveredCount ? "✓✓" : "✓"}</span>`
       : "";
     return `<div class="message ${m.sender_id === me.id ? "mine" : ""}" data-message-search="${esc(m.message_type === "text" ? m.content : m.message_type + " " + String(m.content || "").split("/").pop())}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
