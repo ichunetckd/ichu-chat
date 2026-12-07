@@ -654,6 +654,15 @@ async function loadMessages() {
   const box = $("messages");
   if (!box) return;
 
+  const messageIds = (data || []).map(m => m.id);
+  let reactionRows = [];
+  if (messageIds.length) {
+    const { data: reactions, error: reactionError } = await db.from("message_reactions").select("message_id,user_id,reaction").in("message_id", messageIds);
+    if (reactionError) console.warn("Message reactions:", reactionError.message);
+    reactionRows = reactions || [];
+  }
+  const reactionsByMessage = {};
+  reactionRows.forEach(row => { (reactionsByMessage[row.message_id] ||= []).push(row); });
   const senderIds = [...new Set((data || []).map(m => m.sender_id))];
   const { data: senders, error: senderError } = senderIds.length
     ? await db.from("profiles").select("id,full_name,avatar_url").in("id", senderIds)
@@ -795,7 +804,12 @@ async function loadMessages() {
       tools += `<button type="button" data-edit-message="${m.id}">✎ Edit</button>`;
     }
     if (m.sender_id === me.id) tools += `<button type="button" data-delete-message="${m.id}">🗑 Delete</button>`;
-
+    const messageReactions = reactionsByMessage[m.id] || [];
+    const reactionCounts = {};
+    messageReactions.forEach(row => { reactionCounts[row.reaction] = (reactionCounts[row.reaction] || 0) + 1; });
+    const reactionMarkup = Object.entries(reactionCounts).map(([emoji, count]) =>
+      `<button type="button" class="message-reaction-chip ${messageReactions.some(row => row.user_id === me.id && row.reaction === emoji) ? "active" : ""}" data-react="${m.id}" data-reaction="${esc(emoji)}">${esc(emoji)} <span>${count}</span></button>`
+    ).join("");
     let contextMarkup = "";
     if (m.reply_to_id) {
       const parent = visibleMessagesById.get(m.reply_to_id);
@@ -825,6 +839,7 @@ async function loadMessages() {
           <small class="message-meta">${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${m.edited_at ? "· edited" : ""} ${readState}</small>
           ${contextMarkup}
           <div class="message-content">${body}</div>
+          ${reactionMarkup ? '<div class="message-reactions">' + reactionMarkup + '</div>' : ""}
         </div>
         <details class="message-actions">
           <summary aria-label="Message actions" title="Message actions">•••</summary>
@@ -893,9 +908,13 @@ function setReplyTarget(messageId) {
   replyToMessage = message;
   const sender = message.sender_id === me.id ? t("you") : "ICHU CHAT അംഗം";
   const preview = message.message_type === "text" ? message.content
+    : message.message_type === "sticker" ? "Sticker " + message.content
     : message.message_type === "image" ? "📷 Photo"
     : message.message_type === "video" ? "🎬 Video"
-    : message.message_type === "audio" ? "🎙️ Voice message" : "📎 Attachment";
+    : message.message_type === "audio" ? "🎙️ Voice message"
+    : message.message_type === "poll" ? "📊 Poll"
+    : message.message_type === "location" ? "📍 Location"
+    : message.message_type === "contact" ? "👤 Contact" : "📎 Attachment";
   const label = $("replyPreviewText");
   if (label) label.textContent = sender + " · " + preview;
   visible("messageReplyPreview", true);
@@ -1102,8 +1121,9 @@ const ICHU_STICKERS = ["😍","🥰","😘","😂","🤣","😊","😎","🤩","
 async function sendSticker(sticker) {
   if (!me || !activeChat || !ICHU_STICKERS.includes(sticker)) return;
   const chatId = activeChat;
+  const replyId = replyToMessage?.chat_id === chatId ? replyToMessage.id : null;
   const { error } = await db.from("messages").insert({
-    chat_id: chatId, sender_id: me.id, message_type: "sticker", content: sticker
+    chat_id: chatId, sender_id: me.id, message_type: "sticker", content: sticker, reply_to_id: replyId
   });
   if (error) return note("സ്റ്റിക്കർ അയയ്ക്കാനായില്ല: " + error.message);
   visible("stickerPicker", false);
@@ -1121,9 +1141,11 @@ function openStickerPicker() {
 }
 async function sendStructuredMessage(type, value) {
   if (!me || !activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
+  const chatId = activeChat;
+  const replyId = replyToMessage?.chat_id === chatId ? replyToMessage.id : null;
   const { error } = await db.from("messages").insert({
-    chat_id: activeChat, sender_id: me.id, message_type: type,
-    content: JSON.stringify(value)
+    chat_id: chatId, sender_id: me.id, message_type: type,
+    content: JSON.stringify(value), reply_to_id: replyId
   });
   if (error) return note("സന്ദേശം അയയ്ക്കാനായില്ല: " + error.message);
   closeAttachmentMenu();
@@ -1222,11 +1244,9 @@ async function uploadChatAttachment(file) {
     return note("ഫയൽ അപ്‌ലോഡ് പരാജയപ്പെട്ടു: " + uploadError.message);
   }
 
+  const replyId = replyToMessage?.chat_id === chatId ? replyToMessage.id : null;
   const { error: messageError } = await db.from("messages").insert({
-    chat_id: chatId,
-    sender_id: me.id,
-    message_type: spec.type,
-    content: path
+    chat_id: chatId, sender_id: me.id, message_type: spec.type, content: path, reply_to_id: replyId
   });
   if (messageError) {
     await db.storage.from("ichu-media").remove([path]);
@@ -1304,8 +1324,9 @@ async function sendPendingVoice() {
     if (button) button.disabled = false;
     return note("Voice upload പരാജയപ്പെട്ടു: " + uploadError.message);
   }
+  const replyId = replyToMessage?.chat_id === chatId ? replyToMessage.id : null;
   const { error: messageError } = await db.from("messages").insert({
-    chat_id: chatId, sender_id: me.id, message_type: "audio", content: path
+    chat_id: chatId, sender_id: me.id, message_type: "audio", content: path, reply_to_id: replyId
   });
   if (messageError) {
     await db.storage.from("voice-messages").remove([path]);
@@ -2372,15 +2393,21 @@ async function removeProfilePhoto() {
 
 /* REACTIONS */
 
-async function react(id) {
-  const { error } = await db.from("message_reactions").insert({
-    message_id: id,
-    user_id: me.id,
-    reaction: "❤️"
-  });
-
-  if (error) return note(error.message);
-  note(t("reactionAdded"));
+async function react(id, emoji = "❤️") {
+  if (!me || !visibleMessagesById.has(id)) return note("സന്ദേശം കണ്ടെത്താനായില്ല.");
+  const message = visibleMessagesById.get(id);
+  if (message.chat_id !== activeChat) return note("ഈ ചാറ്റിലെ സന്ദേശമല്ല.");
+  const { data: existing, error: lookupError } = await db.from("message_reactions")
+    .select("id").eq("message_id", id).eq("user_id", me.id).eq("reaction", emoji).maybeSingle();
+  if (lookupError) return note("പ്രതികരണം പരിശോധിക്കാനായില്ല: " + lookupError.message);
+  if (existing) {
+    const { error } = await db.from("message_reactions").delete().eq("id", existing.id).eq("user_id", me.id);
+    if (error) return note("പ്രതികരണം നീക്കാനായില്ല: " + error.message);
+  } else {
+    const { error } = await db.from("message_reactions").insert({message_id:id,user_id:me.id,reaction:emoji});
+    if (error) return note("പ്രതികരണം ചേർക്കാനായില്ല: " + error.message);
+  }
+  await loadMessages();
 }
 
 
@@ -3021,7 +3048,7 @@ document.addEventListener("click", async e => {
   if (forwardChat) return forwardMessageToChat(forwardChat.dataset.forwardChat);
 
   const reaction = e.target.closest("[data-react]");
-  if (reaction) return react(reaction.dataset.react);
+  if (reaction) return react(reaction.dataset.react, reaction.dataset.reaction || "❤️");
 });
 
 /* BUTTONS */
