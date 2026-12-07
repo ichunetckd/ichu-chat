@@ -3040,8 +3040,8 @@ async function pollPendingCallOffers() {
   try {
     const cutoff = new Date(Date.now() - 3 * 60 * 1000).toISOString();
 
-    // If Realtime misses the answer event, recover the response for our active call.
-    if (currentCall && !currentCall.incoming) {
+    // Recover answer/ICE/end events for either side of an active call.
+    if (currentCall) {
       const { data: responses, error: responseError } = await db.from("call_signals")
         .select("*")
         .eq("receiver_id", me.id)
@@ -3049,18 +3049,18 @@ async function pollPendingCallOffers() {
         .in("signal_type", ["answer", "ice", "reject", "hangup", "busy"])
         .gte("created_at", cutoff)
         .order("created_at", { ascending: true })
-        .limit(10);
+        .limit(120);
       if (responseError) {
         console.warn("Call response fallback check:", responseError.message);
       } else {
         for (const response of (responses || [])) {
           await handleCallSignal(response);
+          if (!currentCall) break;
         }
       }
       return;
     }
 
-    if (currentCall) return;
     const { data: pendingOffers, error } = await db.from("call_signals")
       .select("*")
       .eq("receiver_id", me.id)
