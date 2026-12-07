@@ -1,0 +1,248 @@
+package com.ichunetckd.ichuchat
+
+import android.Manifest
+import android.app.Activity
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Build
+import android.os.Bundle
+import android.provider.ContactsContract
+import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.ValueCallback
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.OnBackPressedCallback
+import androidx.appcompat.app.AppCompatActivity
+import androidx.core.app.ActivityCompat
+import androidx.core.content.ContextCompat
+import androidx.webkit.WebViewAssetLoader
+import org.json.JSONArray
+import org.json.JSONObject
+
+class MainActivity : AppCompatActivity() {
+    private lateinit var webView: WebView
+    private lateinit var assetLoader: WebViewAssetLoader
+    private var pendingWebPermission: PermissionRequest? = null
+    private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+
+    companion object {
+        private const val CONTACTS_PERMISSION_REQUEST = 4101
+        private const val MEDIA_PERMISSION_REQUEST = 4102
+        private const val FILE_CHOOSER_REQUEST = 4103
+        private const val APP_ASSET_HOST = "appassets.androidplatform.net"
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+
+        assetLoader = WebViewAssetLoader.Builder()
+            .addPathHandler("/assets/", WebViewAssetLoader.AssetsPathHandler(this))
+            .build()
+
+        webView = WebView(this)
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.settings.databaseEnabled = true
+        webView.settings.mediaPlaybackRequiresUserGesture = false
+        webView.settings.allowFileAccess = false
+        webView.settings.allowContentAccess = true
+        webView.settings.setSupportMultipleWindows(false)
+        webView.addJavascriptInterface(ContactsBridge(), "AndroidContacts")
+
+        webView.webViewClient = object : WebViewClient() {
+            override fun shouldInterceptRequest(
+                view: WebView?,
+                request: WebResourceRequest
+            ) = assetLoader.shouldInterceptRequest(request.url)
+
+            override fun shouldOverrideUrlLoading(
+                view: WebView?,
+                request: WebResourceRequest
+            ): Boolean {
+                val uri = request.url
+                if (uri.scheme == "https" && uri.host == APP_ASSET_HOST) return false
+                if (uri.scheme == "http" || uri.scheme == "https" ||
+                    uri.scheme == "tel" || uri.scheme == "mailto") {
+                    return try {
+                        startActivity(Intent(Intent.ACTION_VIEW, uri))
+                        true
+                    } catch (_: Exception) {
+                        true
+                    }
+                }
+                return true
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    val needed = mutableListOf<String>()
+                    if (request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) &&
+                        !hasPermission(Manifest.permission.RECORD_AUDIO)) {
+                        needed.add(Manifest.permission.RECORD_AUDIO)
+                    }
+                    if (request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) &&
+                        !hasPermission(Manifest.permission.CAMERA)) {
+                        needed.add(Manifest.permission.CAMERA)
+                    }
+                    if (needed.isEmpty()) {
+                        request.grant(request.resources)
+                    } else {
+                        pendingWebPermission = request
+                        ActivityCompat.requestPermissions(
+                            this@MainActivity,
+                            needed.distinct().toTypedArray(),
+                            MEDIA_PERMISSION_REQUEST
+                        )
+                    }
+                }
+            }
+
+            override fun onShowFileChooser(
+                view: WebView?,
+                callback: ValueCallback<Array<Uri>>,
+                params: FileChooserParams
+            ): Boolean {
+                fileChooserCallback?.onReceiveValue(null)
+                fileChooserCallback = callback
+                return try {
+                    startActivityForResult(params.createIntent(), FILE_CHOOSER_REQUEST)
+                    true
+                } catch (_: Exception) {
+                    fileChooserCallback = null
+                    callback.onReceiveValue(null)
+                    false
+                }
+            }
+        }
+
+        setContentView(webView)
+        webView.loadUrl("https://$APP_ASSET_HOST/assets/public/index.html")
+
+        onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+            override fun handleOnBackPressed() {
+                if (webView.canGoBack()) webView.goBack() else finish()
+            }
+        })
+    }
+
+    private fun hasPermission(permission: String): Boolean =
+        ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun dispatchToPage(eventName: String) {
+        if (::webView.isInitialized) {
+            webView.post {
+                webView.evaluateJavascript(
+                    "window.dispatchEvent(new Event('$eventName'))",
+                    null
+                )
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        if (::webView.isInitialized) dispatchToPage("ichuNativeAppResume")
+    }
+
+    @Deprecated("Deprecated by Android; retained for WebView file chooser compatibility")
+    override fun onActivityResult(requestCode: Int, resultCode: Int, data: Intent?) {
+        super.onActivityResult(requestCode, resultCode, data)
+        if (requestCode == FILE_CHOOSER_REQUEST) {
+            val result = if (resultCode == Activity.RESULT_OK) {
+                WebChromeClient.FileChooserParams.parseResult(resultCode, data)
+            } else null
+            fileChooserCallback?.onReceiveValue(result)
+            fileChooserCallback = null
+        }
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<out String>,
+        grantResults: IntArray
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+
+        if (requestCode == CONTACTS_PERMISSION_REQUEST) {
+            dispatchToPage("ichuNativeContactsPermissionResult")
+        }
+
+        if (requestCode == MEDIA_PERMISSION_REQUEST) {
+            val request = pendingWebPermission
+            pendingWebPermission = null
+            if (request != null) {
+                val audioOkay =
+                    !request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) ||
+                    hasPermission(Manifest.permission.RECORD_AUDIO)
+                val videoOkay =
+                    !request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) ||
+                    hasPermission(Manifest.permission.CAMERA)
+                if (audioOkay && videoOkay) request.grant(request.resources) else request.deny()
+            }
+        }
+    }
+
+    inner class ContactsBridge {
+        @JavascriptInterface
+        fun hasPermission(): Boolean = hasPermission(Manifest.permission.READ_CONTACTS)
+
+        @JavascriptInterface
+        fun requestPermission() {
+            runOnUiThread {
+                if (hasPermission(Manifest.permission.READ_CONTACTS)) {
+                    dispatchToPage("ichuNativeContactsPermissionResult")
+                } else {
+                    ActivityCompat.requestPermissions(
+                        this@MainActivity,
+                        arrayOf(Manifest.permission.READ_CONTACTS),
+                        CONTACTS_PERMISSION_REQUEST
+                    )
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun getContacts(): String {
+            if (!hasPermission(Manifest.permission.READ_CONTACTS)) return "[]"
+            val result = JSONArray()
+            val projection = arrayOf(
+                ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME,
+                ContactsContract.CommonDataKinds.Phone.NUMBER
+            )
+            val sortOrder = ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME + " COLLATE LOCALIZED ASC"
+
+            try {
+                contentResolver.query(
+                    ContactsContract.CommonDataKinds.Phone.CONTENT_URI,
+                    projection,
+                    null,
+                    null,
+                    sortOrder
+                )?.use { cursor ->
+                    val nameIndex = cursor.getColumnIndex(
+                        ContactsContract.CommonDataKinds.Phone.DISPLAY_NAME
+                    )
+                    val numberIndex = cursor.getColumnIndex(
+                        ContactsContract.CommonDataKinds.Phone.NUMBER
+                    )
+                    while (cursor.moveToNext()) {
+                        val name = if (nameIndex >= 0) cursor.getString(nameIndex).orEmpty() else ""
+                        val number = if (numberIndex >= 0) cursor.getString(numberIndex).orEmpty() else ""
+                        if (name.isNotBlank() && number.isNotBlank()) {
+                            result.put(JSONObject().put("name", name).put("phone", number))
+                        }
+                    }
+                }
+            } catch (_: Exception) {
+                return "[]"
+            }
+            return result.toString()
+        }
+    }
+}
