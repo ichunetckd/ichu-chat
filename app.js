@@ -2075,12 +2075,12 @@ function renderHomeStatusStrip(statusRows, profilesById) {
     <b>${esc(t("myStatus"))}</b><small>${esc(own ? t("viewStatus") : t("addStatusShort"))}</small></button>`;
   const otherCards = entries.filter(status => status.user_id !== me?.id).map(status => {
     const person = profilesById?.[status.user_id];
-    const name = person?.full_name || person?.username || "ICHU CHAT അംഗം";
+    const name = person?.full_name || person?.username || t("memberName");
     return `<button type="button" class="home-status-person" data-view-status="${esc(status.id)}">
       <span class="home-status-avatar">${avatarMarkup(person?.avatar_url, name)}</span>
       <b>${esc(name)}</b><small>${esc(t("memberStatus"))}</small></button>`;
   }).join("");
-  strip.innerHTML = ownCard + otherCards + (otherCards ? "" : '<div class="home-status-empty">${esc(t("emptyHomeStatuses"))}</div>');
+  strip.innerHTML = ownCard + otherCards + (otherCards ? "" : `<div class="home-status-empty">${esc(t("emptyHomeStatuses"))}</div>`);
 }
 
 async function openStatusViewer(statusId) {
