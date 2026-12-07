@@ -2872,7 +2872,8 @@ async function loadCallHistory() {
     name.textContent = outgoing ? (row.receiver_name || "ICHU CHAT അംഗം") : (row.caller_name || "ICHU CHAT അംഗം");
     const meta = document.createElement("span");
     const direction = outgoing ? callHistoryText("outgoing") : callHistoryText("incoming");
-    const state = callHistoryText(row.status === "answered" ? "completed" : row.status);
+    const displayStatus = row.status === "declined" && !outgoing ? "missed" : (row.status === "answered" ? "completed" : row.status);
+    const state = callHistoryText(displayStatus);
     meta.textContent = (outgoing ? "↗ " : "↙ ") + direction + " · " + (row.call_type === "video" ? callHistoryText("video") : callHistoryText("voice")) + " · " + state;
     const date = document.createElement("small");
     const stamp = new Date(row.started_at);
@@ -2949,6 +2950,7 @@ async function acceptIncomingCall(signal) {
     await updateCallHistory("answered", currentCall.answeredAt);
   } catch (error) {
     try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
+    await updateCallHistory("missed");
     closeCallMedia();
     note(callErrorMessage(error));
   }
