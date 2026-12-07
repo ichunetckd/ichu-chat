@@ -3260,6 +3260,7 @@ document.addEventListener("keydown", event => {
 });
 
 $("loginBtn")?.addEventListener("click", login);
+window.__ichuLoginBound = !!$("loginBtn");
 $("registerBtn")?.addEventListener("click", register);
 $("cancelRegisterBtn")?.addEventListener("click", cancelRegistration);
 $("logoutBtn")?.addEventListener("click", logout);
