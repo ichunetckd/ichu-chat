@@ -2,6 +2,8 @@ package com.ichunetckd.ichuchat
 
 import android.Manifest
 import android.app.Activity
+import android.app.NotificationChannel
+import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -9,6 +11,7 @@ import android.os.Build
 import android.os.Bundle
 import android.provider.ContactsContract
 import android.webkit.JavascriptInterface
+import com.google.firebase.messaging.FirebaseMessaging
 import android.webkit.PermissionRequest
 import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
@@ -52,6 +55,9 @@ class MainActivity : AppCompatActivity() {
         webView.settings.allowContentAccess = true
         webView.settings.setSupportMultipleWindows(false)
         webView.addJavascriptInterface(ContactsBridge(), "AndroidContacts")
+        webView.addJavascriptInterface(PushBridge(), "AndroidPush")
+        createNotificationChannel()
+        requestNotificationPermission()
 
         webView.webViewClient = object : WebViewClient() {
             override fun shouldInterceptRequest(
@@ -131,6 +137,32 @@ class MainActivity : AppCompatActivity() {
         })
     }
 
+    private fun createNotificationChannel() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+            val channel = NotificationChannel(
+                "ichu_calls",
+                "ICHU CHAT Calls and Alerts",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "Incoming calls and important ICHU CHAT alerts"
+                enableVibration(true)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
+            }
+            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+        }
+    }
+
+    private fun requestNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33 &&
+            !hasPermission(Manifest.permission.POST_NOTIFICATIONS)) {
+            ActivityCompat.requestPermissions(
+                this,
+                arrayOf(Manifest.permission.POST_NOTIFICATIONS),
+                4104
+            )
+        }
+    }
+
     private fun hasPermission(permission: String): Boolean =
         ContextCompat.checkSelfPermission(this, permission) == PackageManager.PERMISSION_GRANTED
 
@@ -185,6 +217,25 @@ class MainActivity : AppCompatActivity() {
                     hasPermission(Manifest.permission.CAMERA)
                 if (audioOkay && videoOkay) request.grant(request.resources) else request.deny()
             }
+        }
+    }
+
+    inner class PushBridge {
+        @JavascriptInterface
+        fun requestToken() {
+            FirebaseMessaging.getInstance().token
+                .addOnSuccessListener { token ->
+                    val quoted = JSONObject.quote(token)
+                    webView.post {
+                        webView.evaluateJavascript(
+                            "window.ichuOnNativeFcmToken && window.ichuOnNativeFcmToken($quoted)",
+                            null
+                        )
+                    }
+                }
+                .addOnFailureListener { error ->
+                    android.util.Log.e("ICHU_FCM", "Token retrieval failed", error)
+                }
         }
     }
 
