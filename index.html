@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="ICHU CHAT">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261207-pollform1">
+  <link rel="stylesheet" href="style.css?v=20261207-premiumcall1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 </head>
 <body>
@@ -296,16 +296,26 @@
         <div class="chat-message-search"><input id="messageSearchInput" type="search" placeholder="ഈ ചാറ്റിൽ സന്ദേശം തിരയുക" data-i18n-placeholder="searchThisChat" aria-label="Search messages in this chat"></div>
         <div id="messages" class="messages"></div>
         <section id="callPanel" class="call-panel hidden" aria-live="polite">
-          <div class="call-panel-title">ICHU CHAT · <span id="callStatus">Connecting...</span></div>
-          <video id="remoteCallVideo" class="call-remote-video hidden" autoplay playsinline></video>
-          <audio id="remoteCallAudio" autoplay></audio>
-          <video id="localCallVideo" class="call-local-video hidden" autoplay muted playsinline></video>
-          <div class="call-controls" aria-label="Call controls">
-            <button id="callSpeakerBtn" class="call-control-btn" type="button" aria-pressed="false">🔊 ശബ്ദം ഓഫ്</button>
-            <button id="callMicBtn" class="call-control-btn" type="button" aria-pressed="false">🎙️ മൈക്ക് ഓഫ്</button>
-            <button id="callCameraBtn" class="call-control-btn" type="button" aria-pressed="false">📷 ക്യാമറ ഓഫ്</button>
+          <div class="call-topline"><span class="call-brand-mark">I</span><span>ICHU CHAT <small>SECURE CONNECTION</small></span><span class="call-encryption">● PRIVATE</span></div>
+          <div class="call-stage">
+            <video id="remoteCallVideo" class="call-remote-video hidden" autoplay playsinline></video>
+            <audio id="remoteCallAudio" autoplay></audio>
+            <div class="call-voice-art" aria-hidden="true"><span class="call-orbit call-orbit-one"></span><span class="call-orbit call-orbit-two"></span><span class="call-avatar">I</span></div>
+            <div class="call-person">
+              <h2 id="callPeerName">ICHU CHAT</h2>
+              <div class="call-status-line"><i class="call-status-dot"></i><span id="callStatus">Connecting...</span></div>
+            </div>
+            <video id="localCallVideo" class="call-local-video hidden" autoplay muted playsinline></video>
           </div>
-          <button id="endCallBtn" class="call-end-btn" type="button">📵 കോൾ അവസാനിപ്പിക്കുക</button>
+          <div class="call-bottom">
+            <div class="call-controls" aria-label="Call controls">
+              <button id="callSpeakerBtn" class="call-control-btn" type="button" aria-pressed="false"><span class="call-control-icon">◖</span><span class="call-control-label">ശബ്ദം ഓഫ്</span></button>
+              <button id="callMicBtn" class="call-control-btn" type="button" aria-pressed="false"><span class="call-control-icon">♩</span><span class="call-control-label">മൈക്ക് ഓഫ്</span></button>
+              <button id="callCameraBtn" class="call-control-btn" type="button" aria-pressed="false"><span class="call-control-icon">▣</span><span class="call-control-label">ക്യാമറ ഓഫ്</span></button>
+            </div>
+            <button id="endCallBtn" class="call-end-btn" type="button"><span>☎</span><b>കോൾ അവസാനിപ്പിക്കുക</b></button>
+            <p class="call-footer-note">ICHUNETCKD · CONNECT BEYOND LIMITS</p>
+          </div>
         </section>
 
         <div id="messageReplyPreview" class="message-reply-preview hidden">
