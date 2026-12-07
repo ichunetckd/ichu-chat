@@ -1,0 +1,40 @@
+{
+  "project_info": {
+    "project_number": "1011612051726",
+    "firebase_url": "https://ichu-chat-default-rtdb.asia-southeast1.firebasedatabase.app",
+    "project_id": "ichu-chat",
+    "storage_bucket": "ichu-chat.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:1011612051726:android:3511eae312d9463c2e0f5f",
+        "android_client_info": {
+          "package_name": "com.ichunetckd.ichuchat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "1011612051726-ljkudr1av1m5d0q6d2mv3086dr4qhg6l.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAUlhSSl3rXTGKhluUBG4PgggIt0uvc-g0"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "1011612051726-ljkudr1av1m5d0q6d2mv3086dr4qhg6l.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
