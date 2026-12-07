@@ -668,7 +668,34 @@ async function openChat(id, title, type) {
 
 /* MESSAGES */
 
-async function loadMessages() {
+async function linkifyMessageText(value) {
+  const raw = String(value ?? "");
+  const pattern = /https?:\/\/[^\s]+|www\.[^\s]+/gi;
+  let output = "";
+  let lastIndex = 0;
+  for (const match of raw.matchAll(pattern)) {
+    const index = match.index;
+    let candidate = match[0];
+    let trailing = "";
+    while (/[),.!?;:，。！？）】]$/.test(candidate)) {
+      trailing = candidate.slice(-1) + trailing;
+      candidate = candidate.slice(0, -1);
+    }
+    output += esc(raw.slice(lastIndex, index));
+    let href = candidate.startsWith("www.") ? "https://" + candidate : candidate;
+    try {
+      const parsed = new URL(href);
+      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("unsupported");
+      output += '<a class="chat-message-link" href="' + esc(parsed.href) + '" target="_blank" rel="noopener noreferrer">' + esc(candidate) + '</a>' + esc(trailing);
+    } catch (_) {
+      output += esc(candidate + trailing);
+    }
+    lastIndex = index + match[0].length;
+  }
+  return output + esc(raw.slice(lastIndex)).replace(/\n/g, "<br>");
+}
+
+function loadMessages() {
   if (!activeChat) return;
 
   const { data, error } = await db.from("messages")
@@ -745,7 +772,7 @@ async function loadMessages() {
   const rendered = await Promise.all((data || []).map(async m => {
     const sender = bySender[m.sender_id];
     const name = m.sender_id === me.id ? t("you") : (sender?.full_name || t("member"));
-    let body = esc(m.content);
+    let body = m.message_type === "text" ? linkifyMessageText(m.content) : esc(m.content);
     let tools = "";
     if (m.message_type === "sticker") {
       body = '<div class="chat-sticker" aria-label="Sticker">' + esc(String(m.content || "")) + '</div>';
