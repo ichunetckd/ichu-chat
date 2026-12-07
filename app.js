@@ -2758,6 +2758,14 @@ async function setupCallPeer() {
     { urls: "stun:stun.l.google.com:19302" }
   ];
   callPC = new RTCPeerConnection({ iceServers, iceCandidatePoolSize: 8 });
+  // Send ICE candidates as soon as they are discovered instead of waiting
+  // for the entire ICE gathering phase before ringing/answering.
+  const pcForCandidates = callPC;
+  pcForCandidates.onicecandidate = event => {
+    if (!event.candidate || !currentCall || !me) return;
+    sendCallSignal(currentCall.peerId, currentCall.id, "ice", event.candidate.toJSON())
+      .catch(error => console.warn("ICE candidate send:", error.message));
+  };
   callRemoteStream = new MediaStream();
   callPC.ontrack = async event => {
     const incomingTracks = event.streams?.[0]?.getTracks?.() || [event.track];
@@ -2912,7 +2920,6 @@ async function startCall(mode) {
     await setupCallPeer();
     const offer = await callPC.createOffer();
     await callPC.setLocalDescription(offer);
-    await waitForIceGatheringComplete(callPC);
     await sendCallSignal(peerId, callId, "offer", {
       description: callPC.localDescription.toJSON(), mode
     });
@@ -2938,11 +2945,11 @@ async function acceptIncomingCall(signal) {
     setCallStatus(callText("connecting"));
     await setupCallPeer();
     await callPC.setRemoteDescription(new RTCSessionDescription(row.payload.description));
-    for (const candidate of queuedIceCandidates) await callPC.addIceCandidate(candidate);
-    queuedIceCandidates = [];
+    for (const queued of queuedIceCandidates.splice(0)) {
+      if (queued.callId === row.call_id) await callPC.addIceCandidate(new RTCIceCandidate(queued.payload));
+    }
     const answer = await callPC.createAnswer();
     await callPC.setLocalDescription(answer);
-    await waitForIceGatheringComplete(callPC);
     await sendCallSignal(row.sender_id, row.call_id, "answer", {
       description: callPC.localDescription.toJSON()
     });
@@ -3009,12 +3016,16 @@ async function handleCallSignal(row) {
     currentCall.answeredAt = new Date().toISOString();
     await updateCallHistory("answered", currentCall.answeredAt);
     await callPC.setRemoteDescription(new RTCSessionDescription(row.payload.description));
-    for (const candidate of queuedIceCandidates) await callPC.addIceCandidate(candidate);
-    queuedIceCandidates = [];
-  } else if (row.signal_type === "ice" && row.payload && callPC) {
-    const candidate = new RTCIceCandidate(row.payload);
-    if (callPC.remoteDescription) await callPC.addIceCandidate(candidate);
-    else queuedIceCandidates.push(candidate);
+    for (const queued of queuedIceCandidates.splice(0)) {
+      if (queued.callId === currentCall.id) await callPC.addIceCandidate(new RTCIceCandidate(queued.payload));
+    }
+  } else if (row.signal_type === "ice" && row.payload) {
+    if (callPC && currentCall?.id === row.call_id && callPC.remoteDescription) {
+      await callPC.addIceCandidate(new RTCIceCandidate(row.payload));
+    } else {
+      queuedIceCandidates.push({ callId: row.call_id, payload: row.payload });
+      if (queuedIceCandidates.length > 100) queuedIceCandidates.shift();
+    }
   } else if (["reject","hangup","busy"].includes(row.signal_type)) {
     const finalStatus = row.signal_type === "reject" ? "declined" : row.signal_type === "busy" ? "busy" : (currentCall.answeredAt ? "completed" : "missed");
     await updateCallHistory(finalStatus);
@@ -3035,7 +3046,7 @@ async function pollPendingCallOffers() {
         .select("*")
         .eq("receiver_id", me.id)
         .eq("call_id", currentCall.id)
-        .in("signal_type", ["answer", "reject", "hangup", "busy"])
+        .in("signal_type", ["answer", "ice", "reject", "hangup", "busy"])
         .gte("created_at", cutoff)
         .order("created_at", { ascending: true })
         .limit(10);
@@ -3090,11 +3101,13 @@ async function startCallSignals() {
       }
     });
 
-  // Realtime is the fast path. Polling is a fallback if its websocket event is delayed.
-  await pollPendingCallOffers();
+  // Realtime is the fast path. A short polling fallback recovers events if
+  // the WebView websocket sleeps or briefly disconnects.
   callSignalPollTimer = setInterval(() => {
-    pollPendingCallOffers();
-  }, 2500);
+    if (document.visibilityState !== "hidden" || currentCall) pollPendingCallOffers();
+  }, 1200);
+  // Run one immediate check after the subscription is established.
+  await pollPendingCallOffers();
 }
 async function endCall() {
   if (currentCall) {
@@ -3108,6 +3121,18 @@ async function endCall() {
   }
   closeCallMedia();
 }
+
+window.addEventListener("ichuNativeAppResume", () => {
+  if (!me) return;
+  if (callSignalsChannel) db.removeChannel(callSignalsChannel).catch(() => {});
+  startCallSignals().catch(error => console.warn("Call channel resume:", error.message));
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && me) pollPendingCallOffers();
+});
+window.addEventListener("online", () => {
+  if (me) startCallSignals().catch(error => console.warn("Call channel reconnect:", error.message));
+});
 
 /* NAVIGATION */
 
