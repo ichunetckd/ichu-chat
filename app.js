@@ -441,15 +441,20 @@ async function register() {
 
 /* LOGIN */
 
+// Keep the latest values typed into the login fields. This also protects
+// against mobile browsers that briefly clear an input during button activation.
+const loginDraft = { phone: "", password: "" };
+
 async function login() {
   const button = $("loginBtn");
   if (button?.disabled) return;
 
-  const phone = phoneDigits($("phone")?.value);
-  const password = $("password")?.value;
+  const phone = phoneDigits($("phone")?.value || loginDraft.phone);
+  const password = $("password")?.value || loginDraft.password;
 
-  if (phone.length < 8 || !password)
-    return note(t("phonePassword"));
+  if (phone.length < 8 || !password) {
+    return note("ലോഗിൻ വിവരങ്ങൾ ലഭിച്ചില്ല. നമ്പറും പാസ്‌വേഡും വീണ്ടും ടൈപ്പ് ചെയ്ത് ശ്രമിക്കുക.");
+  }
 
   if (button) {
     button.disabled = true;
@@ -3259,6 +3264,8 @@ document.addEventListener("keydown", event => {
   }
 });
 
+$("phone")?.addEventListener("input", event => { loginDraft.phone = event.target.value; });
+$("password")?.addEventListener("input", event => { loginDraft.password = event.target.value; });
 $("loginBtn")?.addEventListener("click", login);
 window.__ichuLoginBound = !!$("loginBtn");
 $("registerBtn")?.addEventListener("click", register);
