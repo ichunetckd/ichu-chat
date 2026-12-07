@@ -1129,6 +1129,7 @@ async function sendSticker(sticker) {
   visible("stickerPicker", false);
   closeAttachmentMenu();
   if (activeChat === chatId) await loadMessages();
+  clearReplyTarget();
 }
 function openStickerPicker() {
   closeAttachmentMenu();
@@ -1150,6 +1151,7 @@ async function sendStructuredMessage(type, value) {
   if (error) return note("സന്ദേശം അയയ്ക്കാനായില്ല: " + error.message);
   closeAttachmentMenu();
   await loadMessages();
+  clearReplyTarget();
 }
 async function shareCurrentLocation() {
   closeAttachmentMenu();
@@ -1257,6 +1259,7 @@ async function uploadChatAttachment(file) {
   if (button) button.disabled = false;
   if ($("chatFileInput")) $("chatFileInput").value = "";
   if (activeChat === chatId) await loadMessages();
+  clearReplyTarget();
   note("ഫയൽ അയച്ചു.");
 }
 
@@ -1336,6 +1339,7 @@ async function sendPendingVoice() {
   clearPendingVoice();
   if (button) button.disabled = false;
   if (activeChat === chatId) await loadMessages();
+  clearReplyTarget();
   note("Voice message അയച്ചു.");
 }
 async function toggleVoiceRecording() {
