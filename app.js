@@ -3345,6 +3345,7 @@ $("attachmentMenu")?.addEventListener("click", event => {
   if (action === "location") shareCurrentLocation();
   else if (action === "poll") createChatPoll();
   else if (action === "contact") shareChatContact();
+  else if (action === "sticker") openStickerPicker();
   else {
     closeAttachmentMenu();
     const input = $("chatFileInput");
