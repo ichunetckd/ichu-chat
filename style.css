@@ -2273,3 +2273,6 @@ button:focus-visible { outline:3px solid #29cdb1; outline-offset:2px; }
 @media (prefers-reduced-motion: reduce) {
   .call-orbit,.call-status-dot { animation:none !important; }
 }
+
+.call-direction { margin:0 0 8px; color:#66e3ca; font-size:11px; font-weight:850; letter-spacing:2px; text-align:center; }
+.call-mode-label { margin-top:8px; color:#7f9aaa; font-size:10px; font-weight:750; letter-spacing:2px; text-align:center; }
