@@ -817,10 +817,17 @@ async function loadMessages() {
       : "";
     return `<div class="message ${m.sender_id === me.id ? "mine" : ""}" data-message-search="${esc(m.message_type === "text" ? m.content : m.message_type + " " + String(m.content || "").split("/").pop())}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
-      <div class="message-body"><small>${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${m.edited_at ? "· edited" : ""} ${readState}</small>
-      ${contextMarkup}
-      <div>${body}</div>
-      <div class="message-tools">${tools}</div></div></div>`;
+      <div class="message-body">
+        <div class="message-bubble">
+          <small class="message-meta">${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${m.edited_at ? "· edited" : ""} ${readState}</small>
+          ${contextMarkup}
+          <div class="message-content">${body}</div>
+        </div>
+        <details class="message-actions">
+          <summary aria-label="Message actions" title="Message actions">•••</summary>
+          <div class="message-tools">${tools}</div>
+        </details>
+      </div></div>`;
   }));
   box.innerHTML = rendered.join("");
   box.scrollTop = box.scrollHeight;
