@@ -2024,6 +2024,30 @@ async function loadStatuses() {
     </button>`;
   }));
   $("statusList").innerHTML = rendered.join("") || `<div class="status-empty"><div>◉</div><b>${esc(t("noStatusNow"))}</b><span>${esc(t("startStatusHint"))}</span></div>`;
+  renderHomeStatusStrip(data || [], byId);
+}
+
+function renderHomeStatusStrip(statusRows, profilesById) {
+  const strip = $("homeStatusStrip");
+  if (!strip) return;
+  const latestByUser = new Map();
+  (statusRows || []).forEach(status => {
+    if (!latestByUser.has(status.user_id)) latestByUser.set(status.user_id, status);
+  });
+  const entries = [...latestByUser.values()];
+  const own = entries.find(status => status.user_id === me?.id);
+  const ownProfile = profilesById?.[me?.id] || me || {};
+  const ownCard = `<button type="button" class="home-status-own" data-home-add-status>
+    <span class="home-status-avatar own">${avatarMarkup(ownProfile.avatar_url, ownProfile.full_name || "You")}<i>${own ? "✓" : "＋"}</i></span>
+    <b>എന്റെ സ്റ്റാറ്റസ്</b><small>${own ? "സ്റ്റാറ്റസ് കാണുക" : "സ്റ്റാറ്റസ് ചേർക്കുക"}</small></button>`;
+  const otherCards = entries.filter(status => status.user_id !== me?.id).map(status => {
+    const person = profilesById?.[status.user_id];
+    const name = person?.full_name || person?.username || "ICHU CHAT അംഗം";
+    return `<button type="button" class="home-status-person" data-view-status="${esc(status.id)}">
+      <span class="home-status-avatar">${avatarMarkup(person?.avatar_url, name)}</span>
+      <b>${esc(name)}</b><small>പുതിയ സ്റ്റാറ്റസ്</small></button>`;
+  }).join("");
+  strip.innerHTML = ownCard + otherCards + (otherCards ? "" : '<div class="home-status-empty">പുതിയ സ്റ്റാറ്റസുകൾ ഇവിടെ കാണാം</div>');
 }
 
 async function openStatusViewer(statusId) {
@@ -2856,6 +2880,19 @@ async function endCall() {
 /* NAVIGATION */
 
 document.addEventListener("click", async e => {
+  const addHomeStatus = e.target.closest("[data-home-add-status]");
+  if (addHomeStatus) {
+    const ownStatus = [...loadedStatusesById.values()].find(s => s.user_id === me?.id);
+    if (ownStatus) openStatusViewer(ownStatus.id);
+    else $("addStatusBtn")?.click();
+    return;
+  }
+  const homeStatus = e.target.closest("[data-view-status]");
+  if (homeStatus) {
+    openStatusViewer(homeStatus.dataset.viewStatus);
+    return;
+  }
+
   const speedButton = e.target.closest("[data-voice-speed]");
   if (speedButton) {
     const player = speedButton.closest(".voice-player");
@@ -2986,6 +3023,7 @@ $("syncedContactsList")?.addEventListener("click", event => {
   if (button) searchMember(button.dataset.contactPhone);
 });
 $("createGroupBtn")?.addEventListener("click", createGroup);
+$("homeAddStatusBtn")?.addEventListener("click", () => $("addStatusBtn")?.click());
 $("addStatusBtn")?.addEventListener("click", () => openStatusComposer("text"));
 $("statusImageInput")?.addEventListener("change", e => previewStatusFile(e.target.files?.[0]));
 $("statusVideoInput")?.addEventListener("change", e => previewStatusFile(e.target.files?.[0]));
