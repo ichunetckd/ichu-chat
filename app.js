@@ -319,7 +319,6 @@ async function showApp() {
     await startPresence();
     await startCallSignals();
     await refreshHome();
-    await refreshSavedContacts();
   }
 }
 
@@ -2957,8 +2956,18 @@ $("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
 $("joinCommunityBtn")?.addEventListener("click", publicChat);
 $("searchBtn")?.addEventListener("click", () => searchMember());
 $("phoneSearch")?.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); searchMember(); } });
-$("pickContactBtn")?.addEventListener("click", pickContactForChat);
-$("refreshContactsBtn")?.addEventListener("click", refreshSavedContacts);
+$("pickContactBtn")?.addEventListener("click", () => {
+  const menu = $("contactsMenu");
+  if (menu) visible("contactsMenu", menu.classList.contains("hidden"));
+});
+$("findSavedContactsBtn")?.addEventListener("click", () => {
+  visible("contactsMenu", false);
+  pickContactForChat();
+});
+$("refreshContactsBtn")?.addEventListener("click", () => {
+  visible("contactsMenu", false);
+  refreshSavedContacts();
+});
 $("settingsPickContactBtn")?.addEventListener("click", pickContactForChat);
 $("contactVcfInput")?.addEventListener("change", e => {
   importContactVcf(e.target.files?.[0]);
@@ -2970,7 +2979,7 @@ window.addEventListener("ichuNativeContactsPermissionResult", () => {
   else note("കോൺടാക്ടുകൾ കാണിക്കാൻ Android Contacts അനുമതി ആവശ്യമാണ്.");
 });
 window.addEventListener("ichuNativeAppResume", () => {
-  if (me && window.AndroidContacts?.hasPermission?.()) refreshSavedContacts();
+  if (me && window.AndroidContacts?.hasPermission?.() && !$("syncedContacts")?.classList.contains("hidden")) refreshSavedContacts();
 });
 $("syncedContactsList")?.addEventListener("click", event => {
   const button = event.target.closest("[data-contact-phone]");
