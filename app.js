@@ -2618,7 +2618,16 @@ function setCallStatus(message) {
 }
 function showCallPanel(show) {
   visible("callPanel", show);
-  if (show && $("callPeerName")) $("callPeerName").textContent = $("chatTitle")?.textContent || "ICHU CHAT";
+  if (show) {
+    const peerName = currentCall?.peerName || $("chatTitle")?.textContent || "ICHU CHAT";
+    if ($("callPeerName")) $("callPeerName").textContent = peerName;
+    if ($("callDirection")) $("callDirection").textContent = currentCall?.incoming
+      ? (appLanguage === "en" ? "INCOMING CALL" : appLanguage === "ar" ? "مكالمة واردة" : appLanguage === "hi" ? "आने वाली कॉल" : appLanguage === "ur" ? "آنے والی کال" : "നിങ്ങൾക്ക് കോൾ വരുന്നു")
+      : (appLanguage === "en" ? "OUTGOING CALL · YOU ARE CALLING" : appLanguage === "ar" ? "مكالمة صادرة · أنت تتصل" : appLanguage === "hi" ? "आप कॉल कर रहे हैं" : appLanguage === "ur" ? "آپ کال کر رہے ہیں" : "നിങ്ങൾ വിളിക്കുന്നു");
+    if ($("callModeLabel")) $("callModeLabel").textContent = currentCall?.mode === "video"
+      ? (appLanguage === "en" ? "VIDEO CALL" : appLanguage === "ar" ? "مكالمة فيديو" : appLanguage === "hi" ? "वीडियो कॉल" : appLanguage === "ur" ? "ویڈیو کال" : "വീഡിയോ കോൾ")
+      : (appLanguage === "en" ? "VOICE CALL" : appLanguage === "ar" ? "مكالمة صوتية" : appLanguage === "hi" ? "वॉइस कॉल" : appLanguage === "ur" ? "وائس کال" : "വോയിസ് കോൾ");
+  }
   if (!show) {
     ["callSpeakerBtn","callMicBtn","callCameraBtn"].forEach(id => {
       const button = $(id);
@@ -2792,7 +2801,7 @@ async function startCall(mode) {
   const peerId = (members || []).map(row => row.user_id).find(id => id !== me.id);
   if (!peerId) return note("മറ്റേ അംഗത്തെ കണ്ടെത്താനായില്ല");
   const callId = crypto.randomUUID();
-  currentCall = { id: callId, chatId: activeChat, peerId, mode, incoming: false };
+  currentCall = { id: callId, chatId: activeChat, peerId, mode, incoming: false, peerName: $("chatTitle")?.textContent || "ICHU CHAT" };
   // Play local ringback while the remote phone is ringing.
   unlockCallTone();
   startIncomingRingtone();
@@ -2821,7 +2830,7 @@ async function startCall(mode) {
 async function acceptIncomingCall(signal) {
   const row = signal;
   const mode = row.payload?.mode === "video" ? "video" : "voice";
-  currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id, mode, incoming: true };
+  currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id, mode, incoming: true, peerName: row.caller_name || "ICHU CHAT അംഗം" };
   try {
     callLocalStream = await navigator.mediaDevices.getUserMedia({
       audio: true, video: mode === "video"
@@ -2880,6 +2889,7 @@ async function handleCallSignal(row) {
     const { data: profile } = await db.from("profiles")
       .select("full_name").eq("id", row.sender_id).maybeSingle();
     const caller = profile?.full_name || "ICHU CHAT അംഗം";
+    row.caller_name = caller;
     startIncomingRingtone();
     const accept = confirm(caller + " · " + callText("incoming") + "\n" +
       (row.payload?.mode === "video" ? callText("video") : callText("voice")) + "\n\n" +
