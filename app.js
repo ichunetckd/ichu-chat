@@ -707,7 +707,7 @@ async function linkifyMessageText(value) {
   return output + esc(raw.slice(lastIndex)).replace(/\n/g, "<br>");
 }
 
-function loadMessages() {
+async function loadMessages() {
   if (!activeChat) return;
 
   const { data, error } = await db.from("messages")
