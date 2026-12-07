@@ -30,8 +30,14 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+      - name: Install Android SDK packages
+        run: |
+          echo "Android SDK: $ANDROID_HOME"
+          yes | sdkmanager --licenses
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Check JavaScript syntax
+        run: node --check app.js
 
       - name: Prepare the latest ICHU CHAT website assets
         run: |
