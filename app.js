@@ -219,6 +219,39 @@ Object.assign(languageText.en, {"statusImageHint":"Choose a photo or use the cam
 Object.assign(languageText.ar, {"statusImageHint":"اختر صورة أو استخدم الكاميرا","statusVideoHint":"اختر فيديو","choosePhoto":"يرجى اختيار صورة.","chooseVideo":"يرجى اختيار فيديو.","statusFileLimit":"يجب أن يكون حجم ملف الحالة أقل من 20 MB.","writeYourStatus":"اكتب حالتك.","chooseStatusMedia":"يرجى اختيار صورة أو فيديو.","sharingStatus":"جارٍ المشاركة…","statusPublished":"تمت مشاركة الحالة. ستختفي تلقائيًا بعد 24 ساعة.","statusPublishFailed":"تعذرت مشاركة الحالة","unknownError":"خطأ غير معروف","videoStatusLabel":"حالة فيديو","statusLabel":"الحالة","yourStatus":"حالتك","noStatusNow":"لا توجد حالات حاليًا","startStatusHint":"شارك صورة أو فيديو أو رسالة للبدء.","deleteMyStatus":"🗑 حذف حالتي","confirmDeleteStatus":"هل تريد حذف هذه الحالة؟","statusDeleteFailed":"تعذر حذف الحالة","statusDeleted":"تم حذف الحالة."});
 Object.assign(languageText.hi, {"statusImageHint":"फ़ोटो चुनें या कैमरे का उपयोग करें","statusVideoHint":"वीडियो चुनें","choosePhoto":"कृपया फ़ोटो चुनें।","chooseVideo":"कृपया वीडियो चुनें।","statusFileLimit":"स्टेटस फ़ाइल 20 MB से छोटी होनी चाहिए।","writeYourStatus":"अपना स्टेटस लिखें।","chooseStatusMedia":"कृपया फ़ोटो या वीडियो चुनें।","sharingStatus":"शेयर हो रहा है…","statusPublished":"स्टेटस साझा किया गया। यह 24 घंटे बाद अपने आप हट जाएगा।","statusPublishFailed":"स्टेटस साझा नहीं हो सका","unknownError":"अज्ञात त्रुटि","videoStatusLabel":"वीडियो स्टेटस","statusLabel":"स्टेटस","yourStatus":"आपका स्टेटस","noStatusNow":"अभी कोई स्टेटस नहीं है","startStatusHint":"शुरू करने के लिए फ़ोटो, वीडियो या संदेश साझा करें।","deleteMyStatus":"🗑 मेरा स्टेटस हटाएँ","confirmDeleteStatus":"क्या यह स्टेटस हटाएँ?","statusDeleteFailed":"स्टेटस हटाया नहीं जा सका","statusDeleted":"स्टेटस हटा दिया गया।"});
 Object.assign(languageText.ur, {"statusImageHint":"تصویر منتخب کریں یا کیمرہ استعمال کریں","statusVideoHint":"ویڈیو منتخب کریں","choosePhoto":"براہِ کرم تصویر منتخب کریں۔","chooseVideo":"براہِ کرم ویڈیو منتخب کریں۔","statusFileLimit":"اسٹیٹس فائل 20 MB سے کم ہونی چاہیے۔","writeYourStatus":"اپنا اسٹیٹس لکھیں۔","chooseStatusMedia":"براہِ کرم تصویر یا ویڈیو منتخب کریں۔","sharingStatus":"شیئر کیا جا رہا ہے…","statusPublished":"اسٹیٹس شیئر ہوگیا۔ یہ 24 گھنٹے بعد خود بخود غائب ہوجائے گا۔","statusPublishFailed":"اسٹیٹس شیئر نہیں ہوسکا","unknownError":"نامعلوم خرابی","videoStatusLabel":"ویڈیو اسٹیٹس","statusLabel":"اسٹیٹس","yourStatus":"آپ کا اسٹیٹس","noStatusNow":"ابھی کوئی اسٹیٹس نہیں","startStatusHint":"شروع کرنے کے لیے تصویر، ویڈیو یا پیغام شیئر کریں۔","deleteMyStatus":"🗑 میرا اسٹیٹس حذف کریں","confirmDeleteStatus":"کیا یہ اسٹیٹس حذف کرنا ہے؟","statusDeleteFailed":"اسٹیٹس حذف نہیں ہوسکا","statusDeleted":"اسٹیٹس حذف ہوگیا۔"});
+
+/* Complete language coverage for the refreshed home and status UI. */
+Object.assign(languageText.ml, {
+  languageChanged:"ഭാഷ മാറ്റി.", myStatus:"എന്റെ സ്റ്റാറ്റസ്", viewStatus:"സ്റ്റാറ്റസ് കാണുക",
+  addStatusShort:"സ്റ്റാറ്റസ് ചേർക്കുക", newStatusShort:"പുതിയ സ്റ്റാറ്റസ്", memberStatus:"പുതിയ സ്റ്റാറ്റസ്",
+  emptyHomeStatuses:"പുതിയ സ്റ്റാറ്റസുകൾ ഇവിടെ കാണാം", statusPhotoAlt:"സ്റ്റാറ്റസ് ഫോട്ടോ",
+  close:"അടയ്ക്കുക", statusImageHint:"ഫോട്ടോ തിരഞ്ഞെടുക്കുക അല്ലെങ്കിൽ ക്യാമറ ഉപയോഗിക്കുക"
+});
+Object.assign(languageText.en, {
+  languageChanged:"Language changed.", myStatus:"My status", viewStatus:"View status",
+  addStatusShort:"Add status", newStatusShort:"New status", memberStatus:"New status",
+  emptyHomeStatuses:"New status updates will appear here", statusPhotoAlt:"Status photo",
+  close:"Close", statusImageHint:"Choose a photo or use the camera"
+});
+Object.assign(languageText.ar, {
+  languageChanged:"تم تغيير اللغة.", myStatus:"حالتي", viewStatus:"عرض الحالة",
+  addStatusShort:"إضافة حالة", newStatusShort:"حالة جديدة", memberStatus:"حالة جديدة",
+  emptyHomeStatuses:"ستظهر الحالات الجديدة هنا", statusPhotoAlt:"صورة الحالة",
+  close:"إغلاق", statusImageHint:"اختر صورة أو استخدم الكاميرا"
+});
+Object.assign(languageText.hi, {
+  languageChanged:"भाषा बदल दी गई।", myStatus:"मेरा स्टेटस", viewStatus:"स्टेटस देखें",
+  addStatusShort:"स्टेटस जोड़ें", newStatusShort:"नया स्टेटस", memberStatus:"नया स्टेटस",
+  emptyHomeStatuses:"नए स्टेटस यहाँ दिखाई देंगे", statusPhotoAlt:"स्टेटस फ़ोटो",
+  close:"बंद करें", statusImageHint:"फ़ोटो चुनें या कैमरे का उपयोग करें"
+});
+Object.assign(languageText.ur, {
+  languageChanged:"زبان تبدیل ہوگئی۔", myStatus:"میرا اسٹیٹس", viewStatus:"اسٹیٹس دیکھیں",
+  addStatusShort:"اسٹیٹس شامل کریں", newStatusShort:"نیا اسٹیٹس", memberStatus:"نیا اسٹیٹس",
+  emptyHomeStatuses:"نئے اسٹیٹس یہاں نظر آئیں گے", statusPhotoAlt:"اسٹیٹس تصویر",
+  close:"بند کریں", statusImageHint:"تصویر منتخب کریں یا کیمرہ استعمال کریں"
+});
+
 const betaNoticeText = {
   ml: { title: "🚧 ICHU CHAT പരീക്ഷണ ഘട്ടത്തിലാണ്", body: "ചില സൗകര്യങ്ങൾ ഇപ്പോഴും വികസിപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ്. നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദേശങ്ങളും സ്വാഗതം ചെയ്യുന്നു." },
   en: { title: "🚧 ICHU CHAT is in beta", body: "Some features are still being developed. Your feedback and suggestions are welcome." },
@@ -266,8 +299,8 @@ async function chooseAppLanguage(value) {
   appLanguage = value;
   localStorage.setItem(languageKey(), value);
   applyLanguage();
-  if (me) await loadStatuses();
-  note("Language changed to " + languageNames[value]);
+  if (me) { await Promise.all([loadChats(), loadGroups(), loadStatuses()]); if (activeChat) await loadMessages(); }
+  note(t("languageChanged"));
 }
 function translateMessage(text) {
   const target = appLanguage || "ml";
@@ -1344,7 +1377,7 @@ async function openMemberProfile(profileId) {
     content.innerHTML = '<p class="member-profile-loading">അംഗത്തിന്റെ വിവരങ്ങൾ ലഭ്യമല്ല.</p>';
     return;
   }
-  const name = data.full_name || data.username || "ICHU CHAT അംഗം";
+  const name = data.full_name || data.username || t("memberName");
   const joined = data.created_at ? new Date(data.created_at).toLocaleDateString() : "—";
   const avatar = avatarMarkup(data.avatar_url, name, "member-profile-avatar");
   content.innerHTML = `
@@ -2012,7 +2045,7 @@ async function loadStatuses() {
     const item = { ...status, mediaUrl, person, name };
     loadedStatusesById.set(status.id, item);
     const preview = status.status_type === "image" && mediaUrl
-      ? `<img class="status-thumb" src="${esc(mediaUrl)}" alt="Status photo">`
+      ? `<img class="status-thumb" src="${esc(mediaUrl)}" alt="${esc(t("statusPhotoAlt"))}">`
       : status.status_type === "video"
         ? `<div class="status-video-thumb">▶ <span>${esc(t("videoStatusLabel"))}</span></div>`
         : `<div class="status-text-thumb" style="background:${esc(status.background_color || "#075e54")}">${esc(status.content || t("statusLabel"))}</div>`;
@@ -2039,15 +2072,15 @@ function renderHomeStatusStrip(statusRows, profilesById) {
   const ownProfile = profilesById?.[me?.id] || me || {};
   const ownCard = `<button type="button" class="home-status-own" data-home-add-status>
     <span class="home-status-avatar own">${avatarMarkup(ownProfile.avatar_url, ownProfile.full_name || "You")}<i>${own ? "✓" : "＋"}</i></span>
-    <b>എന്റെ സ്റ്റാറ്റസ്</b><small>${own ? "സ്റ്റാറ്റസ് കാണുക" : "സ്റ്റാറ്റസ് ചേർക്കുക"}</small></button>`;
+    <b>${esc(t("myStatus"))}</b><small>${esc(own ? t("viewStatus") : t("addStatusShort"))}</small></button>`;
   const otherCards = entries.filter(status => status.user_id !== me?.id).map(status => {
     const person = profilesById?.[status.user_id];
     const name = person?.full_name || person?.username || "ICHU CHAT അംഗം";
     return `<button type="button" class="home-status-person" data-view-status="${esc(status.id)}">
       <span class="home-status-avatar">${avatarMarkup(person?.avatar_url, name)}</span>
-      <b>${esc(name)}</b><small>പുതിയ സ്റ്റാറ്റസ്</small></button>`;
+      <b>${esc(name)}</b><small>${esc(t("memberStatus"))}</small></button>`;
   }).join("");
-  strip.innerHTML = ownCard + otherCards + (otherCards ? "" : '<div class="home-status-empty">പുതിയ സ്റ്റാറ്റസുകൾ ഇവിടെ കാണാം</div>');
+  strip.innerHTML = ownCard + otherCards + (otherCards ? "" : '<div class="home-status-empty">${esc(t("emptyHomeStatuses"))}</div>');
 }
 
 async function openStatusViewer(statusId) {
