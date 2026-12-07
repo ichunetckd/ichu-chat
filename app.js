@@ -1467,7 +1467,7 @@ async function refreshSavedContacts() {
   if (window.AndroidContacts) {
     try {
       if (!window.AndroidContacts.hasPermission()) {
-        note("ഫോണിലെ കോൺടാക്ടുകൾ കാണിക്കാൻ Contacts അനുമതി അനുവദിക്കുക.");
+        note("അംഗങ്ങളെ കണ്ടെത്താൻ Contacts അനുമതി അനുവദിക്കുക. നമ്പറുകൾ മാത്രം Supabase-ൽ പരിശോധിക്കും; പേരുകൾ ഫോണിൽ തന്നെയിരിക്കും.");
         window.AndroidContacts.requestPermission();
         return;
       }
@@ -1479,7 +1479,7 @@ async function refreshSavedContacts() {
           '<div class="synced-contacts-empty">ഫോണിൽ പേരും നമ്പറും ഉള്ള കോൺടാക്ടുകൾ കണ്ടെത്തിയില്ല.</div>';
         return;
       }
-      return await syncDeviceContacts(deviceContacts, true);
+      return await syncDeviceContacts(deviceContacts, false);
     } catch (error) {
       return note("ഫോൺ കോൺടാക്ടുകൾ വായിക്കാനായില്ല: " + (error?.message || ""));
     }
