@@ -10,6 +10,13 @@ const SUPABASE_KEY = "sb_publishable_1drJCBu9oa_is9CVrCZXMA_J7M3nCLB";
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
 const $ = id => document.getElementById(id);
+
+// Bind login controls immediately, before the rest of the app initializes.
+// This keeps login usable even if an unrelated feature later fails to initialize.
+$("phone")?.addEventListener("input", event => { loginDraft.phone = event.target.value; });
+$("password")?.addEventListener("input", event => { loginDraft.password = event.target.value; });
+$("loginBtn")?.addEventListener("click", () => login());
+window.__ichuLoginBound = !!$("loginBtn");
 let me = null, activeChat = null, realtime = null, activeChatType = null;
 let statusDraftFile = null;
 let statusDraftMode = 'text';
@@ -3264,10 +3271,6 @@ document.addEventListener("keydown", event => {
   }
 });
 
-$("phone")?.addEventListener("input", event => { loginDraft.phone = event.target.value; });
-$("password")?.addEventListener("input", event => { loginDraft.password = event.target.value; });
-$("loginBtn")?.addEventListener("click", login);
-window.__ichuLoginBound = !!$("loginBtn");
 $("registerBtn")?.addEventListener("click", register);
 $("cancelRegisterBtn")?.addEventListener("click", cancelRegistration);
 $("logoutBtn")?.addEventListener("click", logout);
