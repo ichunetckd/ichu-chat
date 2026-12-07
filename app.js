@@ -334,6 +334,25 @@ async function refreshHome() {
   await Promise.all([loadChats(), loadGroups(), loadStatuses(), loadProfile()]);
 }
 
+window.ichuOnNativeFcmToken = async function(token) {
+  try {
+    if (!me || !token) return;
+    const { error } = await db.from("push_subscriptions").upsert({
+      user_id: me.id,
+      fcm_token: token,
+      device_name: "ICHU CHAT Android APK",
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id,fcm_token" });
+    if (error) throw error;
+    const status = $("pushStatus");
+    if (status) status.textContent = "✅ Android ഫോണിന്റെ Push Notification രജിസ്റ്റർ ചെയ്തു.";
+  } catch (error) {
+    console.warn("Native FCM registration:", error.message);
+    const status = $("pushStatus");
+    if (status) status.textContent = "Android അറിയിപ്പ് രജിസ്ട്രേഷൻ പരാജയപ്പെട്ടു: " + error.message;
+  }
+};
+
 async function showApp() {
   visible("authScreen", !me);
   visible("mainScreen", !!me);
@@ -344,6 +363,7 @@ async function showApp() {
   visible("bottomNav", true);
 
   if (me) {
+    if (window.AndroidPush?.requestToken) window.AndroidPush.requestToken();
     applyLanguage();
     await loadPrivacySettings();
     if ($("welcomeName")) $("welcomeName").textContent =
