@@ -2078,3 +2078,34 @@ main{padding-bottom:88px}
   .messages .message-bubble { padding: 8px 10px 9px; }
   .messages .message-content { font-size: 14px; }
 }
+
+
+/* ICHU CHAT sticker picker and sticker message presentation */
+.sticker-picker {
+  position: absolute;
+  z-index: 45;
+  left: 12px;
+  bottom: 76px;
+  width: min(330px, calc(100% - 24px));
+  max-height: min(360px, 55vh);
+  overflow: auto;
+  padding: 12px;
+  border: 1px solid #dce7ef;
+  border-radius: 18px;
+  background: #fff;
+  box-shadow: 0 14px 38px rgba(15,45,70,.2);
+}
+.sticker-picker.hidden { display:none!important; }
+.sticker-picker-head { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; color:#183e5d; }
+.sticker-picker-head button { width:30px;height:30px;border-radius:50%;background:#f0f5f9;color:#547087;font-size:21px; }
+.sticker-grid { display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px; }
+.sticker-grid button { display:grid;place-items:center;min-width:0;aspect-ratio:1;border:1px solid #e7edf2;border-radius:13px;background:#f8fbfd;font-size:27px; }
+.sticker-grid button:active { background:#e7f2fa;transform:scale(.96); }
+.chat-sticker { display:inline-grid;place-items:center;min-width:78px;min-height:74px;padding:2px;font-size:54px;line-height:1.1; }
+.messages .message:has(.chat-sticker) .message-bubble { padding:6px 9px; background:transparent;border-color:transparent;box-shadow:none; }
+.messages .message:has(.chat-sticker) .message-meta { margin-bottom:2px; }
+@media(max-width:420px) {
+  .sticker-picker { left:8px;bottom:72px;width:min(320px,calc(100% - 16px)); }
+  .sticker-grid { gap:6px; }
+  .sticker-grid button { font-size:25px; }
+}
