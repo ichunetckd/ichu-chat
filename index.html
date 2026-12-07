@@ -415,32 +415,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261207-loginfix2"></script>
-  <script>
-    // Backup login path if the main app script fails before binding the login button.
-    document.addEventListener("DOMContentLoaded", function () {
-      if (window.__ichuLoginBound) return;
-      const button = document.getElementById("loginBtn");
-      if (!button) return;
-      button.addEventListener("click", async function () {
-        const phone = (document.getElementById("phone")?.value || "").replace(/\D/g, "");
-        const password = document.getElementById("password")?.value || "";
-        const message = document.getElementById("authMessage");
-        if (phone.length < 8 || !password) { if (message) message.textContent = "ഫോൺ നമ്പറും പാസ്‌വേഡും നൽകുക."; return; }
-        if (!window.supabase?.createClient) { if (message) message.textContent = "ലോഗിൻ സേവനം ലോഡ് ആയിട്ടില്ല. പേജ് പുതുക്കി വീണ്ടും ശ്രമിക്കുക."; return; }
-        button.disabled = true; button.textContent = "ലോഗിൻ ചെയ്യുന്നു…";
-        if (message) message.textContent = "";
-        try {
-          const client = window.supabase.createClient("https://vgnxiqsyupcqdojbwrlq.supabase.co", "sb_publishable_1drJCBu9oa_is9CVrCZXMA_J7M3nCLB");
-          const { error } = await client.auth.signInWithPassword({ email: phone + "@ichuchat.invalid", password });
-          if (error) throw error;
-          if (message) message.textContent = "ലോഗിൻ വിജയിച്ചു. ആപ്പ് തുറക്കുന്നു…";
-          window.location.reload();
-        } catch (error) { if (message) message.textContent = error?.message || "ലോഗിൻ ചെയ്യാൻ കഴിഞ്ഞില്ല."; }
-        finally { button.disabled = false; button.textContent = "ലോഗിൻ"; }
-      });
-    });
-  </script>
+<script defer src="app.js?v=20261208-loginfix3"></script>
   <script>
     (function () {
       const notice = document.getElementById('betaNotice');
