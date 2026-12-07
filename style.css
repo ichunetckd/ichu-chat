@@ -2294,3 +2294,45 @@ button:focus-visible { outline:3px solid #29cdb1; outline-offset:2px; }
 .call-history-empty{padding:35px 16px;text-align:center;border:1px dashed rgba(117,153,157,.35);border-radius:18px;color:var(--muted,#71838a);background:rgba(117,153,157,.04)}
 .bottom-nav [data-tab="calls"]{font-size:1.05rem}
 @media(max-width:380px){.bottom-nav [data-tab="calls"] span{font-size:.68rem}.call-history-item{padding:12px 10px}}
+
+
+/* ChatGPT quick access - floating side shortcut */
+.chatgpt-side-button {
+  position: fixed;
+  right: max(10px, calc((100vw - var(--app-width)) / 2 + 12px));
+  top: 42%;
+  z-index: 4;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 58px;
+  min-height: 58px;
+  padding: 8px 4px;
+  border: 1px solid #dce8e3;
+  border-radius: 17px;
+  background: #ffffff;
+  color: #075e54;
+  text-decoration: none;
+  box-shadow: 0 4px 16px #102a3324;
+  font-size: 10px;
+  font-weight: 750;
+}
+.chatgpt-side-button:active { transform: scale(.96); }
+.chatgpt-side-mark {
+  display: grid;
+  place-items: center;
+  width: 29px;
+  height: 29px;
+  border-radius: 50%;
+  background: #e8f4ee;
+  color: #075e54;
+  font-size: 25px;
+  line-height: 1;
+}
+@media (min-width: 700px) {
+  .chatgpt-side-button {
+    right: max(18px, calc((100vw - var(--app-width)) / 2 - 70px));
+  }
+}
