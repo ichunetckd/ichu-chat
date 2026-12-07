@@ -2618,6 +2618,7 @@ function setCallStatus(message) {
 }
 function showCallPanel(show) {
   visible("callPanel", show);
+  if (show && $("callPeerName")) $("callPeerName").textContent = $("chatTitle")?.textContent || "ICHU CHAT";
   if (!show) {
     ["callSpeakerBtn","callMicBtn","callCameraBtn"].forEach(id => {
       const button = $(id);
