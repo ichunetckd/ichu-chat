@@ -2336,3 +2336,70 @@ button:focus-visible { outline:3px solid #29cdb1; outline-offset:2px; }
     right: max(18px, calc((100vw - var(--app-width)) / 2 - 70px));
   }
 }
+
+
+/* WhatsApp-inspired mobile home navigation refresh */
+@media (max-width: 699px) {
+  #app { min-height: 100dvh; }
+  #homeScreen { min-height: calc(100dvh - 132px); padding-bottom: 76px; }
+  .quick-actions.whatsapp-tabs { display: none !important; }
+  #bottomNav {
+    display: grid !important;
+    position: fixed;
+    left: 50%;
+    right: auto;
+    bottom: 0;
+    transform: translateX(-50%);
+    width: 100%;
+    max-width: var(--app-width);
+    min-height: 66px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 2px;
+    padding: 7px 8px calc(7px + env(safe-area-inset-bottom));
+    background: #ffffff;
+    border-top: 1px solid #e7ece9;
+    box-shadow: 0 -4px 16px rgba(18, 55, 42, .07);
+    z-index: 6;
+  }
+  #bottomNav button {
+    min-width: 0;
+    min-height: 48px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 3px;
+    padding: 5px 2px;
+    border-radius: 14px;
+    color: #64736e;
+    background: transparent;
+    font-size: 20px;
+    line-height: 1.1;
+    transition: background .18s ease, color .18s ease;
+  }
+  #bottomNav button span {
+    font-size: 11px;
+    font-weight: 600;
+    white-space: nowrap;
+  }
+  #bottomNav button.active {
+    color: #075e54;
+    background: #e7f5ee;
+    font-weight: 800;
+  }
+  #bottomNav button.active span { color: #075e54; }
+  .topbar {
+    min-height: 62px;
+    padding: 8px 15px;
+    background: #075e54;
+    box-shadow: 0 2px 7px rgba(0,0,0,.10);
+  }
+  .brand h2 { font-size: 19px; letter-spacing: .55px; }
+  .header-actions .icon-btn { min-width: 39px; min-height: 39px; }
+  #chatsTab { padding-top: 8px; }
+}
+@media (min-width: 700px) {
+  .quick-actions.whatsapp-tabs { display: grid; }
+  #bottomNav { display: none !important; }
+}
