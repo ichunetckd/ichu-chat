@@ -81,6 +81,7 @@ async function loadChatHeaderAvatar(chatId, type) {
   button.removeAttribute("data-view-photo");
   if (type === "group" || type === "public") {
     const { data: chat } = await db.from("chats").select("*").eq("id", chatId).maybeSingle();
+    if (activeChat !== chatId) return;
     if (chat?.avatar_url) {
       const safeUrl = safeAvatarUrl(chat.avatar_url);
       if (safeUrl) {
@@ -92,11 +93,11 @@ async function loadChatHeaderAvatar(chatId, type) {
     return;
   }
   const { data: rows, error } = await db.from("chat_members").select("user_id").eq("chat_id", chatId);
-  if (error) return;
+  if (activeChat !== chatId || error) return;
   const otherId = (rows || []).map(x => x.user_id).find(id => id !== me.id);
   if (!otherId) return;
   const { data: profile } = await db.from("profiles").select("id,full_name,avatar_url,last_seen,privacy_last_seen").eq("id", otherId).maybeSingle();
-  if (!profile) return;
+  if (activeChat !== chatId || !profile) return;
   const subtitle = $("chatSubtitle");
   if (subtitle) subtitle.textContent = profile.privacy_last_seen === false ? "" : (onlineUserIds.has(otherId)
     ? (appLanguage === "ml" ? "ഓൺലൈൻ" : "Online")
