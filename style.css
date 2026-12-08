@@ -2403,3 +2403,41 @@ button:focus-visible { outline:3px solid #29cdb1; outline-offset:2px; }
   .quick-actions.whatsapp-tabs { display: grid; }
   #bottomNav { display: none !important; }
 }
+
+
+/* ICHU CHAT: keep the composer visible on small Android screens */
+#chatScreen:not(.hidden) {
+  display: flex !important;
+  flex-direction: column !important;
+  height: 100vh;
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+}
+#chatScreen:not(.hidden) > .chat-header,
+#chatScreen:not(.hidden) > .chat-message-search,
+#chatScreen:not(.hidden) > #messageForm {
+  flex: 0 0 auto;
+}
+#chatScreen:not(.hidden) > #messages {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+}
+#chatScreen:not(.hidden) > #messageForm {
+  display: flex !important;
+  position: relative;
+  z-index: 25;
+  width: 100%;
+  min-height: 64px;
+  padding-bottom: calc(10px + env(safe-area-inset-bottom));
+  visibility: visible !important;
+  opacity: 1 !important;
+  background: #ffffff;
+}
+#chatScreen:not(.hidden) > #messageForm #messageInput {
+  display: block !important;
+  min-height: 44px;
+  visibility: visible !important;
+  opacity: 1 !important;
+}
