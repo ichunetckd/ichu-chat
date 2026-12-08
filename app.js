@@ -18,6 +18,7 @@ $("password")?.addEventListener("input", event => { loginDraft.password = event.
 $("loginBtn")?.addEventListener("click", () => login());
 window.__ichuLoginBound = !!$("loginBtn");
 let me = null, activeChat = null, realtime = null, activeChatType = null;
+let chatOpenToken = 0;
 let statusDraftFile = null;
 let statusDraftMode = 'text';
 let statusDraftColor = '#075e54';
@@ -522,6 +523,7 @@ async function login() {
 
 
 async function logout() {
+  chatOpenToken++;
   await updateLastSeen();
   if (lastSeenTimer) clearInterval(lastSeenTimer);
   lastSeenTimer = null;
@@ -639,25 +641,44 @@ async function leaveCommunity() {
 /* OPEN CHAT */
 
 async function openChat(id, title, type) {
+  if (!me || !id) return;
+  const openToken = ++chatOpenToken;
   activeChat = id;
   activeChatType = type;
+
+  // Show the chat immediately. Header/profile lookups must never block the composer.
+  visible("homeScreen", false);
+  visible("bottomNav", false);
+  visible("chatScreen", true);
   visible("groupInfoPanel", false);
+
   if ($("chatTitle")) $("chatTitle").textContent = title || "Chat";
   if ($("chatSubtitle")) $("chatSubtitle").textContent =
     type === "public" ? t("publicCommunity") :
     type === "group" ? t("groupChat") : t("privateChatSubtitle");
-  ["voiceCallBtn","videoCallBtn"].forEach(id => { if ($(id)) $(id).classList.toggle("hidden", type !== "private"); });
+  ["voiceCallBtn","videoCallBtn"].forEach(buttonId => {
+    if ($(buttonId)) $(buttonId).classList.toggle("hidden", type !== "private");
+  });
 
-  await loadChatHeaderAvatar(id, type);
+  const avatar = $("chatHeaderAvatar");
+  if (avatar) {
+    avatar.textContent = type === "group" || type === "public" ? "👥" : "I";
+    avatar.removeAttribute("data-view-photo");
+  }
 
-  visible("homeScreen", false);
-  visible("bottomNav", false);
-  visible("chatScreen", true);
+  // Load the header avatar in the background; it must not delay opening the chat.
+  loadChatHeaderAvatar(id, type).catch(error => {
+    console.warn("Chat header profile:", error?.message || error);
+  });
 
-  if (realtime) await db.removeChannel(realtime);
+  // Remove the previous channel without waiting for network teardown.
+  const previousChannel = realtime;
   realtime = null;
-
-  await loadMessages();
+  if (previousChannel) {
+    db.removeChannel(previousChannel).catch(error => {
+      console.warn("Previous chat channel:", error?.message || error);
+    });
+  }
 
   realtime = db.channel("chat-" + id)
     .on("broadcast", { event: "typing" }, event => {
@@ -666,16 +687,32 @@ async function openChat(id, title, type) {
       if ($("chatSubtitle")) $("chatSubtitle").textContent = payload.is_typing
         ? (appLanguage === "ml" ? "എഴുതിക്കൊണ്ടിരിക്കുന്നു…" : "typing…")
         : (activeChatType === "private" ? " " : t("groupChat"));
-      if (!payload.is_typing && activeChatType === "private") loadChatHeaderAvatar(activeChat, "private");
+      if (!payload.is_typing && activeChatType === "private") {
+        loadChatHeaderAvatar(id, "private").catch(error =>
+          console.warn("Chat header refresh:", error?.message || error)
+        );
+      }
     })
     .on("postgres_changes", {
       event: "*", schema: "public", table: "messages",
       filter: "chat_id=eq." + id
-    }, () => loadMessages())
+    }, () => {
+      if (activeChat === id) loadMessages().catch(error => console.error("Realtime messages:", error));
+    })
     .on("postgres_changes", {
       event: "*", schema: "public", table: "message_receipts"
-    }, () => loadMessages())
+    }, () => {
+      if (activeChat === id) loadMessages().catch(error => console.error("Realtime receipts:", error));
+    })
     .subscribe();
+
+  // Message loading continues after the input box is already visible.
+  loadMessages().catch(error => {
+    console.error("Open chat messages:", error);
+    if (activeChat === id && openToken === chatOpenToken) {
+      note("സന്ദേശങ്ങൾ ലോഡ് ചെയ്യാനായില്ല: " + (error?.message || "Unknown error"));
+    }
+  });
 }
 
 /* MESSAGES */
@@ -3417,9 +3454,12 @@ $("videoCallBtn")?.addEventListener("click", () => startCall("video"));
 $("endCallBtn")?.addEventListener("click", endCall);
 
 $("backBtn")?.addEventListener("click", async () => {
-  if (realtime) await db.removeChannel(realtime);
+  chatOpenToken++;
+  const previousChannel = realtime;
   realtime = null;
+  if (previousChannel) db.removeChannel(previousChannel).catch(error => console.warn("Close chat channel:", error?.message || error));
   activeChat = null;
+  activeChatType = null;
   visible("chatScreen", false);
   visible("homeScreen", true);
   visible("bottomNav", true);
