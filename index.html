@@ -195,9 +195,22 @@
           <div><b data-i18n="announcements">📢 പൊതുവായ അറിയിപ്പുകൾ</b><small data-i18n="announcementsHelp">പ്രധാനപ്പെട്ട വിവരങ്ങളും അറിയിപ്പുകളും പങ്കിടാം.</small></div>
           <div><b data-i18n="memberIdeas">🤝 അംഗങ്ങളുടെ ആശയങ്ങൾ</b><small data-i18n="memberIdeasHelp">മറ്റുള്ളവരുമായി ആശയങ്ങൾ കൈമാറാം.</small></div>
         </div>
+        <div class="community-preferences">
+          <h3>🌐 നിങ്ങളുടെ Global Community തിരഞ്ഞെടുപ്പുകൾ</h3>
+          <p>ഇവ നൽകുന്നത് നിർബന്ധമല്ല. ഒഴിവാക്കിയാലും ലോകമെമ്പാടുമുള്ള എല്ലാവരോടും Global Chat ചെയ്യാം. പിന്നീട് മാറ്റാനും കഴിയും.</p>
+          <div class="community-pref-grid">
+            <label>രാജ്യം<input id="communityCountry" type="text" maxlength="100" placeholder="ഉദാ: India"></label>
+            <label>ഭാഷകൾ<input id="communityLanguage" type="text" maxlength="100" placeholder="ഉദാ: Malayalam, English"></label>
+            <label>സംസ്ഥാനം<input id="communityState" type="text" maxlength="100" placeholder="ഉദാ: Kerala"></label>
+            <label>ജില്ല<input id="communityDistrict" type="text" maxlength="100" placeholder="ഉദാ: Kozhikode"></label>
+            <label>നഗരം / പ്രദേശം<input id="communityCity" type="text" maxlength="100" placeholder="നഗരം അല്ലെങ്കിൽ പ്രദേശം"></label>
+            <label>എനിക്ക് കാണേണ്ട സന്ദേശങ്ങൾ<select id="communityFeed"><option value="all">ലോകമെമ്പാടുമുള്ള എല്ലാം</option><option value="country">എന്റെ രാജ്യത്തെ സന്ദേശങ്ങൾ</option><option value="language">എന്റെ ഭാഷയിലെ സന്ദേശങ്ങൾ</option><option value="region">എന്റെ പ്രദേശത്തെ സന്ദേശങ്ങൾ</option></select></label>
+          </div>
+          <label class="community-location-toggle"><input id="communityShowLocation" type="checkbox"> Community അംഗങ്ങൾക്ക് എന്റെ രാജ്യം / ഭാഷ / പ്രദേശം കാണിക്കാം</label>
+        </div>
         <div class="community-choice">
-          <b data-i18n="communityChoice">ചേരണോ വേണ്ടയോ എന്നത് നിങ്ങളുടെ ഇഷ്ടം</b>
-          <p data-i18n="communityChoiceHelp">Community-യിൽ ചേരാത്തവർക്കും ICHU CHAT-ലെ സ്വകാര്യ ചാറ്റുകളും ഗ്രൂപ്പുകളും പതിവുപോലെ ഉപയോഗിക്കാം.</p>
+          <b data-i18n="communityChoice">എല്ലാവർക്കും തുറന്ന Global Community</b>
+          <p>നിങ്ങളുടെ ഇഷ്ടങ്ങൾ ചേർത്ത് ചേരാം. ഒന്നും നൽകാതെ നേരിട്ട് ലോകമെമ്പാടുമുള്ള ചാറ്റിലും പങ്കെടുക്കാം.</p>
           <button id="joinCommunityBtn" class="primary-btn" data-i18n="joinCommunity">Join Community →</button>
           <button id="communityLaterBtn" class="secondary-btn" data-i18n="backToChats">ഇപ്പോൾ വേണ്ട · Back to Chats</button>
         </div>
@@ -415,7 +428,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261209-community3"></script>
+<script defer src="app.js?v=20261209-globalprefs1"></script>
   <script>
     (function () {
       const notice = document.getElementById('betaNotice');
