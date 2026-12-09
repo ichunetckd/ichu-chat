@@ -19,6 +19,23 @@ $("loginBtn")?.addEventListener("click", () => login());
 window.__ichuLoginBound = !!$("loginBtn");
 let me = null, activeChat = null, realtime = null, activeChatType = null;
 let chatOpenToken = 0;
+
+// Capture chat-row taps before nested name/profile handlers can intercept them.
+// This is the primary navigation path for private chats, groups and community.
+document.addEventListener("click", event => {
+  const row = event.target?.closest?.("[data-open]");
+  if (!row) return;
+  event.preventDefault();
+  event.stopImmediatePropagation();
+  if (!me) {
+    note("ചാറ്റ് തുറക്കാൻ ആദ്യം ലോഗിൻ ചെയ്യുക.");
+    return;
+  }
+  openChat(row.dataset.open, row.dataset.title, row.dataset.type).catch(error => {
+    console.error("Chat open failed:", error);
+    note("ചാറ്റ് തുറക്കാനായില്ല: " + (error?.message || "വീണ്ടും ശ്രമിക്കുക"));
+  });
+}, true);
 let statusDraftFile = null;
 let statusDraftMode = 'text';
 let statusDraftColor = '#075e54';
@@ -3312,7 +3329,13 @@ document.addEventListener("keydown", event => {
   }
   if ((event.key === "Enter" || event.key === " ") && event.target?.matches?.("[data-member-profile]")) {
     event.preventDefault();
-    openMemberProfile(event.target.dataset.memberProfile);
+    const chatRow = event.target.closest("[data-open]");
+    if (chatRow && me) {
+      openChat(chatRow.dataset.open, chatRow.dataset.title, chatRow.dataset.type)
+        .catch(error => note("ചാറ്റ് തുറക്കാനായില്ല: " + (error?.message || "വീണ്ടും ശ്രമിക്കുക")));
+    } else {
+      openMemberProfile(event.target.dataset.memberProfile);
+    }
   }
 });
 
