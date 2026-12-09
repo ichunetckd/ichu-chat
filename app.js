@@ -202,7 +202,9 @@ async function startPresence() {
     .on("presence", { event: "sync" }, () => {
       const state = onlineChannel?.presenceState?.() || {};
       onlineUserIds = new Set(Object.keys(state));
-      if (me && $("chatList")) loadChats();
+      // Presence changes are frequent. Update only the visible online dots;
+      // do not re-query every chat and latest message on each sync event.
+      if (me && $("chatList")) updateChatPresenceIndicators();
       if (me && activeChat && activeChatType === "private") loadChatHeaderAvatar(activeChat, "private");
     })
     .subscribe(async status => {
@@ -1620,6 +1622,24 @@ async function openMemberProfile(profileId) {
     </div>`;
 }
 
+function updateChatPresenceIndicators() {
+  document.querySelectorAll(".chat-list-row[data-member-id]").forEach(row => {
+    const memberId = row.dataset.memberId;
+    const avatarWrap = row.querySelector(".chat-avatar-wrap");
+    if (!avatarWrap || !memberId) return;
+    const dot = avatarWrap.querySelector(".online-dot");
+    const isOnline = onlineUserIds.has(memberId);
+    if (isOnline && !dot) {
+      const indicator = document.createElement("i");
+      indicator.className = "online-dot";
+      indicator.setAttribute("aria-label", "Online");
+      avatarWrap.appendChild(indicator);
+    } else if (!isOnline && dot) {
+      dot.remove();
+    }
+  });
+}
+
 async function loadChats() {
   if (!me) return;
   const box = $("chatList");
@@ -1662,7 +1682,7 @@ async function loadChats() {
       ? (latest.sender_id === me.id ? t("you") + ": " : "") + latest.content
       : t("privateChatSubtitle");
     const isOnline = !!person?.id && onlineUserIds.has(person.id);
-    return `<button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private">
+    return `<button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private" data-member-id="${esc(person?.id || "")}">
       <span class="chat-avatar-wrap">${avatarMarkup(person?.avatar_url, title)}${isOnline ? '<i class="online-dot" aria-label="Online"></i>' : ''}</span>
       <span class="chat-list-copy">
         <span class="chat-list-top"><span class="chat-list-name" data-member-profile="${esc(person?.id || "")}" role="button" tabindex="0" aria-label="View member profile">${esc(title)}</span><time class="chat-list-time">${esc(formatChatTime(latest?.created_at))}</time></span>
