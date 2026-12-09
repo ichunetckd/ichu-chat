@@ -664,11 +664,41 @@ async function openChat(id, title, type) {
   activeChat = id;
   activeChatType = type;
 
-  // Show the chat immediately. Header/profile lookups must never block the composer.
+  // Force the chat layer and composer visible on mobile browsers/WebViews.
+  // Do not depend on inherited layout rules or a delayed stylesheet repaint.
+  visible("mainScreen", true);
   visible("homeScreen", false);
   visible("bottomNav", false);
   visible("chatScreen", true);
   visible("groupInfoPanel", false);
+  const chatLayer = $("chatScreen");
+  if (chatLayer) {
+    chatLayer.classList.remove("hidden");
+    chatLayer.style.setProperty("display", "flex", "important");
+    chatLayer.style.setProperty("position", "fixed", "important");
+    chatLayer.style.setProperty("inset", "0", "important");
+    chatLayer.style.setProperty("z-index", "9999", "important");
+    chatLayer.style.setProperty("width", "100%", "important");
+    chatLayer.style.setProperty("height", "100dvh", "important");
+    chatLayer.style.setProperty("flex-direction", "column", "important");
+    chatLayer.style.setProperty("visibility", "visible", "important");
+    chatLayer.style.setProperty("opacity", "1", "important");
+  }
+  const messageList = $("messages");
+  if (messageList) {
+    messageList.style.setProperty("display", "flex", "important");
+    messageList.style.setProperty("flex", "1 1 auto", "important");
+    messageList.style.setProperty("min-height", "0", "important");
+    messageList.style.setProperty("overflow-y", "auto", "important");
+  }
+  const composer = $("messageForm");
+  if (composer) {
+    composer.style.setProperty("display", "flex", "important");
+    composer.style.setProperty("flex", "0 0 auto", "important");
+    composer.style.setProperty("visibility", "visible", "important");
+    composer.style.setProperty("opacity", "1", "important");
+    composer.style.setProperty("z-index", "10000", "important");
+  }
 
   if ($("chatTitle")) $("chatTitle").textContent = title || "Chat";
   if ($("chatSubtitle")) $("chatSubtitle").textContent =
