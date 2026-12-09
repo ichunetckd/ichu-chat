@@ -204,6 +204,7 @@
             <label>സംസ്ഥാനം<input id="communityState" type="text" maxlength="100" placeholder="ഉദാ: Kerala"></label>
             <label>ജില്ല<input id="communityDistrict" type="text" maxlength="100" placeholder="ഉദാ: Kozhikode"></label>
             <label>നഗരം / പ്രദേശം<input id="communityCity" type="text" maxlength="100" placeholder="നഗരം അല്ലെങ്കിൽ പ്രദേശം"></label>
+            <label>എനിക്ക് കാണേണ്ട സന്ദേശങ്ങൾ<select id="communityFeed"><option value="all">എല്ലാ Global സന്ദേശങ്ങളും</option><option value="country">Global + എന്റെ രാജ്യത്തെ സന്ദേശങ്ങൾ</option><option value="language">Global + എന്റെ ഭാഷയിലെ സന്ദേശങ്ങൾ</option><option value="region">Global + എന്റെ പ്രദേശത്തെ സന്ദേശങ്ങൾ</option></select></label>
           </div>
           <label class="community-location-toggle"><input id="communityShowLocation" type="checkbox"> Community അംഗങ്ങൾക്ക് എന്റെ രാജ്യം / ഭാഷ / പ്രദേശം കാണിക്കാം</label>
         </div>
@@ -388,7 +389,7 @@
           <button type="button" data-attach-action="contact">👤 <span>Contact</span></button>
         </div>
         <div id="communityAudienceControls" class="community-audience hidden">
-          <label for="communityAudienceType">ഈ സന്ദേശം ആരെല്ലാം കാണണം?</label>
+          <label for="communityAudienceType">ഈ ടെക്സ്റ്റ് സന്ദേശം ആരെല്ലാം കാണണം?</label>
           <div class="community-audience-row">
             <select id="communityAudienceType">
               <option value="all">🌍 ലോകമെമ്പാടുമുള്ള എല്ലാവരും</option>
@@ -442,7 +443,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261209-globalprefs3"></script>
+<script defer src="app.js?v=20261209-globalprefs4"></script>
   <script>
     (function () {
       const notice = document.getElementById('betaNotice');
