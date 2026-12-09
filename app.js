@@ -19,6 +19,7 @@ $("loginBtn")?.addEventListener("click", () => login());
 window.__ichuLoginBound = !!$("loginBtn");
 let me = null, activeChat = null, realtime = null, activeChatType = null;
 let activeChatPeerProfile = null;
+let activeChatCanModerate = false;
 let chatOpenToken = 0;
 let messageLoadToken = 0;
 
@@ -692,6 +693,7 @@ async function openChat(id, title, type) {
   activeChat = id;
   activeChatType = type;
   activeChatPeerProfile = null;
+  activeChatCanModerate = false;
 
   // Force the chat layer and composer visible on mobile browsers/WebViews.
   // Do not depend on inherited layout rules or a delayed stylesheet repaint.
@@ -782,6 +784,17 @@ async function openChat(id, title, type) {
       if (activeChat === id) loadMessages().catch(error => console.error("Realtime receipts:", error));
     })
     .subscribe();
+
+  if (type === "public") {
+    try {
+      const { data: community } = await db.from("chats").select("created_by").eq("id", id).maybeSingle();
+      activeChatCanModerate = community?.created_by === me.id;
+      if (!activeChatCanModerate) {
+        const { data: moderator } = await db.from("community_moderators").select("user_id").eq("chat_id", id).eq("user_id", me.id).maybeSingle();
+        activeChatCanModerate = !!moderator;
+      }
+    } catch (error) { console.warn("Community moderation role:", error?.message || error); }
+  }
 
   // Message loading continues after the input box is already visible.
   loadMessages().catch(error => {
@@ -992,8 +1005,18 @@ async function loadMessages() {
         body = '<div class="ichu-shared-contact">👤 <span><b>' + esc(contact.name || "Contact") + '</b><small>' + esc(contact.phone || "") + '</small></span><a href="tel:' + esc(String(contact.phone || "").replace(/[^+0-9]/g, "")) + '">Call</a></div>';
       } catch (_) { body = '<span class="voice-unavailable">Contact unavailable</span>'; }
     }
-    if (m.message_type === "text") {
+    const isCommunityPending = activeChatType === "public" && m.moderation_status !== "approved";
+    if (isCommunityPending && !activeChatCanModerate) {
+      body = m.moderation_status === "rejected"
+        ? '<span class="community-moderation-state">ഈ സന്ദേശം അഡ്മിൻ അംഗീകരിച്ചില്ല.</span>'
+        : '<span class="community-moderation-state">⏳ പരിശോധനയ്ക്ക് കാത്തിരിക്കുന്നു. അംഗീകരിച്ചാൽ മറ്റുള്ളവർക്ക് കാണാം.</span>';
+    }
+    if (m.message_type === "text" && !isCommunityPending) {
       tools = `<button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>`;
+    }
+    if (isCommunityPending && activeChatCanModerate && m.moderation_status === "pending") {
+      tools += `<button type="button" data-community-approve="${m.id}">✓ അംഗീകരിക്കുക</button>`;
+      tools += `<button type="button" data-community-reject="${m.id}">✕ തടയുക</button>`;
     }
     tools += `<button type="button" data-react="${m.id}">❤️</button>`;
     tools += `<button type="button" data-reply="${m.id}">↩ Reply</button>`;
@@ -1049,6 +1072,21 @@ async function loadMessages() {
   box.innerHTML = rendered.join("");
   box.scrollTop = box.scrollHeight;
   filterChatMessages();
+}
+
+async function moderateCommunityMessage(messageId, decision) {
+  if (!activeChatCanModerate || activeChatType !== "public" || !activeChat || !messageId) return;
+  const status = decision === "approve" ? "approved" : "rejected";
+  const { error } = await db.from("messages").update({
+    moderation_status: status,
+    moderation_reason: status === "approved" ? null : "Rejected by community moderator",
+    moderated_at: new Date().toISOString(),
+    moderated_by: me.id,
+    moderation_source: "community_moderator"
+  }).eq("id", messageId).eq("chat_id", activeChat);
+  if (error) return note("മോഡറേഷൻ പൂർത്തിയാക്കാനായില്ല: " + error.message);
+  await loadMessages();
+  note(status === "approved" ? "സന്ദേശം അംഗീകരിച്ചു." : "സന്ദേശം തടഞ്ഞു.");
 }
 
 function filterChatMessages() {
@@ -1459,7 +1497,7 @@ async function uploadChatAttachment(file) {
   if ($("chatFileInput")) $("chatFileInput").value = "";
   if (activeChat === chatId) await loadMessages();
   clearReplyTarget();
-  note("ഫയൽ അയച്ചു.");
+  note(activeChatType === "public" ? "ഫയൽ പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ചാൽ കമ്മ്യൂണിറ്റിയിൽ കാണാം." : "ഫയൽ അയച്ചു.");
 }
 
 /* VOICE MESSAGES */
@@ -3422,6 +3460,11 @@ document.addEventListener("click", async e => {
 
   const replyButton = e.target.closest("[data-reply]");
   if (replyButton) return setReplyTarget(replyButton.dataset.reply);
+
+  const approveButton = e.target.closest("[data-community-approve]");
+  if (approveButton) return moderateCommunityMessage(approveButton.dataset.communityApprove, "approve");
+  const rejectButton = e.target.closest("[data-community-reject]");
+  if (rejectButton) return moderateCommunityMessage(rejectButton.dataset.communityReject, "reject");
 
   const editButton = e.target.closest("[data-edit-message]");
   if (editButton) return editOwnMessage(editButton.dataset.editMessage);
