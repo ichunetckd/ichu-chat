@@ -19,6 +19,7 @@ $("loginBtn")?.addEventListener("click", () => login());
 window.__ichuLoginBound = !!$("loginBtn");
 let me = null, activeChat = null, realtime = null, activeChatType = null;
 let chatOpenToken = 0;
+let messageLoadToken = 0;
 
 // Capture chat-row taps before nested name/profile handlers can intercept them.
 // This is the primary navigation path for private chats, groups and community.
@@ -793,14 +794,23 @@ async function linkifyMessageText(value) {
 }
 
 async function loadMessages() {
-  if (!activeChat) return;
+  if (!activeChat || !me) return;
 
-  const { data, error } = await db.from("messages")
-    .select("*").eq("chat_id", activeChat)
-    .order("created_at", { ascending: true }).limit(200);
+  // Ignore stale requests when the user switches chats or Realtime fires rapidly.
+  const loadToken = ++messageLoadToken;
+  const chatId = activeChat;
+  const { data: recentRows, error } = await db.from("messages")
+    .select("*").eq("chat_id", chatId)
+    .order("created_at", { ascending: false }).limit(200);
 
-  if (error) return note(error.message);
+  if (error) {
+    if (activeChat === chatId && loadToken === messageLoadToken) note(error.message);
+    return;
+  }
+  if (activeChat !== chatId || loadToken !== messageLoadToken) return;
 
+  // Fetch the newest 200 messages, then display them oldest-to-newest.
+  const data = (recentRows || []).reverse();
   const box = $("messages");
   if (!box) return;
 
@@ -997,6 +1007,7 @@ async function loadMessages() {
         </details>
       </div></div>`;
   }));
+  if (activeChat !== chatId || loadToken !== messageLoadToken) return;
   box.innerHTML = rendered.join("");
   box.scrollTop = box.scrollHeight;
   filterChatMessages();
@@ -2646,6 +2657,7 @@ async function removeMyMembership(chatId) {
 
 /* FREE PEER-TO-PEER VOICE / VIDEO CALLS */
 let callSignalsChannel = null;
+let callSignalsStatus = "CLOSED";
 let callSignalPollTimer = null;
 let callSignalPollBusy = false;
 let callPC = null;
@@ -2860,11 +2872,18 @@ async function waitForIceGatheringComplete(pc, timeoutMs = 10000) {
 
 async function setupCallPeer() {
   // Retrieve short-lived TURN credentials from our secured Supabase Edge Function.
+  const sessionResult = await db.auth.getSession();
+  const accessToken = sessionResult.data?.session?.access_token;
+  if (!accessToken) throw new Error("കോൾ ചെയ്യാൻ വീണ്ടും ലോഗിൻ ചെയ്യുക.");
+
   const turnResponse = await fetch(
     SUPABASE_URL + "/functions/v1/metered-ice",
     {
       method: "GET",
-      headers: { "apikey": SUPABASE_KEY },
+      headers: {
+        "apikey": SUPABASE_KEY,
+        "Authorization": "Bearer " + accessToken
+      },
       cache: "no-store"
     }
   );
@@ -3220,6 +3239,7 @@ async function startCallSignals() {
       note("കോൾ സിഗ്നൽ പിശക്: " + error.message);
     }))
     .subscribe(status => {
+      callSignalsStatus = status;
       if (status === "CHANNEL_ERROR" || status === "TIMED_OUT") {
         console.warn("Call Realtime status:", status);
       }
@@ -3227,9 +3247,14 @@ async function startCallSignals() {
 
   // Realtime is the fast path. A short polling fallback recovers events if
   // the WebView websocket sleeps or briefly disconnects.
+  // Realtime is the normal fast path. Poll only as a fallback, or while a call
+  // is active to recover missed answer/ICE/end events on sleeping WebViews.
   callSignalPollTimer = setInterval(() => {
-    if (document.visibilityState !== "hidden" || currentCall) pollPendingCallOffers();
-  }, 1200);
+    if ((document.visibilityState !== "hidden" || currentCall)
+        && (callSignalsStatus !== "SUBSCRIBED" || currentCall)) {
+      pollPendingCallOffers();
+    }
+  }, 2500);
   // Run one immediate check after the subscription is established.
   await pollPendingCallOffers();
 }
