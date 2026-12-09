@@ -2948,3 +2948,23 @@ main {padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 @media (max-width: 700px) {
   .quick-actions.whatsapp-tabs { display: none !important; }
 }
+
+
+/* Community moderation review */
+.community-moderation-state {
+  display: inline-flex;
+  align-items: center;
+  padding: 8px 10px;
+  border: 1px solid rgba(180, 120, 20, .25);
+  border-radius: 10px;
+  background: rgba(255, 190, 70, .12);
+  color: var(--text-color, #46546a);
+  font-size: .84rem;
+  line-height: 1.45;
+}
+.message-tools [data-community-approve],
+.message-tools [data-community-reject] {
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-weight: 650;
+}
