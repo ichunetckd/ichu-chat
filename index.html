@@ -387,6 +387,21 @@
           <button type="button" data-attach-action="document">📄 <span>Document</span></button>
           <button type="button" data-attach-action="contact">👤 <span>Contact</span></button>
         </div>
+        <div id="communityAudienceControls" class="community-audience hidden">
+          <label for="communityAudienceType">ഈ സന്ദേശം ആരെല്ലാം കാണണം?</label>
+          <div class="community-audience-row">
+            <select id="communityAudienceType">
+              <option value="all">🌍 ലോകമെമ്പാടുമുള്ള എല്ലാവരും</option>
+              <option value="country">രാജ്യം</option>
+              <option value="language">ഭാഷ</option>
+              <option value="state">സംസ്ഥാനം</option>
+              <option value="district">ജില്ല</option>
+              <option value="city">നഗരം / പ്രദേശം</option>
+            </select>
+            <input id="communityAudienceValue" type="text" maxlength="100" placeholder="ലക്ഷ്യ രാജ്യം / ഭാഷ / സ്ഥലം" class="hidden">
+          </div>
+          <small>തിരഞ്ഞെടുത്ത വിഭാഗത്തിലുള്ള അംഗങ്ങൾക്കു മാത്രമേ ഈ സന്ദേശം കാണൂ. പഴയ സന്ദേശങ്ങളും Global Chat-ഉം തുടരും.</small>
+        </div>
         <form id="messageForm" class="message-form">
           <input id="chatFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,text/csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden>
           <button id="attachFileBtn" class="attach-file-btn" type="button" aria-label="Attach photo, video or document" title="ഫോട്ടോ / വീഡിയോ / ഡോക്യുമെന്റ് അയയ്ക്കുക">📎</button>
@@ -427,7 +442,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261209-globalprefs2"></script>
+<script defer src="app.js?v=20261209-globalprefs3"></script>
   <script>
     (function () {
       const notice = document.getElementById('betaNotice');
