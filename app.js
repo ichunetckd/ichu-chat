@@ -2849,9 +2849,9 @@ document.addEventListener("click", event => {
   }
 });
 
-async function sendCallSignal(receiverId, callId, signalType, payload = null) {
+async function sendCallSignal(receiverId, callId, signalType, payload = null, chatIdOverride = null) {
   const { error } = await db.from("call_signals").insert({
-    chat_id: currentCall?.chatId || activeChat,
+    chat_id: chatIdOverride || currentCall?.chatId || activeChat,
     call_id: callId,
     sender_id: me.id,
     receiver_id: receiverId,
@@ -3131,11 +3131,12 @@ async function handleCallSignal(row) {
       handledIncomingCallIds.delete(handledIncomingCallIds.values().next().value);
     }
     if (currentCall) {
+      // Reject the second incoming call without touching the already active call.
       try {
-        currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id };
-        await sendCallSignal(row.sender_id, row.call_id, "busy");
-      } catch (_) {}
-      currentCall = null;
+        await sendCallSignal(row.sender_id, row.call_id, "busy", null, row.chat_id);
+      } catch (error) {
+        console.warn("Busy call response:", error?.message || error);
+      }
       return;
     }
     activeChat = row.chat_id;
