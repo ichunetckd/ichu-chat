@@ -1114,6 +1114,7 @@ async function sendMessage(e) {
 
   if (!content || !activeChat) return;
 
+  const chatTypeAtSend = activeChatType;
   const replyId = replyToMessage?.chat_id === activeChat ? replyToMessage.id : null;
   const { error } = await db.from("messages").insert({
     chat_id: activeChat,
@@ -1130,6 +1131,7 @@ async function sendMessage(e) {
   input.value = "";
   clearReplyTarget();
   await loadMessages();
+  if (chatTypeAtSend === "public") note("സന്ദേശം പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ചാൽ കമ്മ്യൂണിറ്റിയിൽ കാണാം.");
 }
 
 function clearReplyTarget() {
