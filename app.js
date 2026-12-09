@@ -576,17 +576,34 @@ async function logout() {
 
 async function getCommunityChat() {
   const { data, error } = await db.from("chats")
-    .select("*").eq("chat_type", "public").limit(1).maybeSingle();
+    .select("*").eq("chat_type", "community").limit(1).maybeSingle();
   if (error) throw error;
   if (data) return data;
 
   const { data: created, error: createError } = await db.from("chats")
     .insert({
-      chat_type: "public",
+      chat_type: "community",
       title: "ICHU COMMUNITY",
       created_by: me.id
     }).select().single();
   if (createError) throw createError;
+
+  const { error: settingsError } = await db.from("community_settings").insert({
+    chat_id: created.id,
+    description: "A global multilingual community for ICHU CHAT members.",
+    country_code: "GLOBAL",
+    country_name: "Global",
+    language_code: "multi",
+    language_name: "Multiple languages",
+    topic: "general",
+    visibility: "public",
+    join_mode: "open",
+    posting_mode: "members"
+  });
+  if (settingsError) {
+    await db.from("chats").delete().eq("id", created.id);
+    throw settingsError;
+  }
   return created;
 }
 
