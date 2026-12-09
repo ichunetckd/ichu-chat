@@ -777,7 +777,7 @@ async function openChat(id, title, type) {
 
 /* MESSAGES */
 
-async function linkifyMessageText(value) {
+function linkifyMessageText(value) {
   const raw = String(value ?? "");
   const pattern = /https?:\/\/[^\s]+|www\.[^\s]+/gi;
   let output = "";
