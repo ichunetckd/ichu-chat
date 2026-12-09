@@ -18,6 +18,7 @@ $("password")?.addEventListener("input", event => { loginDraft.password = event.
 $("loginBtn")?.addEventListener("click", () => login());
 window.__ichuLoginBound = !!$("loginBtn");
 let me = null, activeChat = null, realtime = null, activeChatType = null;
+let activeChatPeerProfile = null;
 let chatOpenToken = 0;
 let messageLoadToken = 0;
 
@@ -95,6 +96,7 @@ function closePhoto() {
 async function loadChatHeaderAvatar(chatId, type) {
   const button = $("chatHeaderAvatar");
   if (!button) return;
+  if (type === "private") activeChatPeerProfile = null;
   button.innerHTML = type === "group" || type === "public" ? "👥" : "I";
   button.removeAttribute("data-view-photo");
   if (type === "group" || type === "public") {
@@ -116,6 +118,11 @@ async function loadChatHeaderAvatar(chatId, type) {
   if (!otherId) return;
   const { data: profile } = await db.from("profiles").select("id,full_name,avatar_url,last_seen,privacy_last_seen").eq("id", otherId).maybeSingle();
   if (activeChat !== chatId || !profile) return;
+  activeChatPeerProfile = {
+    id: otherId,
+    last_seen: profile.last_seen,
+    privacy_last_seen: profile.privacy_last_seen
+  };
   const subtitle = $("chatSubtitle");
   if (subtitle) subtitle.textContent = profile.privacy_last_seen === false ? "" : (onlineUserIds.has(otherId)
     ? (appLanguage === "ml" ? "ഓൺലൈൻ" : "Online")
@@ -205,7 +212,7 @@ async function startPresence() {
       // Presence changes are frequent. Update only the visible online dots;
       // do not re-query every chat and latest message on each sync event.
       if (me && $("chatList")) updateChatPresenceIndicators();
-      if (me && activeChat && activeChatType === "private") loadChatHeaderAvatar(activeChat, "private");
+      if (me && activeChat && activeChatType === "private") updateActiveChatPresence();
     })
     .subscribe(async status => {
       if (status === "SUBSCRIBED" && onlineChannel) {
@@ -652,6 +659,7 @@ async function leaveCommunity() {
   realtime = null;
   activeChat = null;
   activeChatType = null;
+  activeChatPeerProfile = null;
   visible("chatScreen", false);
   visible("homeScreen", true);
   visible("bottomNav", true);
@@ -666,6 +674,7 @@ async function openChat(id, title, type) {
   const openToken = ++chatOpenToken;
   activeChat = id;
   activeChatType = type;
+  activeChatPeerProfile = null;
 
   // Force the chat layer and composer visible on mobile browsers/WebViews.
   // Do not depend on inherited layout rules or a delayed stylesheet repaint.
@@ -1620,6 +1629,16 @@ async function openMemberProfile(profileId) {
       <div><small>യൂസർനെയിം</small><b>${esc(data.username || "ലഭ്യമല്ല")}</b></div>
       <div><small>അംഗമായ തീയതി</small><b>${esc(joined)}</b></div>
     </div>`;
+}
+
+function updateActiveChatPresence() {
+  const profile = activeChatPeerProfile;
+  if (!profile || !activeChat || activeChatType !== "private") return;
+  const subtitle = $("chatSubtitle");
+  if (!subtitle) return;
+  subtitle.textContent = profile.privacy_last_seen === false ? "" : (onlineUserIds.has(profile.id)
+    ? (appLanguage === "ml" ? "ഓൺലൈൻ" : "Online")
+    : formatLastSeen(profile.last_seen));
 }
 
 function updateChatPresenceIndicators() {
