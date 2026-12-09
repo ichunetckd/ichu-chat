@@ -814,66 +814,76 @@ async function loadMessages() {
   const box = $("messages");
   if (!box) return;
 
-  const messageIds = (data || []).map(m => m.id);
-  let reactionRows = [];
-  if (messageIds.length) {
-    const { data: reactions, error: reactionError } = await db.from("message_reactions").select("message_id,user_id,reaction").in("message_id", messageIds);
-    if (reactionError) console.warn("Message reactions:", reactionError.message);
-    reactionRows = reactions || [];
-  }
-  const reactionsByMessage = {};
-  reactionRows.forEach(row => { (reactionsByMessage[row.message_id] ||= []).push(row); });
-  const senderIds = [...new Set((data || []).map(m => m.sender_id))];
-  const { data: senders, error: senderError } = senderIds.length
-    ? await db.from("profiles").select("id,full_name,avatar_url").in("id", senderIds)
-    : { data: [], error: null };
-  if (senderError) return note(senderError.message);
-  const bySender = Object.fromEntries((senders || []).map(p => [p.id, p]));
   const messageRows = data || [];
-  visibleMessagesById = new Map(messageRows.map(message => [message.id, message]));
+  const messageIds = messageRows.map(m => m.id);
+  const senderIds = [...new Set(messageRows.map(m => m.sender_id))];
   const incomingIds = messageRows.filter(m => m.sender_id !== me.id).map(m => m.id);
   const sentIds = messageRows.filter(m => m.sender_id === me.id).map(m => m.id);
-  let readCounts = {};
-  let deliveredCounts = {};
 
-  if (incomingIds.length) {
-    const { data: ownReceipts, error: ownReceiptError } = await db.from("message_receipts")
-      .select("message_id,status").eq("user_id", me.id).in("message_id", incomingIds);
-    if (!ownReceiptError) {
-      const receiptByMessage = new Map((ownReceipts || []).map(r => [r.message_id, r.status]));
-      const pendingDelivered = incomingIds.filter(id => !receiptByMessage.has(id)).map(message_id => ({
-        message_id, user_id: me.id, status: "delivered", updated_at: new Date().toISOString()
-      }));
-      if (pendingDelivered.length) {
-        const { error: deliveredError } = await db.from("message_receipts")
-          .upsert(pendingDelivered, { onConflict: "message_id,user_id" });
-        if (deliveredError) console.warn("Delivered receipt update:", deliveredError.message);
-      }
+  // Fetch reactions, sender profiles and both receipt sets together to reduce
+  // serial network round-trips on mobile connections.
+  const emptyResult = { data: [], error: null };
+  const [reactionResult, senderResult, ownReceiptResult, sentReceiptResult] = await Promise.all([
+    messageIds.length
+      ? db.from("message_reactions").select("message_id,user_id,reaction").in("message_id", messageIds)
+      : Promise.resolve(emptyResult),
+    senderIds.length
+      ? db.from("profiles").select("id,full_name,avatar_url").in("id", senderIds)
+      : Promise.resolve(emptyResult),
+    incomingIds.length
+      ? db.from("message_receipts").select("message_id,status").eq("user_id", me.id).in("message_id", incomingIds)
+      : Promise.resolve(emptyResult),
+    sentIds.length
+      ? db.from("message_receipts").select("message_id,user_id,status").in("message_id", sentIds)
+      : Promise.resolve(emptyResult)
+  ]);
 
-      if (privacyPrefs.readReceipts) {
-        const pendingRead = incomingIds.filter(id => receiptByMessage.get(id) !== "read").map(message_id => ({
-          message_id, user_id: me.id, status: "read", updated_at: new Date().toISOString()
-        }));
-        if (pendingRead.length) {
-          const { error: markReadError } = await db.from("message_receipts")
-            .upsert(pendingRead, { onConflict: "message_id,user_id" });
-          if (markReadError) console.warn("Read receipt update:", markReadError.message);
-        }
+  if (activeChat !== chatId || loadToken !== messageLoadToken) return;
+
+  if (reactionResult.error) console.warn("Message reactions:", reactionResult.error.message);
+  const reactionsByMessage = {};
+  (reactionResult.data || []).forEach(row => {
+    (reactionsByMessage[row.message_id] ||= []).push(row);
+  });
+
+  if (senderResult.error) return note(senderResult.error.message);
+  const bySender = Object.fromEntries((senderResult.data || []).map(p => [p.id, p]));
+  visibleMessagesById = new Map(messageRows.map(message => [message.id, message]));
+
+  const readCounts = {};
+  const deliveredCounts = {};
+  if (ownReceiptResult.error) {
+    console.warn("Receipt lookup:", ownReceiptResult.error.message);
+  } else if (incomingIds.length) {
+    const receiptByMessage = new Map((ownReceiptResult.data || []).map(r => [r.message_id, r.status]));
+    const receiptUpdates = incomingIds.flatMap(message_id => {
+      const current = receiptByMessage.get(message_id);
+      if (privacyPrefs.readReceipts && current !== "read") {
+        return [{ message_id, user_id: me.id, status: "read", updated_at: new Date().toISOString() }];
       }
-    } else console.warn("Receipt lookup:", ownReceiptError.message);
+      if (!current) {
+        return [{ message_id, user_id: me.id, status: "delivered", updated_at: new Date().toISOString() }];
+      }
+      return [];
+    });
+    if (receiptUpdates.length) {
+      db.from("message_receipts").upsert(receiptUpdates, { onConflict: "message_id,user_id" })
+        .then(({ error: receiptUpdateError }) => {
+          if (receiptUpdateError) console.warn("Receipt update:", receiptUpdateError.message);
+        })
+        .catch(error => console.warn("Receipt update:", error?.message || error));
+    }
   }
 
-  if (sentIds.length) {
-    const { data: receipts, error: receiptError } = await db.from("message_receipts")
-      .select("message_id,user_id,status").in("message_id", sentIds);
-    if (!receiptError) {
-      for (const receipt of receipts || []) {
-        deliveredCounts[receipt.message_id] = (deliveredCounts[receipt.message_id] || 0) + 1;
-        if (receipt.status === "read") {
-          readCounts[receipt.message_id] = (readCounts[receipt.message_id] || 0) + 1;
-        }
+  if (sentReceiptResult.error) {
+    console.warn("Receipt display:", sentReceiptResult.error.message);
+  } else {
+    for (const receipt of sentReceiptResult.data || []) {
+      deliveredCounts[receipt.message_id] = (deliveredCounts[receipt.message_id] || 0) + 1;
+      if (receipt.status === "read") {
+        readCounts[receipt.message_id] = (readCounts[receipt.message_id] || 0) + 1;
       }
-    } else console.warn("Receipt display:", receiptError.message);
+    }
   }
 
   const rendered = await Promise.all((data || []).map(async m => {
