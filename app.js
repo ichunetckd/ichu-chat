@@ -618,7 +618,8 @@ async function loadCommunityPreferences() {
     communityLanguage: data?.language_name || "",
     communityState: data?.state_name || "",
     communityDistrict: data?.district_name || "",
-    communityCity: data?.city_name || ""
+    communityCity: data?.city_name || "",
+    communityFeed: data?.preferred_feed || "all"
   };
   Object.entries(fields).forEach(([id, value]) => { if ($(id)) $(id).value = value; });
   if ($("communityShowLocation")) $("communityShowLocation").checked = !!data?.show_location;
@@ -634,6 +635,7 @@ async function saveCommunityPreferences() {
     state_name: value("communityState"),
     district_name: value("communityDistrict"),
     city_name: value("communityCity"),
+    preferred_feed: $("communityFeed")?.value || "all",
     show_location: !!$("communityShowLocation")?.checked,
     updated_at: new Date().toISOString()
   };
