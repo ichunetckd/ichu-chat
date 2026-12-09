@@ -2979,3 +2979,10 @@ main {padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 .community-location-toggle{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:13px;color:#42536a;line-height:1.5}
 .community-location-toggle input{width:18px;height:18px;accent-color:#087b63;flex:0 0 auto}
 @media(max-width:480px){.community-pref-grid{grid-template-columns:1fr}}
+
+/* Community message audience selector */
+.community-audience{padding:9px 12px 8px;background:#f4f8fc;border-top:1px solid #e4ebf3}
+.community-audience label{display:block;margin-bottom:6px;font-size:12px;font-weight:700;color:#28425d}
+.community-audience-row{display:flex;gap:8px;align-items:center}
+.community-audience-row select,.community-audience-row input{min-width:0;flex:1;padding:9px 11px;border:1px solid #d7e2ed;border-radius:10px;background:#fff;color:#20354c;font:inherit;font-size:13px}
+.community-audience small{display:block;margin-top:5px;color:#718197;font-size:11px;line-height:1.4}
