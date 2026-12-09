@@ -758,6 +758,9 @@ async function openChat(id, title, type) {
     messageList.style.setProperty("min-height", "0", "important");
     messageList.style.setProperty("overflow-y", "auto", "important");
   }
+  visible("communityAudienceControls", type === "public");
+  if ($("communityAudienceType")) $("communityAudienceType").value = "all";
+  if ($("communityAudienceValue")) { $("communityAudienceValue").value = ""; visible("communityAudienceValue", false); }
   const composer = $("messageForm");
   if (composer) {
     composer.style.setProperty("display", "flex", "important");
@@ -1152,12 +1155,19 @@ async function sendMessage(e) {
 
   const chatTypeAtSend = activeChatType;
   const replyId = replyToMessage?.chat_id === activeChat ? replyToMessage.id : null;
+  const audienceType = chatTypeAtSend === "public" ? ($("communityAudienceType")?.value || "all") : "all";
+  const audienceValue = audienceType === "all" ? null : ($("communityAudienceValue")?.value || "").trim();
+  if (chatTypeAtSend === "public" && audienceType !== "all" && !audienceValue) {
+    return note("ആർക്കായി അയക്കണമെന്ന് തിരഞ്ഞെടുക്കുമ്പോൾ രാജ്യം / ഭാഷ / സ്ഥലം നൽകണം.");
+  }
   const { error } = await db.from("messages").insert({
     chat_id: activeChat,
     sender_id: me.id,
     message_type: "text",
     content,
-    reply_to_id: replyId
+    reply_to_id: replyId,
+    audience_type: audienceType,
+    audience_value: audienceValue
   });
 
   if (error) return note(error.message);
@@ -3623,6 +3633,25 @@ document.addEventListener("click", event => {
   }
   if (event.target.closest("#closeStatusViewerBtn")) return visible("statusViewer", false);
   if (event.target.closest("#deleteViewedStatusBtn")) return deleteViewedStatus();
+});
+$("communityAudienceType")?.addEventListener("change", async event => {
+  const type = event.target.value;
+  const valueInput = $("communityAudienceValue");
+  if (!valueInput) return;
+  if (type === "all") {
+    valueInput.value = "";
+    visible("communityAudienceValue", false);
+    return;
+  }
+  const placeholders = {country:"രാജ്യം നൽകുക",language:"ഭാഷ നൽകുക",state:"സംസ്ഥാനം നൽകുക",district:"ജില്ല നൽകുക",city:"നഗരം / പ്രദേശം നൽകുക"};
+  valueInput.placeholder = placeholders[type] || "തിരഞ്ഞെടുത്ത വിഭാഗം നൽകുക";
+  visible("communityAudienceValue", true);
+  try {
+    const { data } = await db.from("community_member_preferences").select("country_name,language_name,state_name,district_name,city_name").eq("user_id", me.id).maybeSingle();
+    const key = {country:"country_name",language:"language_name",state:"state_name",district:"district_name",city:"city_name"}[type];
+    if (data?.[key]) valueInput.value = data[key];
+    else valueInput.focus();
+  } catch (_) { valueInput.focus(); }
 });
 $("messageForm")?.addEventListener("submit", sendMessage);
 $("messageSearchInput")?.addEventListener("input", filterChatMessages);
