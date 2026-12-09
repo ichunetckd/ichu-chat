@@ -3012,7 +3012,7 @@ document.addEventListener("click", event => {
   }
 });
 
-async function sendCallSignalasync function sendCallSignal(receiverId, callId, signalType, payload = null, chatIdOverride = null) {
+async function sendCallSignal(receiverId, callId, signalType, payload = null, chatIdOverride = null) {
   const { error } = await db.from("call_signals").insert({
     chat_id: chatIdOverride || currentCall?.chatId || activeChat,
     call_id: callId,
