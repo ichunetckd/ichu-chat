@@ -3261,6 +3261,13 @@ document.addEventListener("click", async e => {
 
   const memberProfile = e.target.closest("[data-member-profile]");
   if (memberProfile) {
+    // A member name inside a chat-list row must open that chat.
+    // Profile details remain available where the name is not inside a chat row.
+    const chatRow = memberProfile.closest("[data-open]");
+    if (chatRow) {
+      e.preventDefault();
+      return openChat(chatRow.dataset.open, chatRow.dataset.title, chatRow.dataset.type);
+    }
     e.preventDefault();
     e.stopPropagation();
     return openMemberProfile(memberProfile.dataset.memberProfile);
