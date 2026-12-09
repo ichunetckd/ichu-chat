@@ -2923,24 +2923,33 @@ function showCallPanel(show) {
     if ($("callModeLabel")) $("callModeLabel").textContent = currentCall?.mode === "video"
       ? (appLanguage === "en" ? "VIDEO CALL" : appLanguage === "ar" ? "مكالمة فيديو" : appLanguage === "hi" ? "वीडियो कॉल" : appLanguage === "ur" ? "ویڈیو کال" : "വീഡിയോ കോൾ")
       : (appLanguage === "en" ? "VOICE CALL" : appLanguage === "ar" ? "مكالمة صوتية" : appLanguage === "hi" ? "वॉइस कॉल" : appLanguage === "ur" ? "وائس کال" : "വോയിസ് കോൾ");
+    if ($("callCameraBtn")) $("callCameraBtn").classList.toggle("hidden", currentCall?.mode !== "video");
   }
   if (!show) {
     ["callSpeakerBtn","callMicBtn","callCameraBtn"].forEach(id => {
       const button = $(id);
       if (button) button.setAttribute("aria-pressed", "false");
     });
-    if ($("callSpeakerBtn")) $("callSpeakerBtn").textContent = "🔊 ശബ്ദം ഓഫ്";
-    if ($("callMicBtn")) $("callMicBtn").textContent = "🎙️ മൈക്ക് ഓഫ്";
-    if ($("callCameraBtn")) $("callCameraBtn").textContent = "📷 ക്യാമറ ഓഫ്";
+    updateCallControl("callSpeakerBtn", false, "സ്പീക്കർ ഓൺ", "സ്പീക്കർ ഓഫ്");
+    updateCallControl("callMicBtn", false, "മൈക്ക് ഓൺ", "മൈക്ക് ഓഫ്");
+    updateCallControl("callCameraBtn", false, "ക്യാമറ ഓൺ", "ക്യാമറ ഓഫ്");
+    if ($("callCameraBtn")) $("callCameraBtn").classList.remove("hidden");
   }
 }
 function updateCallControl(buttonId, pressed, onText, offText) {
   const button = $(buttonId);
   if (!button) return;
   button.setAttribute("aria-pressed", pressed ? "true" : "false");
-  button.textContent = pressed ? onText : offText;
+  const label = button.querySelector(".call-control-label");
+  const icon = button.querySelector(".call-control-icon");
+  if (label) label.textContent = pressed ? onText : offText;
+  if (icon) icon.textContent = buttonId === "callSpeakerBtn"
+    ? (pressed ? "🔊" : "🔈")
+    : buttonId === "callMicBtn"
+      ? (pressed ? "🔇" : "🎙️")
+      : (pressed ? "🚫" : "📷");
 }
-// Android browsers may require a fresh user gesture before remote media plays.
+// Android browsers may require a fresh user gesture before remote media plays.// Android browsers may require a fresh user gesture before remote media plays.
 document.addEventListener("pointerdown", () => {
   if (!currentCall) return;
   ["remoteCallAudio", "remoteCallVideo"].forEach(id => {
@@ -2964,36 +2973,46 @@ function closeCallMedia() {
   if ($("localCallVideo")) $("localCallVideo").srcObject = null;
   if ($("remoteCallVideo")) $("remoteCallVideo").srcObject = null;
   if ($("remoteCallAudio")) $("remoteCallAudio").srcObject = null;
+  try { window.AndroidCallAudio?.endCallAudio?.(); } catch (error) {
+    console.warn("Reset Android call audio:", error?.message || error);
+  }
   currentCall = null;
   showCallPanel(false);
 }
 document.addEventListener("click", event => {
   const target = event.target.closest("#callSpeakerBtn, #callMicBtn, #callCameraBtn");
-  if (!target) return;
+  if (!target || !currentCall) return;
   if (target.id === "callSpeakerBtn") {
-    const audio = $("remoteCallAudio");
-    if (!audio) return;
-    audio.muted = !audio.muted;
-    updateCallControl("callSpeakerBtn", audio.muted,
-      "🔇 ശബ്ദം ഓൺ", "🔊 ശബ്ദം ഓഫ്");
+    const enabled = target.getAttribute("aria-pressed") !== "true";
+    const bridge = window.AndroidCallAudio;
+    if (!bridge?.setSpeakerphone) {
+      note("ഈ വെബ് പതിപ്പിൽ സ്പീക്കർഫോൺ റൂട്ട് മാറ്റാൻ കഴിയില്ല. Android ആപ്പിൽ ഈ നിയന്ത്രണം ലഭ്യമാണ്.");
+      return;
+    }
+    try {
+      const applied = bridge.setSpeakerphone(enabled);
+      if (applied === false) throw new Error("സ്പീക്കർ ഓഡിയോ റൂട്ട് മാറ്റാനായില്ല");
+      updateCallControl("callSpeakerBtn", enabled, "സ്പീക്കർ ഓൺ", "സ്പീക്കർ ഓഫ്");
+    } catch (error) {
+      note(error.message || "സ്പീക്കർ നിയന്ത്രണം ലഭ്യമല്ല");
+    }
   } else if (target.id === "callMicBtn") {
     const tracks = callLocalStream?.getAudioTracks?.() || [];
-    if (!tracks.length) return;
+    if (!tracks.length) return note("മൈക്രോഫോൺ ട്രാക്ക് ലഭ്യമല്ല");
     const mute = tracks.some(track => track.enabled);
     tracks.forEach(track => { track.enabled = !mute; });
-    updateCallControl("callMicBtn", mute,
-      "🎙️ മൈക്ക് ഓൺ", "🎙️ മൈക്ക് ഓഫ്");
+    updateCallControl("callMicBtn", mute, "മൈക്ക് ഓൺ", "മൈക്ക് ഓഫ്");
   } else if (target.id === "callCameraBtn") {
     const tracks = callLocalStream?.getVideoTracks?.() || [];
-    if (!tracks.length) return;
+    if (!tracks.length) return note("വീഡിയോ കോൾ ആരംഭിച്ചാൽ മാത്രമേ ക്യാമറ ഉപയോഗിക്കാനാകൂ");
     const disable = tracks.some(track => track.enabled);
     tracks.forEach(track => { track.enabled = !disable; });
-    updateCallControl("callCameraBtn", disable,
-      "📷 ക്യാമറ ഓൺ", "📷 ക്യാമറ ഓഫ്");
+    if ($("localCallVideo")) $("localCallVideo").classList.toggle("hidden", disable);
+    updateCallControl("callCameraBtn", disable, "ക്യാമറ ഓൺ", "ക്യാമറ ഓഫ്");
   }
 });
 
-async function sendCallSignal(receiverId, callId, signalType, payload = null, chatIdOverride = null) {
+async function sendCallSignalasync function sendCallSignal(receiverId, callId, signalType, payload = null, chatIdOverride = null) {
   const { error } = await db.from("call_signals").insert({
     chat_id: chatIdOverride || currentCall?.chatId || activeChat,
     call_id: callId,
@@ -3075,7 +3094,7 @@ async function setupCallPeer() {
     const remoteAudio = $("remoteCallAudio");
     if (remoteVideo) {
       remoteVideo.srcObject = callRemoteStream;
-      remoteVideo.muted = false;
+      remoteVideo.muted = true;
       remoteVideo.play().catch(error => {
         console.warn("Remote video autoplay:", error.message);
         setCallStatus("വീഡിയോ/ശബ്ദം തുടങ്ങാൻ സ്ക്രീനിൽ ഒരിക്കൽ തൊടുക");
@@ -3205,6 +3224,9 @@ async function startCall(mode) {
   unlockCallTone();
   startIncomingRingtone();
   try {
+    try { window.AndroidCallAudio?.startCallAudio?.(); } catch (error) {
+      console.warn("Start Android call audio:", error?.message || error);
+    }
     callLocalStream = await navigator.mediaDevices.getUserMedia({
       audio: true, video: mode === "video"
     });
@@ -3231,6 +3253,9 @@ async function acceptIncomingCall(signal) {
   const mode = row.payload?.mode === "video" ? "video" : "voice";
   currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id, mode, incoming: true, peerName: row.caller_name || "ICHU CHAT അംഗം" };
   try {
+    try { window.AndroidCallAudio?.startCallAudio?.(); } catch (error) {
+      console.warn("Start Android call audio:", error?.message || error);
+    }
     callLocalStream = await navigator.mediaDevices.getUserMedia({
       audio: true, video: mode === "video"
     });
