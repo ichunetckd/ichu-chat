@@ -2942,3 +2942,9 @@ main {padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 @media (prefers-reduced-motion:reduce) {
   *,*::before,*::after {scroll-behavior:auto!important;animation-duration:.01ms!important;transition-duration:.01ms!important;}
 }
+
+
+/* Mobile: use the bottom navigation as the single primary tab bar. */
+@media (max-width: 700px) {
+  .quick-actions.whatsapp-tabs { display: none !important; }
+}
