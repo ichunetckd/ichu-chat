@@ -608,6 +608,42 @@ async function getCommunityChat() {
   return created;
 }
 
+async function loadCommunityPreferences() {
+  if (!me) return;
+  const { data, error } = await db.from("community_member_preferences")
+    .select("*").eq("user_id", me.id).maybeSingle();
+  if (error) throw error;
+  const fields = {
+    communityCountry: data?.country_name || "",
+    communityLanguage: data?.language_name || "",
+    communityState: data?.state_name || "",
+    communityDistrict: data?.district_name || "",
+    communityCity: data?.city_name || "",
+    communityFeed: data?.preferred_feed || "all"
+  };
+  Object.entries(fields).forEach(([id, value]) => { if ($(id)) $(id).value = value; });
+  if ($("communityShowLocation")) $("communityShowLocation").checked = !!data?.show_location;
+}
+
+async function saveCommunityPreferences() {
+  if (!me) throw new Error("Please log in first.");
+  const value = id => ($(id)?.value || "").trim().slice(0, 100) || null;
+  const payload = {
+    user_id: me.id,
+    country_name: value("communityCountry"),
+    language_name: value("communityLanguage"),
+    state_name: value("communityState"),
+    district_name: value("communityDistrict"),
+    city_name: value("communityCity"),
+    preferred_feed: $("communityFeed")?.value || "all",
+    show_location: !!$("communityShowLocation")?.checked,
+    updated_at: new Date().toISOString()
+  };
+  const { error } = await db.from("community_member_preferences").upsert(payload, { onConflict: "user_id" });
+  if (error) throw error;
+  return payload;
+}
+
 async function openCommunityPage() {
   visible("homeScreen", false);
   visible("settingsScreen", false);
@@ -619,6 +655,7 @@ async function openCommunityPage() {
   button.disabled = true;
   button.textContent = t("checking");
   try {
+    await loadCommunityPreferences();
     const community = await getCommunityChat();
     const { data: membership, error } = await db.from("chat_members")
       .select("user_id").eq("chat_id", community.id)
@@ -643,6 +680,7 @@ async function publicChat() {
   if (!me) return;
   let community;
   try {
+    await saveCommunityPreferences();
     community = await getCommunityChat();
   } catch (e) {
     return note("Community തുറക്കാനായില്ല: " + e.message);
