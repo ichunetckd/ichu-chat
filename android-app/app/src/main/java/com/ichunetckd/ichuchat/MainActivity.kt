@@ -1,6 +1,8 @@
 package com.ichunetckd.ichuchat
 
 import android.Manifest
+import android.media.AudioDeviceInfo
+import android.media.AudioManager
 import android.app.Activity
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -56,6 +58,7 @@ class MainActivity : AppCompatActivity() {
         webView.settings.setSupportMultipleWindows(false)
         webView.addJavascriptInterface(ContactsBridge(), "AndroidContacts")
         webView.addJavascriptInterface(PushBridge(), "AndroidPush")
+        webView.addJavascriptInterface(CallAudioBridge(), "AndroidCallAudio")
         createNotificationChannel()
         requestNotificationPermission()
 
@@ -216,6 +219,91 @@ class MainActivity : AppCompatActivity() {
                     !request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) ||
                     hasPermission(Manifest.permission.CAMERA)
                 if (audioOkay && videoOkay) request.grant(request.resources) else request.deny()
+            }
+        }
+    }
+
+    inner class CallAudioBridge {
+        private fun audioManager(): AudioManager =
+            getSystemService(AUDIO_SERVICE) as AudioManager
+
+        @JavascriptInterface
+        fun startCallAudio(): Boolean {
+            return try {
+                runOnUiThread {
+                    val manager = audioManager()
+                    manager.mode = AudioManager.MODE_IN_COMMUNICATION
+                    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+                        @Suppress("DEPRECATION")
+                        manager.isSpeakerphoneOn = false
+                    } else {
+                        val preferred = manager.availableCommunicationDevices.firstOrNull {
+                            it.type == AudioDeviceInfo.TYPE_BLUETOOTH_SCO ||
+                            it.type == AudioDeviceInfo.TYPE_BLE_HEADSET ||
+                            it.type == AudioDeviceInfo.TYPE_WIRED_HEADSET ||
+                            it.type == AudioDeviceInfo.TYPE_USB_HEADSET ||
+                            it.type == AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+                        }
+                        if (preferred != null) manager.setCommunicationDevice(preferred)
+                    }
+                }
+                true
+            } catch (error: Exception) {
+                android.util.Log.e("ICHU_CALL_AUDIO", "Could not start call audio", error)
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun setSpeakerphone(enabled: Boolean): Boolean {
+            return try {
+                runOnUiThread {
+                    val manager = audioManager()
+                    manager.mode = AudioManager.MODE_IN_COMMUNICATION
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        val wantedType = if (enabled) {
+                            AudioDeviceInfo.TYPE_BUILTIN_SPEAKER
+                        } else {
+                            AudioDeviceInfo.TYPE_BUILTIN_EARPIECE
+                        }
+                        val device = manager.availableCommunicationDevices.firstOrNull {
+                            it.type == wantedType
+                        }
+                        if (device != null) {
+                            manager.setCommunicationDevice(device)
+                        } else {
+                            @Suppress("DEPRECATION")
+                            manager.isSpeakerphoneOn = enabled
+                        }
+                    } else {
+                        @Suppress("DEPRECATION")
+                        manager.isSpeakerphoneOn = enabled
+                    }
+                }
+                true
+            } catch (error: Exception) {
+                android.util.Log.e("ICHU_CALL_AUDIO", "Could not change speaker route", error)
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun endCallAudio(): Boolean {
+            return try {
+                runOnUiThread {
+                    val manager = audioManager()
+                    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                        manager.clearCommunicationDevice()
+                    } else {
+                        @Suppress("DEPRECATION")
+                        manager.isSpeakerphoneOn = false
+                    }
+                    manager.mode = AudioManager.MODE_NORMAL
+                }
+                true
+            } catch (error: Exception) {
+                android.util.Log.e("ICHU_CALL_AUDIO", "Could not reset call audio", error)
+                false
             }
         }
     }
