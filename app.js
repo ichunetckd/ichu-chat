@@ -2931,8 +2931,8 @@ function showCallPanel(show) {
       if (button) button.setAttribute("aria-pressed", "false");
     });
     updateCallControl("callSpeakerBtn", false, "സ്പീക്കർ ഓൺ", "സ്പീക്കർ ഓഫ്");
-    updateCallControl("callMicBtn", false, "മൈക്ക് ഓൺ", "മൈക്ക് ഓഫ്");
-    updateCallControl("callCameraBtn", false, "ക്യാമറ ഓൺ", "ക്യാമറ ഓഫ്");
+    updateCallControl("callMicBtn", false, "മൈക്ക് ഓഫ്", "മൈക്ക് ഓൺ");
+    updateCallControl("callCameraBtn", false, "ക്യാമറ ഓഫ്", "ക്യാമറ ഓൺ");
     if ($("callCameraBtn")) $("callCameraBtn").classList.remove("hidden");
   }
 }
@@ -2949,7 +2949,7 @@ function updateCallControl(buttonId, pressed, onText, offText) {
       ? (pressed ? "🔇" : "🎙️")
       : (pressed ? "🚫" : "📷");
 }
-// Android browsers may require a fresh user gesture before remote media plays.// Android browsers may require a fresh user gesture before remote media plays.
+// Android browsers may require a fresh user gesture before remote media plays.
 document.addEventListener("pointerdown", () => {
   if (!currentCall) return;
   ["remoteCallAudio", "remoteCallVideo"].forEach(id => {
@@ -3001,14 +3001,14 @@ document.addEventListener("click", event => {
     if (!tracks.length) return note("മൈക്രോഫോൺ ട്രാക്ക് ലഭ്യമല്ല");
     const mute = tracks.some(track => track.enabled);
     tracks.forEach(track => { track.enabled = !mute; });
-    updateCallControl("callMicBtn", mute, "മൈക്ക് ഓൺ", "മൈക്ക് ഓഫ്");
+    updateCallControl("callMicBtn", mute, "മൈക്ക് ഓഫ്", "മൈക്ക് ഓൺ");
   } else if (target.id === "callCameraBtn") {
     const tracks = callLocalStream?.getVideoTracks?.() || [];
     if (!tracks.length) return note("വീഡിയോ കോൾ ആരംഭിച്ചാൽ മാത്രമേ ക്യാമറ ഉപയോഗിക്കാനാകൂ");
     const disable = tracks.some(track => track.enabled);
     tracks.forEach(track => { track.enabled = !disable; });
     if ($("localCallVideo")) $("localCallVideo").classList.toggle("hidden", disable);
-    updateCallControl("callCameraBtn", disable, "ക്യാമറ ഓൺ", "ക്യാമറ ഓഫ്");
+    updateCallControl("callCameraBtn", disable, "ക്യാമറ ഓഫ്", "ക്യാമറ ഓൺ");
   }
 });
 
