@@ -396,6 +396,67 @@ window.ichuOnNativeFcmToken = async function(token) {
   }
 };
 
+
+/* Incoming shares from Android's system share sheet (PWA Web Share Target). */
+let pendingIncomingShare = null;
+async function openIncomingSharePicker(payload) {
+  if (!me) { pendingIncomingShare = payload; return note("പങ്കിട്ട ഉള്ളടക്കം ലഭിച്ചു. ലോഗിൻ ചെയ്ത ശേഷം ചാറ്റ് തിരഞ്ഞെടുക്കുക."); }
+  pendingIncomingShare = payload;
+  const list = $("forwardChatList");
+  if (!list) return note("ചാറ്റ് തിരഞ്ഞെടുക്കാനുള്ള പട്ടിക ലഭ്യമല്ല.");
+  list.innerHTML = "<p>ഷെയർ ചെയ്യാനുള്ള ചാറ്റുകൾ കണ്ടെത്തുന്നു…</p>";
+  visible("forwardPicker", true);
+  const { data: memberships, error } = await db.from("chat_members").select("chat_id").eq("user_id", me.id);
+  if (error) { list.innerHTML = ""; return note(error.message); }
+  const ids = [...new Set((memberships || []).map(row => row.chat_id))];
+  if (!ids.length) { list.innerHTML = "<p>ആദ്യം ഒരു ചാറ്റ് തുടങ്ങുക.</p>"; return; }
+  const { data: chats, error: chatError } = await db.from("chats").select("id,chat_type,title").in("id", ids);
+  if (chatError) { list.innerHTML = ""; return note(chatError.message); }
+  const { data: members } = await db.from("chat_members").select("chat_id,user_id").in("chat_id", ids);
+  const otherIds = [...new Set((members || []).filter(row => row.user_id !== me.id).map(row => row.user_id))];
+  const { data: profiles } = otherIds.length ? await db.from("profiles").select("id,full_name").in("id", otherIds) : {data:[]};
+  const names = Object.fromEntries((profiles || []).map(p => [p.id,p.full_name]));
+  list.innerHTML = (chats || []).map(chat => {
+    let label = chat.title || (chat.chat_type === "public" ? "ICHU COMMUNITY" : "Private Chat");
+    if (chat.chat_type === "private") {
+      const peer = (members || []).find(row => row.chat_id === chat.id && row.user_id !== me.id);
+      label = names[peer?.user_id] || label;
+    }
+    return '<button type="button" class="forward-chat-option" data-share-target-chat="' + esc(chat.id) + '">' + esc(label) + '</button>';
+  }).join("") || "<p>ചാറ്റുകളില്ല.</p>";
+}
+async function sendIncomingShareToChat(chatId) {
+  const payload = pendingIncomingShare;
+  if (!payload || !chatId) return;
+  pendingIncomingShare = null;
+  const chat = await db.from("chats").select("id,chat_type,title").eq("id",chatId).maybeSingle();
+  if (chat.error || !chat.data) { pendingIncomingShare = payload; return note("ചാറ്റ് തുറക്കാനായില്ല."); }
+  await openChat(chatId, chat.data.title || (chat.data.chat_type === "public" ? "ICHU COMMUNITY" : "Chat"), chat.data.chat_type);
+  visible("forwardPicker", false);
+  const combinedText = [payload.text, payload.url].filter(Boolean).join("\n").trim();
+  if (combinedText) {
+    const input = $("messageInput");
+    if (input) {
+      input.value = combinedText;
+      await sendMessage({ preventDefault(){} });
+    }
+  }
+  const files = Array.from(payload.files || []);
+  for (const file of files) {
+    if (file.size > MAX_CHAT_FILE_BYTES) { note(file.name + " · 20 MB-ൽ കൂടുതലാണ്."); continue; }
+    await uploadChatAttachment(file);
+  }
+  if (!combinedText && !files.length && payload.title) note("ഷെയർ ചെയ്ത ഉള്ളടക്കം ശൂന്യമാണ്.");
+}
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", event => {
+    if (event.data?.type === "ICHU_INCOMING_SHARE") openIncomingSharePicker(event.data).catch(error => {
+      console.warn("Incoming share handling failed:", error);
+      note("മറ്റൊരു ആപ്പിൽ നിന്നുള്ള ഷെയർ സ്വീകരിക്കാനായില്ല.");
+    });
+  });
+}
+
 async function showApp() {
   visible("authScreen", !me);
   visible("mainScreen", !!me);
@@ -415,6 +476,11 @@ async function showApp() {
     await startPresence();
     await startCallSignals();
     await refreshHome();
+    if (pendingIncomingShare) {
+      const payload = pendingIncomingShare;
+      pendingIncomingShare = null;
+      await openIncomingSharePicker(payload);
+    }
   }
 }
 
@@ -3625,6 +3691,9 @@ document.addEventListener("click", async e => {
 
   const forwardButton = e.target.closest("[data-forward]");
   if (forwardButton) return openForwardPicker(forwardButton.dataset.forward);
+
+  const incomingShareChat = e.target.closest("[data-share-target-chat]");
+  if (incomingShareChat) return sendIncomingShareToChat(incomingShareChat.dataset.shareTargetChat);
 
   const forwardChat = e.target.closest("[data-forward-chat]");
   if (forwardChat) return forwardMessageToChat(forwardChat.dataset.forwardChat);
