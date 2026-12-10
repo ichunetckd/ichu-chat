@@ -63,3 +63,40 @@ ichuMessaging.onBackgroundMessage(payload => {
   // The generic push listener above displays the data-only notification once.
   console.info("ICHU background push received", payload?.data || {});
 });
+
+
+/* Android Web Share Target: receive shares from other apps. */
+self.addEventListener("fetch", event => {
+  const request = event.request;
+  const target = new URL(request.url);
+  if (request.method !== "POST" || target.origin !== self.location.origin ||
+      !target.pathname.endsWith("/") && !target.pathname.endsWith("/index.html")) return;
+  if (!target.searchParams.has("share-target")) return;
+  event.respondWith((async () => {
+    let payload = { type:"ICHU_INCOMING_SHARE", title:"", text:"", url:"", files:[] };
+    try {
+      const form = await request.formData();
+      payload.title = String(form.get("title") || "");
+      payload.text = String(form.get("text") || "");
+      payload.url = String(form.get("url") || "");
+      payload.files = form.getAll("files").filter(file => file && typeof file.arrayBuffer === "function" && file.size > 0);
+    } catch (error) {
+      console.warn("ICHU share target form read failed", error);
+    }
+    const clientsList = await self.clients.matchAll({ type:"window", includeUncontrolled:true });
+    let client = clientsList.find(item => new URL(item.url).origin === self.location.origin);
+    if (client) {
+      await client.focus();
+    } else if (self.clients.openWindow) {
+      client = await self.clients.openWindow("./");
+    }
+    if (client) {
+      // Send more than once so a freshly opened page has time to attach its listener.
+      const deliver = () => { try { client.postMessage(payload); } catch (_) {} };
+      deliver();
+      setTimeout(deliver, 700);
+      setTimeout(deliver, 1800);
+    }
+    return Response.redirect(new URL("./", self.location.href).href, 303);
+  })());
+});
