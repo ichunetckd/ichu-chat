@@ -850,29 +850,34 @@ async function openChat(id, title, type) {
 
 function linkifyMessageText(value) {
   const raw = String(value ?? "");
-  const pattern = /https?:\/\/[^\s]+|www\.[^\s]+/gi;
+  // Recognize full URLs, www links and ordinary domains such as example.com.
+  const pattern = /https?:\/\/[^\s<]+|www\.[^\s<]+|[a-z0-9](?:[a-z0-9-]*[a-z0-9])?(?:\.[a-z0-9](?:[a-z0-9-]*[a-z0-9])?)+(?:\:\d+)?(?:\/[^\s<]*)?/gi;
+  const safeText = text => esc(text).replace(/\n/g, "<br>");
   let output = "";
   let lastIndex = 0;
   for (const match of raw.matchAll(pattern)) {
     const index = match.index;
     let candidate = match[0];
+    // Do not turn the domain part of an email address into a link.
+    if (index > 0 && /[@\w]/.test(raw[index - 1])) continue;
     let trailing = "";
     while (/[),.!?;:，。！？）】]$/.test(candidate)) {
       trailing = candidate.slice(-1) + trailing;
       candidate = candidate.slice(0, -1);
     }
-    output += esc(raw.slice(lastIndex, index));
-    let href = candidate.startsWith("www.") ? "https://" + candidate : candidate;
+    if (!candidate) continue;
+    output += safeText(raw.slice(lastIndex, index));
+    const href = /^https?:\/\//i.test(candidate) ? candidate : "https://" + candidate;
     try {
       const parsed = new URL(href);
-      if (parsed.protocol !== "http:" && parsed.protocol !== "https:") throw new Error("unsupported");
-      output += '<a class="chat-message-link" href="' + esc(parsed.href) + '" target="_blank" rel="noopener noreferrer">' + esc(candidate) + '</a>' + esc(trailing);
+      if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) throw new Error("unsupported");
+      output += '<a class="chat-message-link" href="' + esc(parsed.href) + '" target="_blank" rel="noopener noreferrer">' + esc(candidate) + '</a>' + safeText(trailing);
     } catch (_) {
-      output += esc(candidate + trailing);
+      output += safeText(candidate + trailing);
     }
     lastIndex = index + match[0].length;
   }
-  return output + esc(raw.slice(lastIndex)).replace(/\n/g, "<br>");
+  return output + safeText(raw.slice(lastIndex));
 }
 
 async function loadMessages() {
@@ -1061,6 +1066,7 @@ async function loadMessages() {
     }
     tools += `<button type="button" data-react="${m.id}">❤️</button>`;
     tools += `<button type="button" data-reply="${m.id}">↩ Reply</button>`;
+    tools += `<button type="button" data-share-message="${m.id}">⤴ Share</button>`;
     tools += `<button type="button" data-forward="${m.id}">↗ Forward</button>`;
     if (m.message_type === "text" && m.sender_id === me.id) {
       tools += `<button type="button" data-edit-message="${m.id}">✎ Edit</button>`;
@@ -1403,6 +1409,65 @@ function closeAttachmentMenu() { visible("attachmentMenu", false); }
 function openAttachmentMenu() {
   if (!activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
   visible("attachmentMenu", true);
+}
+function sendChatLink() {
+  closeAttachmentMenu();
+  const raw = prompt(appLanguage === "ml" ? "അയയ്ക്കേണ്ട വെബ് ലിങ്ക് നൽകുക:" : "Enter the web link to send:");
+  if (raw === null) return;
+  const value = raw.trim();
+  if (!value) return note("ലിങ്ക് നൽകുക.");
+  const href = /^https?:\/\//i.test(value) ? value : "https://" + value;
+  let parsed;
+  try { parsed = new URL(href); } catch (_) { return note("ശരിയായ വെബ് ലിങ്ക് നൽകുക."); }
+  if (!["http:", "https:"].includes(parsed.protocol) || !parsed.hostname.includes(".")) {
+    return note("ശരിയായ വെബ് ലിങ്ക് നൽകുക.");
+  }
+  const input = $("messageInput");
+  if (!input || !$("messageForm")) return note("ചാറ്റ് സന്ദേശ ബോക്സ് ലഭ്യമല്ല.");
+  input.value = parsed.href;
+  $("messageForm").requestSubmit();
+}
+async function shareMessageExternally(messageId) {
+  const message = visibleMessagesById.get(messageId);
+  if (!message) return note("സന്ദേശം കണ്ടെത്താനായില്ല.");
+  let shareText = "";
+  if (message.message_type === "text" || message.message_type === "sticker") {
+    shareText = String(message.content || "");
+  } else if (message.message_type === "location") {
+    try {
+      const loc = JSON.parse(message.content || "{}");
+      shareText = "https://www.google.com/maps?q=" + encodeURIComponent(Number(loc.latitude) + "," + Number(loc.longitude));
+    } catch (_) { shareText = "ICHU CHAT location"; }
+  } else if (["image", "video", "file", "audio"].includes(message.message_type)) {
+    const path = String(message.content || "");
+    const bucket = message.message_type === "audio" ? "voice-messages" : "ichu-media";
+    const parts = path.split("/");
+    const valid = message.message_type === "audio"
+      ? parts.length >= 3 && parts[0] === String(message.chat_id) && parts[1] === me.id && !parts.includes("..")
+      : parts.length >= 3 && parts[0] === me.id && parts[1] === String(message.chat_id) && !parts.some(part => !part || part === "." || part === "..");
+    if (!valid) return note("ഷെയർ ചെയ്യാനുള്ള ഫയൽ പാത്ത് ശരിയല്ല.");
+    const { data, error } = await db.storage.from(bucket).createSignedUrl(path, 3600);
+    if (error || !data?.signedUrl) return note("ഫയലിന്റെ ഷെയർ ലിങ്ക് സൃഷ്ടിക്കാനായില്ല.");
+    shareText = data.signedUrl;
+  } else {
+    shareText = String(message.content || "");
+  }
+  if (!shareText) return note("ഷെയർ ചെയ്യാൻ ഉള്ളടക്കമില്ല.");
+  if (navigator.share) {
+    try {
+      await navigator.share({ title: "ICHU CHAT", text: shareText });
+      return;
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      console.warn("Native share failed:", error?.message || error);
+    }
+  }
+  try {
+    await navigator.clipboard.writeText(shareText);
+    note("ഷെയർ ചെയ്യാനുള്ള ഉള്ളടക്കം കോപ്പി ചെയ്തു. മറ്റൊരു ആപ്പിൽ പേസ്റ്റ് ചെയ്യാം.");
+  } catch (_) {
+    prompt("ഈ ഉള്ളടക്കം കോപ്പി ചെയ്ത് ഷെയർ ചെയ്യുക:", shareText);
+  }
 }
 const ICHU_STICKERS = ["😍","🥰","😘","😂","🤣","😊","😎","🤩","🥳","😭","😢","😡","🤔","🙏","👏","👍","❤️","💕","💖","🔥","🎉","🌹","🌸","🌟","☀️","🌙","🤲","💐","🫶","😇","🤗","💯"];
 async function sendSticker(sticker) {
@@ -3555,6 +3620,9 @@ document.addEventListener("click", async e => {
   const deleteButton = e.target.closest("[data-delete-message]");
   if (deleteButton) return deleteOwnMessage(deleteButton.dataset.deleteMessage);
 
+  const shareButton = e.target.closest("[data-share-message]");
+  if (shareButton) return shareMessageExternally(shareButton.dataset.shareMessage);
+
   const forwardButton = e.target.closest("[data-forward]");
   if (forwardButton) return openForwardPicker(forwardButton.dataset.forward);
 
@@ -3719,6 +3787,7 @@ $("attachmentMenu")?.addEventListener("click", event => {
   else if (action === "poll") createChatPoll();
   else if (action === "contact") shareChatContact();
   else if (action === "sticker") openStickerPicker();
+  else if (action === "link") sendChatLink();
   else {
     closeAttachmentMenu();
     const input = $("chatFileInput");
