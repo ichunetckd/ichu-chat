@@ -381,6 +381,8 @@
         </div>
         <div id="stickerPicker" class="sticker-picker hidden" aria-label="Sticker picker"></div>
         <div id="attachmentMenu" class="attachment-menu hidden" role="menu" aria-label="Attachments">
+          <button type="button" data-attach-action="link">🔗 <span>Link</span></button>
+          <button type="button" data-attach-action="sticker">😊 <span>Sticker</span></button>
           <button type="button" data-attach-action="location">📍 <span>Location</span></button>
           <button type="button" data-attach-action="poll">📊 <span>Poll</span></button>
           <button type="button" data-attach-action="gallery">🖼️ <span>Gallery</span></button>
@@ -443,7 +445,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261210-webcallcontrols1"></script>
+<script defer src="app.js?v=20261210-linkshare-stickers1"></script>
   <script>
     (function () {
       const notice = document.getElementById('betaNotice');
