@@ -1443,8 +1443,8 @@ async function shareMessageExternally(messageId) {
     const bucket = message.message_type === "audio" ? "voice-messages" : "ichu-media";
     const parts = path.split("/");
     const valid = message.message_type === "audio"
-      ? parts.length >= 3 && parts[0] === String(message.chat_id) && parts[1] === me.id && !parts.includes("..")
-      : parts.length >= 3 && parts[0] === me.id && parts[1] === String(message.chat_id) && !parts.some(part => !part || part === "." || part === "..");
+      ? parts.length >= 3 && parts[0] === String(message.chat_id) && /^[0-9a-f-]{36}$/i.test(parts[1]) && !parts.some(part => !part || part === "." || part === "..")
+      : parts.length >= 3 && /^[0-9a-f-]{36}$/i.test(parts[0]) && parts[1] === String(message.chat_id) && !parts.some(part => !part || part === "." || part === "..");
     if (!valid) return note("ഷെയർ ചെയ്യാനുള്ള ഫയൽ പാത്ത് ശരിയല്ല.");
     const { data, error } = await db.storage.from(bucket).createSignedUrl(path, 3600);
     if (error || !data?.signedUrl) return note("ഫയലിന്റെ ഷെയർ ലിങ്ക് സൃഷ്ടിക്കാനായില്ല.");
