@@ -2924,13 +2924,15 @@ function showCallPanel(show) {
       ? (appLanguage === "en" ? "VIDEO CALL" : appLanguage === "ar" ? "مكالمة فيديو" : appLanguage === "hi" ? "वीडियो कॉल" : appLanguage === "ur" ? "ویڈیو کال" : "വീഡിയോ കോൾ")
       : (appLanguage === "en" ? "VOICE CALL" : appLanguage === "ar" ? "مكالمة صوتية" : appLanguage === "hi" ? "वॉइस कॉल" : appLanguage === "ur" ? "وائس کال" : "വോയിസ് കോൾ");
     if ($("callCameraBtn")) $("callCameraBtn").classList.toggle("hidden", currentCall?.mode !== "video");
+    // Call audio starts unmuted in every browser; APK may additionally route it to speakerphone.
+    updateCallControl("callSpeakerBtn", true, "ശബ്ദം ഓൺ", "ശബ്ദം ഓഫ്");
   }
   if (!show) {
     ["callSpeakerBtn","callMicBtn","callCameraBtn"].forEach(id => {
       const button = $(id);
       if (button) button.setAttribute("aria-pressed", "false");
     });
-    updateCallControl("callSpeakerBtn", false, "സ്പീക്കർ ഓൺ", "സ്പീക്കർ ഓഫ്");
+    updateCallControl("callSpeakerBtn", false, "ശബ്ദം ഓൺ", "ശബ്ദം ഓഫ്");
     updateCallControl("callMicBtn", false, "മൈക്ക് ഓഫ്", "മൈക്ക് ഓൺ");
     updateCallControl("callCameraBtn", false, "ക്യാമറ ഓഫ്", "ക്യാമറ ഓൺ");
     if ($("callCameraBtn")) $("callCameraBtn").classList.remove("hidden");
@@ -2985,16 +2987,22 @@ document.addEventListener("click", event => {
   if (target.id === "callSpeakerBtn") {
     const enabled = target.getAttribute("aria-pressed") !== "true";
     const bridge = window.AndroidCallAudio;
-    if (!bridge?.setSpeakerphone) {
-      note("ഈ വെബ് പതിപ്പിൽ സ്പീക്കർഫോൺ റൂട്ട് മാറ്റാൻ കഴിയില്ല. Android ആപ്പിൽ ഈ നിയന്ത്രണം ലഭ്യമാണ്.");
-      return;
-    }
     try {
-      const applied = bridge.setSpeakerphone(enabled);
-      if (applied === false) throw new Error("സ്പീക്കർ ഓഡിയോ റൂട്ട് മാറ്റാനായില്ല");
-      updateCallControl("callSpeakerBtn", enabled, "സ്പീക്കർ ഓൺ", "സ്പീക്കർ ഓഫ്");
+      if (bridge?.setSpeakerphone) {
+        const applied = bridge.setSpeakerphone(enabled);
+        if (applied === false) throw new Error("സ്പീക്കർ ഓഡിയോ റൂട്ട് മാറ്റാനായില്ല");
+      } else {
+        // Standard browsers cannot select the phone loudspeaker route, but can
+        // reliably mute/unmute the received call audio without requiring an APK.
+        const audio = $("remoteCallAudio");
+        if (!audio || !audio.srcObject) {
+          return note("മറുവശത്തെ കോൾ ശബ്ദം ഇതുവരെ ലഭിച്ചിട്ടില്ല");
+        }
+        audio.muted = !enabled;
+      }
+      updateCallControl("callSpeakerBtn", enabled, "ശബ്ദം ഓൺ", "ശബ്ദം ഓഫ്");
     } catch (error) {
-      note(error.message || "സ്പീക്കർ നിയന്ത്രണം ലഭ്യമല്ല");
+      note(error.message || "ഓഡിയോ നിയന്ത്രണം ലഭ്യമല്ല");
     }
   } else if (target.id === "callMicBtn") {
     const tracks = callLocalStream?.getAudioTracks?.() || [];
