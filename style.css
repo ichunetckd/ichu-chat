@@ -3322,3 +3322,54 @@ body{background:#eee8da!important;color:#263247}
     max-width:92% !important;
   }
 }
+
+
+/* Focused fix from Android chat screenshot: visible call controls + taller composer */
+#chatScreen .chat-header .chat-call-actions {
+  display:flex!important; align-items:center!important; justify-content:center!important;
+  flex:0 0 auto!important; gap:8px!important; margin:0 2px!important;
+}
+#chatScreen .chat-header #voiceCallBtn,
+#chatScreen .chat-header #videoCallBtn {
+  display:inline-flex; align-items:center!important; justify-content:center!important;
+  width:42px!important; min-width:42px!important; height:42px!important; min-height:42px!important;
+  padding:0!important; border-radius:13px!important;
+  background:linear-gradient(145deg,#f2d58b,#bd8b27)!important;
+  border:1px solid #f8e4ad!important;
+  color:#172b49!important; opacity:1!important; visibility:visible!important;
+  filter:none!important; text-shadow:0 1px 0 #fff8!important;
+  box-shadow:0 3px 9px #081b3633!important;
+  font-size:21px!important; line-height:1!important;
+}
+#chatScreen .chat-header #voiceCallBtn.hidden,
+#chatScreen .chat-header #videoCallBtn.hidden { display:none!important; }
+#chatScreen .message-form {
+  display:flex!important; align-items:center!important; gap:8px!important;
+  min-height:88px!important; padding:12px 10px calc(12px + env(safe-area-inset-bottom))!important;
+  box-sizing:border-box!important;
+}
+#chatScreen .message-form #messageInput {
+  height:60px!important; min-height:60px!important; max-height:100px!important;
+  padding:14px 18px!important; font-size:18px!important; line-height:1.35!important;
+  border-radius:30px!important; box-sizing:border-box!important;
+}
+#chatScreen .message-form #attachFileBtn,
+#chatScreen .message-form #voiceTypingBtn,
+#chatScreen .message-form #voiceRecordBtn,
+#chatScreen .message-form button[type="submit"] {
+  width:58px!important; min-width:58px!important; height:58px!important; min-height:58px!important;
+  flex:0 0 58px!important; display:inline-flex!important; align-items:center!important;
+  justify-content:center!important; padding:0!important; font-size:23px!important;
+  line-height:1!important; box-sizing:border-box!important;
+}
+@media(max-width:420px) {
+  #chatScreen .chat-header .chat-call-actions { gap:5px!important; }
+  #chatScreen .chat-header #voiceCallBtn,
+  #chatScreen .chat-header #videoCallBtn { width:38px!important;min-width:38px!important;height:40px!important;min-height:40px!important; }
+  #chatScreen .message-form { gap:5px!important; padding-left:7px!important;padding-right:7px!important; }
+  #chatScreen .message-form #attachFileBtn,
+  #chatScreen .message-form #voiceTypingBtn,
+  #chatScreen .message-form #voiceRecordBtn,
+  #chatScreen .message-form button[type="submit"] { width:48px!important;min-width:48px!important;height:50px!important;min-height:50px!important;flex-basis:48px!important;font-size:21px!important; }
+  #chatScreen .message-form #messageInput { height:56px!important;min-height:56px!important;padding:12px 13px!important;font-size:17px!important; }
+}
