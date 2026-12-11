@@ -1116,7 +1116,9 @@ async function loadMessages() {
         } else {
           const url = esc(signed.signedUrl);
           const fileName = esc(parts[parts.length - 1].replace(/^\d+_/, "") || "Attachment");
-          if (m.message_type === "image") {
+          if (m.message_type === "image" && /_sticker_[^/]+$/i.test(parts[parts.length - 1])) {
+            body = `<a class="chat-custom-sticker" href="${url}" target="_blank" rel="noopener noreferrer"><img src="${url}" alt="Custom sticker" loading="lazy"></a>`;
+          } else if (m.message_type === "image") {
             body = `<a class="chat-image-link" href="${url}" target="_blank" rel="noopener noreferrer"><img class="chat-attachment-image" src="${url}" alt="${fileName}" loading="lazy"></a>`;
           } else if (m.message_type === "video") {
             body = `<video class="chat-attachment-video" controls playsinline preload="metadata" src="${url}"></video>`;
@@ -1595,10 +1597,98 @@ function openStickerPicker() {
   closeAttachmentMenu();
   const picker = $("stickerPicker");
   if (!picker) return note("സ്റ്റിക്കർ പാനൽ ലഭ്യമല്ല. പേജ് പുതുക്കുക.");
-  picker.innerHTML = '<div class="sticker-picker-head"><b>സ്റ്റിക്കറുകൾ</b><button type="button" data-sticker-close aria-label="Close">×</button></div><div class="sticker-grid">' +
+  picker.innerHTML = '<div class="sticker-picker-head"><b>ICHU STUDIO · സ്റ്റിക്കറുകൾ</b><button type="button" data-sticker-close aria-label="Close">×</button></div>' +
+    '<button type="button" class="sticker-create-btn" data-sticker-create>＋ ഫോട്ടോയിൽ നിന്ന് സ്റ്റിക്കർ നിർമ്മിക്കുക</button>' +
+    '<input id="stickerPhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>' +
+    '<div id="stickerPhotoPreview" class="sticker-photo-preview hidden"><img id="stickerPhotoPreviewImage" alt="Sticker preview"><div class="sticker-photo-actions"><button type="button" data-sticker-cancel>മാറ്റുക</button><button type="button" data-sticker-send>ചാറ്റിലേക്ക് അയയ്ക്കുക</button></div></div>' +
+    '<div class="sticker-grid">' +
     ICHU_STICKERS.map(sticker => '<button type="button" data-sticker="' + sticker + '" aria-label="Send sticker">' + sticker + '</button>').join("") +
     '</div>';
   visible("stickerPicker", true);
+}
+let pendingPhotoSticker = null;
+let pendingPhotoStickerUrl = "";
+
+function clearPhotoStickerPreview() {
+  if (pendingPhotoStickerUrl) URL.revokeObjectURL(pendingPhotoStickerUrl);
+  pendingPhotoStickerUrl = "";
+  pendingPhotoSticker = null;
+  const preview = $("stickerPhotoPreview");
+  if (preview) preview.classList.add("hidden");
+  const input = $("stickerPhotoInput");
+  if (input) input.value = "";
+}
+async function createPhotoSticker(file) {
+  if (!file) return;
+  if (!/^image\\/(jpeg|png|webp)$/.test(file.type)) return note("JPG, PNG അല്ലെങ്കിൽ WebP ചിത്രം തിരഞ്ഞെടുക്കുക.");
+  if (file.size > 10 * 1024 * 1024) return note("ചിത്രം 10 MB-ൽ താഴെയായിരിക്കണം.");
+  try {
+    const bitmap = await createImageBitmap(file);
+    const side = Math.min(bitmap.width, bitmap.height);
+    const sx = Math.round((bitmap.width - side) / 2);
+    const sy = Math.round((bitmap.height - side) / 2);
+    const canvas = document.createElement("canvas");
+    canvas.width = 512;
+    canvas.height = 512;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) throw new Error("Canvas unavailable");
+    const radius = 92;
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") ctx.roundRect(8, 8, 496, 496, radius);
+    else {
+      ctx.moveTo(100, 8); ctx.lineTo(412, 8); ctx.quadraticCurveTo(504, 8, 504, 100);
+      ctx.lineTo(504, 412); ctx.quadraticCurveTo(504, 504, 412, 504);
+      ctx.lineTo(100, 504); ctx.quadraticCurveTo(8, 504, 8, 412);
+      ctx.lineTo(8, 100); ctx.quadraticCurveTo(8, 8, 100, 8);
+    }
+    ctx.closePath();
+    ctx.save();
+    ctx.clip();
+    ctx.drawImage(bitmap, sx, sy, side, side, 8, 8, 496, 496);
+    ctx.restore();
+    bitmap.close?.();
+    ctx.beginPath();
+    if (typeof ctx.roundRect === "function") ctx.roundRect(8, 8, 496, 496, radius);
+    ctx.lineWidth = 12;
+    ctx.strokeStyle = "#ffffff";
+    ctx.stroke();
+    const blob = await new Promise((resolve, reject) => canvas.toBlob(value => value ? resolve(value) : reject(new Error("PNG conversion failed")), "image/png"));
+    if (blob.size > 2 * 1024 * 1024) throw new Error("സ്റ്റിക്കർ ഫയൽ വലുതാണ്");
+    clearPhotoStickerPreview();
+    pendingPhotoSticker = new File([blob], "ichu-sticker.png", { type: "image/png" });
+    pendingPhotoStickerUrl = URL.createObjectURL(blob);
+    const img = $("stickerPhotoPreviewImage");
+    if (img) img.src = pendingPhotoStickerUrl;
+    $("stickerPhotoPreview")?.classList.remove("hidden");
+    note("സ്റ്റിക്കർ പ്രിവ്യൂ തയ്യാറായി. അയയ്ക്കുന്നതിന് മുമ്പ് പരിശോധിക്കുക.");
+  } catch (error) {
+    console.warn("Photo sticker:", error);
+    note(error.message || "സ്റ്റിക്കർ നിർമ്മിക്കാനായില്ല.");
+  }
+}
+async function sendPhotoSticker() {
+  if (!me || !activeChat || !pendingPhotoSticker) return note("ആദ്യം ചാറ്റ് തുറന്ന് ചിത്രം തിരഞ്ഞെടുക്കുക.");
+  const chatId = activeChat;
+  const file = pendingPhotoSticker;
+  const path = me.id + "/" + chatId + "/" + Date.now() + "_sticker_" + safeAttachmentName(file.name);
+  note("സ്റ്റിക്കർ അപ്‌ലോഡ് ചെയ്യുന്നു…");
+  const { error: uploadError } = await db.storage.from("ichu-media").upload(path, file, {
+    cacheControl: "3600", contentType: "image/png", upsert: false
+  });
+  if (uploadError) return note("സ്റ്റിക്കർ അപ്‌ലോഡ് പരാജയപ്പെട്ടു: " + uploadError.message);
+  const replyId = replyToMessage?.chat_id === chatId ? replyToMessage.id : null;
+  const { error } = await db.from("messages").insert({
+    chat_id: chatId, sender_id: me.id, message_type: "image", content: path, reply_to_id: replyId
+  });
+  if (error) {
+    await db.storage.from("ichu-media").remove([path]);
+    return note("സ്റ്റിക്കർ സന്ദേശമായി ചേർക്കാനായില്ല: " + error.message);
+  }
+  clearPhotoStickerPreview();
+  visible("stickerPicker", false);
+  if (activeChat === chatId) await loadMessages();
+  clearReplyTarget();
+  note("നിങ്ങളുടെ സ്റ്റിക്കർ അയച്ചു.");
 }
 async function sendStructuredMessage(type, value) {
   if (!me || !activeChat) return note("ആദ്യം ഒരു ചാറ്റ് തുറക്കുക.");
@@ -3892,7 +3982,16 @@ $("attachFileBtn")?.addEventListener("click", openAttachmentMenu);
 $("stickerPicker")?.addEventListener("click", event => {
   const sticker = event.target.closest("[data-sticker]");
   if (sticker) return sendSticker(sticker.dataset.sticker);
-  if (event.target.closest("[data-sticker-close]")) visible("stickerPicker", false);
+  if (event.target.closest("[data-sticker-close]")) {
+    clearPhotoStickerPreview();
+    visible("stickerPicker", false);
+  }
+  if (event.target.closest("[data-sticker-create]")) $("stickerPhotoInput")?.click();
+  if (event.target.closest("[data-sticker-cancel]")) clearPhotoStickerPreview();
+  if (event.target.closest("[data-sticker-send]")) sendPhotoSticker();
+});
+$("stickerPicker")?.addEventListener("change", event => {
+  if (event.target.id === "stickerPhotoInput") createPhotoSticker(event.target.files?.[0]);
 });
 $("attachmentMenu")?.addEventListener("click", event => {
   const action = event.target.closest("[data-attach-action]")?.dataset.attachAction;
