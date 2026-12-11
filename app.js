@@ -3357,8 +3357,10 @@ function showCallPanel(show) {
       ? (appLanguage === "en" ? "VIDEO CALL" : appLanguage === "ar" ? "مكالمة فيديو" : appLanguage === "hi" ? "वीडियो कॉल" : appLanguage === "ur" ? "ویڈیو کال" : "വീഡിയോ കോൾ")
       : (appLanguage === "en" ? "VOICE CALL" : appLanguage === "ar" ? "مكالمة صوتية" : appLanguage === "hi" ? "वॉइस कॉल" : appLanguage === "ur" ? "وائس کال" : "വോയിസ് കോൾ");
     if ($("callCameraBtn")) $("callCameraBtn").classList.toggle("hidden", currentCall?.mode !== "video");
-    // Call audio starts unmuted in every browser; APK may additionally route it to speakerphone.
-    updateCallControl("callSpeakerBtn", true, "ശബ്ദം ഓൺ", "ശബ്ദം ഓഫ്");
+    // Native Android starts on the earpiece/headset; web browsers start with remote audio unmuted.
+    // Keep the button state aligned with the real initial route so the first tap enables speakerphone.
+    const speakerInitiallyOn = !window.AndroidCallAudio?.setSpeakerphone;
+    updateCallControl("callSpeakerBtn", speakerInitiallyOn, "ശബ്ദം ഓൺ", "ശബ്ദം ഓഫ്");
   }
   if (!show) {
     ["callSpeakerBtn","callMicBtn","callCameraBtn"].forEach(id => {
