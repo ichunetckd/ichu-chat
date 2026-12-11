@@ -347,6 +347,13 @@ Object.assign(languageText.ar, {calls:"المكالمات"});
 Object.assign(languageText.hi, {calls:"कॉल"});
 Object.assign(languageText.ur, {calls:"کالز"});
 
+Object.assign(languageText.ml, {settingsAccountShortcut:"അക്കൗണ്ട്",settingsLanguageShortcut:"ഭാഷ",settingsPrivacyShortcut:"സ്വകാര്യത",settingsAlertsShortcut:"അറിയിപ്പുകൾ",settingsContactsShortcut:"കോൺടാക്ടുകൾ",settingsGroupsShortcut:"ഗ്രൂപ്പുകൾ",settingsManageShortcut:"നിയന്ത്രണം",settingsAboutShortcut:"വിവരം"});
+Object.assign(languageText.en, {settingsAccountShortcut:"Account",settingsLanguageShortcut:"Language",settingsPrivacyShortcut:"Privacy",settingsAlertsShortcut:"Alerts",settingsContactsShortcut:"Contacts",settingsGroupsShortcut:"Groups",settingsManageShortcut:"Manage",settingsAboutShortcut:"About"});
+Object.assign(languageText.ar, {settingsAccountShortcut:"الحساب",settingsLanguageShortcut:"اللغة",settingsPrivacyShortcut:"الخصوصية",settingsAlertsShortcut:"التنبيهات",settingsContactsShortcut:"جهات الاتصال",settingsGroupsShortcut:"المجموعات",settingsManageShortcut:"الإدارة",settingsAboutShortcut:"حول"});
+Object.assign(languageText.hi, {settingsAccountShortcut:"खाता",settingsLanguageShortcut:"भाषा",settingsPrivacyShortcut:"गोपनीयता",settingsAlertsShortcut:"सूचनाएँ",settingsContactsShortcut:"संपर्क",settingsGroupsShortcut:"समूह",settingsManageShortcut:"प्रबंधन",settingsAboutShortcut:"जानकारी"});
+Object.assign(languageText.ur, {settingsAccountShortcut:"اکاؤنٹ",settingsLanguageShortcut:"زبان",settingsPrivacyShortcut:"رازداری",settingsAlertsShortcut:"اطلاعات",settingsContactsShortcut:"رابطے",settingsGroupsShortcut:"گروپس",settingsManageShortcut:"انتظام",settingsAboutShortcut:"تعارف"});
+
+
 function applyLanguage() {
   appLanguage = localStorage.getItem(languageKey()) || "ml";
   const dict = languageText[appLanguage] || languageText.ml;
