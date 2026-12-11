@@ -540,6 +540,34 @@ if ("serviceWorker" in navigator) {
   });
 }
 
+// Native Android APK share receiver. Android passes content URIs as bounded base64 data;
+// convert them to real File objects so the same in-app share picker handles PWA and APK.
+window.ichuHandleNativeShare = payload => {
+  try {
+    const files = (payload?.files || []).map(item => {
+      const binary = atob(String(item.data || ""));
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      return new File([bytes], String(item.name || "shared-file"), {
+        type: String(item.type || "application/octet-stream")
+      });
+    });
+    openIncomingSharePicker({
+      type: "ICHU_INCOMING_SHARE",
+      title: String(payload?.title || ""),
+      text: String(payload?.text || ""),
+      url: String(payload?.url || ""),
+      files
+    }).catch(error => {
+      console.warn("Native Android share handling failed:", error);
+      note("മറ്റൊരു ആപ്പിൽ നിന്നുള്ള ഷെയർ സ്വീകരിക്കാനായില്ല.");
+    });
+  } catch (error) {
+    console.warn("Native Android share conversion failed:", error);
+    note("ഷെയർ ചെയ്ത ഫയൽ തുറക്കാനായില്ല.");
+  }
+};
+
 async function showApp() {
   visible("authScreen", !me);
   visible("mainScreen", !!me);
