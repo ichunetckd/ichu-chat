@@ -2986,3 +2986,8 @@ main {padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 .community-audience-row{display:flex;gap:8px;align-items:center}
 .community-audience-row select,.community-audience-row input{min-width:0;flex:1;padding:9px 11px;border:1px solid #d7e2ed;border-radius:10px;background:#fff;color:#20354c;font:inherit;font-size:13px}
 .community-audience small{display:block;margin-top:5px;color:#718197;font-size:11px;line-height:1.4}
+
+
+/* Voice-to-text typing */
+.message-form .voice-typing-btn { background:#e8f0ff; color:#214f9b; border:1px solid #cbdaf5; }
+.message-form .voice-typing-btn.is-listening { background:#fff0d9; color:#9a4d00; border-color:#ffd59a; animation:voice-pulse 1.2s infinite; }
