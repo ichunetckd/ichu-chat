@@ -2991,3 +2991,8 @@ main {padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 /* Voice-to-text typing */
 .message-form .voice-typing-btn { background:#e8f0ff; color:#214f9b; border:1px solid #cbdaf5; }
 .message-form .voice-typing-btn.is-listening { background:#fff0d9; color:#9a4d00; border-color:#ffd59a; animation:voice-pulse 1.2s infinite; }
+
+
+/* Poll Plus: compact optional answer fields */
+.poll-composer-card { max-height: min(88vh, 760px); overflow-y: auto; }
+.poll-composer-card .poll-extra-option { background:#fbfcff; }
