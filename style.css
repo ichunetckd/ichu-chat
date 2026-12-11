@@ -3052,3 +3052,96 @@ main {padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 @keyframes ichuRefreshSpin{from{rotate:0deg}to{rotate:360deg}}
 @media(max-width:360px){.topbar .header-refresh-btn{left:9px;width:36px;height:36px;min-width:36px;min-height:36px;font-size:23px}}
 @media(prefers-reduced-motion:reduce){.topbar .header-refresh-btn.is-refreshing{animation:none}}
+
+
+/* ICHU CHAT Royal Gold premium theme */
+:root{
+  --wa-green:#b58a32;
+  --wa-green-dark:#76551b;
+  --wa-bright:#e3c16d;
+  --wa-bg:#f8f6ef;
+  --wa-panel:#fffdf8;
+  --wa-line:#eadfca;
+  --wa-outgoing:#f6edda;
+}
+body{background:#eee8da!important;color:#263247}
+#app{background:#fbf9f3!important}
+.topbar{
+  background:linear-gradient(112deg,#101d35 0%,#172b49 58%,#263c58 100%)!important;
+  border-bottom:1px solid rgba(222,185,101,.35)!important;
+  box-shadow:0 8px 24px rgba(30,35,45,.20)!important;
+}
+.topbar:before{background:rgba(211,171,82,.15)!important}
+.topbar:after{background:rgba(255,255,255,.055)!important}
+.brand-wordmark h2{color:#fff!important}
+.brand-wordmark h2:before{
+  background:linear-gradient(145deg,#f3dc9a 0%,#c79a3e 55%,#8e6824 100%)!important;
+  color:#172b49!important;
+  box-shadow:0 5px 16px rgba(211,171,82,.28)!important;
+}
+.topbar .header-refresh-btn{
+  border-color:rgba(236,207,139,.48)!important;
+  background:linear-gradient(145deg,rgba(214,177,93,.28),rgba(255,255,255,.08))!important;
+  color:#f5dda0!important;
+}
+.topbar .menu-dots{color:#f5dda0!important}
+.quick-actions.whatsapp-tabs button.active,
+#bottomNav button.active{
+  color:#8c651f!important;background:#f5edda!important;
+}
+.quick-actions.whatsapp-tabs button.active:after{background:linear-gradient(90deg,#b58a32,#f0d58e)!important}
+#bottomNav{
+  background:rgba(255,253,248,.96)!important;
+  border-top:1px solid #e9ddc5!important;
+  box-shadow:0 -9px 30px rgba(83,64,29,.10)!important;
+}
+#bottomNav button.active,#bottomNav button.active span{color:#9a7026!important}
+#bottomNav button.active:before{background:linear-gradient(90deg,#a87925,#e7c977)!important}
+.home-hero,.public-card{
+  background:linear-gradient(118deg,#172b49 0%,#30445d 62%,#9b742e 100%)!important;
+  box-shadow:0 12px 27px rgba(83,64,29,.18)!important;
+}
+.home-hero-mark,.about-mark,.settings-hero-mark{
+  background:linear-gradient(145deg,#f3dfa7,#c59a43)!important;color:#1c2d45!important;
+}
+.primary-btn,#groupsTab #createGroupBtn,.message-form button,
+.community-member-chat,.sticker-photo-actions button[data-sticker-send]{
+  background:linear-gradient(110deg,#987020 0%,#c49a43 55%,#e0c16f 100%)!important;
+  color:#fff!important;border:1px solid rgba(142,103,29,.25)!important;
+  box-shadow:0 5px 13px rgba(160,119,40,.18)!important;
+}
+.contact-add-btn,.home-status-heading button{
+  color:#89631f!important;background:#f4ecd9!important;border-color:#e7d8b6!important;
+}
+#chatList > button,#groupList > button,#statusList .status-item{
+  border-color:#eee3cf!important;background:#fffdf9!important;
+}
+.private-chats-heading .section-heading,
+#groupsTab > .section-heading,#statusTab .section-heading,#callsTab .section-heading{
+  color:#26364b!important;
+}
+.settings-screen,.community-screen{background:#f7f3e9!important}
+.settings-hero,.status-page-heading,.call-history-heading,.chat-header{
+  background:linear-gradient(112deg,#172b49 0%,#30445d 65%,#98712e 100%)!important;
+}
+.settings-section,.community-preferences,.community-connect{
+  border-color:#e8dcc4!important;
+}
+#settingsScreen .settings-accordion-trigger{color:#29384b!important;background:#fffdf8!important}
+#settingsScreen .settings-accordion.is-open{border-color:#d6bd83!important}
+#settingsScreen .settings-chevron{color:#a17a32!important}
+#settingsScreen .settings-section-icon{filter:saturate(.85)}
+.auth-screen{background:linear-gradient(145deg,#f4eedf,#fffdf8 68%)!important}
+.auth-logo{
+  background:linear-gradient(145deg,#f4dfa4,#c69b45 58%,#94702d)!important;
+  color:#172b49!important;box-shadow:0 12px 28px rgba(160,119,40,.20)!important;
+}
+.auth-screen h1{color:#263b55!important}
+.auth-card{border-color:#eadfc9!important}
+.secondary-btn{background:#f5efdf!important;color:#665022!important}
+.messages .message.mine{background:#f4ead4!important}
+.community-connect-heading>span{background:#f4ecd9!important;color:#8e6824!important}
+.community-location-toggle input{accent-color:#a77c2c!important}
+.community-moderation-state{border-color:rgba(174,132,48,.28);background:rgba(222,190,116,.16)}
+.ichu-product-footer{background:#f7f3e9!important}
+@media(prefers-reduced-motion:reduce){.topbar .header-refresh-btn.is-refreshing{animation:none}}
