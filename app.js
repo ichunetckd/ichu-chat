@@ -345,6 +345,47 @@ async function chooseAppLanguage(value) {
   if (me) { await Promise.all([loadChats(), loadGroups(), loadStatuses()]); if (activeChat) await loadMessages(); }
   note(t("languageChanged"));
 }
+function startVoiceTyping() {
+  const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!SpeechRecognition) return note("ഈ ബ്രൗസറിൽ Voice Typing പിന്തുണയില്ല. Chrome-ൽ തുറന്ന് ശ്രമിക്കുക.");
+  if (voiceTypingRecognition) {
+    try { voiceTypingRecognition.stop(); } catch (_) {}
+    voiceTypingRecognition = null;
+    return;
+  }
+  const recognition = new SpeechRecognition();
+  voiceTypingRecognition = recognition;
+  recognition.lang = ({ ml: "ml-IN", en: "en-IN", ar: "ar-SA", hi: "hi-IN", ur: "ur-PK" })[appLanguage] || "en-IN";
+  recognition.continuous = true;
+  recognition.interimResults = false;
+  const button = $("voiceTypingBtn");
+  if (button) { button.classList.add("is-listening"); button.textContent = "⏹️"; }
+  note("സംസാരം കേൾക്കുന്നു…");
+  recognition.onresult = event => {
+    const input = $("messageInput");
+    if (!input) return;
+    const words = Array.from(event.results || []).slice(event.resultIndex || 0)
+      .map(result => result[0]?.transcript || "").filter(Boolean).join(" ").trim();
+    if (words) {
+      input.value = (input.value ? input.value.trimEnd() + " " : "") + words;
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }
+  };
+  recognition.onerror = event => {
+    if (event.error !== "no-speech" && event.error !== "aborted") note("Voice Typing: " + event.error);
+  };
+  recognition.onend = () => {
+    if (voiceTypingRecognition === recognition) voiceTypingRecognition = null;
+    if (button) { button.classList.remove("is-listening"); button.textContent = "🗣️"; }
+  };
+  try { recognition.start(); }
+  catch (error) {
+    voiceTypingRecognition = null;
+    if (button) { button.classList.remove("is-listening"); button.textContent = "🗣️"; }
+    note("Voice Typing ആരംഭിക്കാനായില്ല: " + (error.message || "വീണ്ടും ശ്രമിക്കുക"));
+  }
+}
+
 function translateMessage(text) {
   const target = appLanguage || "ml";
   const url = "https://translate.google.com/?sl=auto&tl=" +
@@ -3884,6 +3925,7 @@ $("chatFileInput")?.addEventListener("change", e => {
   if (spec?.type === "image") openProfileCropper(file, "chat");
   else uploadChatAttachment(file);
 });
+$("voiceTypingBtn")?.addEventListener("click", startVoiceTyping);
 $("voiceRecordBtn")?.addEventListener("click", toggleVoiceRecording);
 $("voiceCallBtn")?.addEventListener("click", () => startCall("voice"));
 $("videoCallBtn")?.addEventListener("click", () => startCall("video"));
