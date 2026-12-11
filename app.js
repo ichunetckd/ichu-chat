@@ -1632,19 +1632,22 @@ function createChatPoll() {
   const modal = $("pollComposer");
   if (!modal) return note("പോൾ ഫോം ലഭ്യമല്ല. പേജ് പുതുക്കുക.");
   $("pollQuestionInput").value = "";
-  $("pollOption1Input").value = "";
-  $("pollOption2Input").value = "";
-  $("pollOption3Input").value = "";
+  for (let i = 1; i <= 8; i++) {
+    const field = $("pollOption" + i + "Input");
+    if (field) field.value = "";
+  }
   visible("pollComposer", true);
   $("pollQuestionInput").focus();
 }
 async function submitChatPoll(event) {
   event.preventDefault();
   const question = $("pollQuestionInput")?.value.trim() || "";
-  const options = ["pollOption1Input", "pollOption2Input", "pollOption3Input"]
-    .map(id => $(id)?.value.trim() || "").filter(Boolean);
+  const options = Array.from({ length: 8 }, (_, index) =>
+    $("pollOption" + (index + 1) + "Input")?.value.trim() || ""
+  ).filter(Boolean);
   if (!question) return note("ദയവായി പോൾ ചോദ്യം എഴുതുക.");
   if (options.length < 2) return note("കുറഞ്ഞത് രണ്ട് ഉത്തരങ്ങളെങ്കിലും നൽകണം.");
+  if (options.some(option => option.length > 100)) return note("ഓരോ ഉത്തരവും 100 അക്ഷരത്തിൽ താഴെയായിരിക്കണം.");
   visible("pollComposer", false);
   await sendStructuredMessage("poll", { question: question.slice(0, 180), options });
 }
