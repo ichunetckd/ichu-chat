@@ -1620,7 +1620,7 @@ function clearPhotoStickerPreview() {
 }
 async function createPhotoSticker(file) {
   if (!file) return;
-  if (!/^image\\/(jpeg|png|webp)$/.test(file.type)) return note("JPG, PNG അല്ലെങ്കിൽ WebP ചിത്രം തിരഞ്ഞെടുക്കുക.");
+  if (!/^image\/(jpeg|png|webp)$/.test(file.type)) return note("JPG, PNG അല്ലെങ്കിൽ WebP ചിത്രം തിരഞ്ഞെടുക്കുക.");
   if (file.size > 10 * 1024 * 1024) return note("ചിത്രം 10 MB-ൽ താഴെയായിരിക്കണം.");
   try {
     const bitmap = await createImageBitmap(file);
