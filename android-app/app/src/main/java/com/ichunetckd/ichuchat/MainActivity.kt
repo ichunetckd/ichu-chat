@@ -8,6 +8,10 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.database.Cursor
+import android.provider.OpenableColumns
+import android.util.Base64
+import java.io.ByteArrayOutputStream
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
@@ -33,12 +37,14 @@ class MainActivity : AppCompatActivity() {
     private lateinit var assetLoader: WebViewAssetLoader
     private var pendingWebPermission: PermissionRequest? = null
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
+    private var pendingNativeShareScript: String? = null
 
     companion object {
         private const val CONTACTS_PERMISSION_REQUEST = 4101
         private const val MEDIA_PERMISSION_REQUEST = 4102
         private const val FILE_CHOOSER_REQUEST = 4103
         private const val APP_ASSET_HOST = "appassets.androidplatform.net"
+        private const val MAX_SHARED_FILE_BYTES = 20 * 1024 * 1024
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -63,6 +69,11 @@ class MainActivity : AppCompatActivity() {
         requestNotificationPermission()
 
         webView.webViewClient = object : WebViewClient() {
+            override fun onPageFinished(view: WebView?, url: String?) {
+                super.onPageFinished(view, url)
+                deliverPendingNativeShare()
+            }
+
             override fun shouldInterceptRequest(
                 view: WebView?,
                 request: WebResourceRequest
@@ -132,12 +143,104 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
         webView.loadUrl("https://$APP_ASSET_HOST/assets/public/index.html")
+        handleIncomingShareIntent(intent)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
             override fun handleOnBackPressed() {
                 if (webView.canGoBack()) webView.goBack() else finish()
             }
         })
+    }
+
+    override fun onNewIntent(intent: Intent) {
+        super.onNewIntent(intent)
+        setIntent(intent)
+        handleIncomingShareIntent(intent)
+    }
+
+    private fun handleIncomingShareIntent(intent: Intent?) {
+        if (intent == null || (intent.action != Intent.ACTION_SEND && intent.action != Intent.ACTION_SEND_MULTIPLE)) return
+        val payload = JSONObject()
+            .put("title", intent.getStringExtra(Intent.EXTRA_TITLE).orEmpty())
+            .put("text", intent.getCharSequenceExtra(Intent.EXTRA_TEXT)?.toString().orEmpty())
+            .put("url", "")
+        val uris = linkedSetOf<Uri>()
+        try {
+            if (Build.VERSION.SDK_INT >= 33) {
+                if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
+                    intent.getParcelableArrayListExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let { uris.addAll(it) }
+                } else {
+                    intent.getParcelableExtra(Intent.EXTRA_STREAM, Uri::class.java)?.let { uris.add(it) }
+                }
+            } else {
+                @Suppress("DEPRECATION")
+                if (intent.action == Intent.ACTION_SEND_MULTIPLE) {
+                    intent.getParcelableArrayListExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris.addAll(it) }
+                } else {
+                    intent.getParcelableExtra<Uri>(Intent.EXTRA_STREAM)?.let { uris.add(it) }
+                }
+            }
+            intent.clipData?.let { clip ->
+                for (index in 0 until clip.itemCount) clip.getItemAt(index).uri?.let { uris.add(it) }
+            }
+        } catch (error: Exception) {
+            android.util.Log.w("ICHU_SHARE", "Could not read shared URI list", error)
+        }
+
+        val files = JSONArray()
+        uris.forEach { uri ->
+            try {
+                val mime = contentResolver.getType(uri) ?: intent.type ?: "application/octet-stream"
+                val name = queryDisplayName(uri) ?: "shared-file"
+                val bytes = contentResolver.openInputStream(uri)?.use { input ->
+                    val output = ByteArrayOutputStream()
+                    val buffer = ByteArray(8192)
+                    var total = 0
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        total += count
+                        if (total > MAX_SHARED_FILE_BYTES) throw IllegalArgumentException("Shared file exceeds 20 MB")
+                        output.write(buffer, 0, count)
+                    }
+                    output.toByteArray()
+                } ?: return@forEach
+                if (bytes.isNotEmpty()) {
+                    files.put(JSONObject()
+                        .put("name", name)
+                        .put("type", mime)
+                        .put("size", bytes.size)
+                        .put("data", Base64.encodeToString(bytes, Base64.NO_WRAP)))
+                }
+            } catch (error: Exception) {
+                android.util.Log.w("ICHU_SHARE", "Could not import shared file: $uri", error)
+            }
+        }
+        payload.put("files", files)
+        pendingNativeShareScript = "window.ichuHandleNativeShare && window.ichuHandleNativeShare($payload)"
+        deliverPendingNativeShare()
+    }
+
+    private fun queryDisplayName(uri: Uri): String? {
+        var cursor: Cursor? = null
+        return try {
+            cursor = contentResolver.query(uri, arrayOf(OpenableColumns.DISPLAY_NAME), null, null, null)
+            if (cursor != null && cursor.moveToFirst()) {
+                val index = cursor.getColumnIndex(OpenableColumns.DISPLAY_NAME)
+                if (index >= 0) cursor.getString(index) else null
+            } else null
+        } catch (_: Exception) {
+            null
+        } finally {
+            cursor?.close()
+        }
+    }
+
+    private fun deliverPendingNativeShare() {
+        val script = pendingNativeShareScript ?: return
+        if (!::webView.isInitialized) return
+        pendingNativeShareScript = null
+        webView.post { webView.evaluateJavascript(script, null) }
     }
 
     private fun createNotificationChannel() {
