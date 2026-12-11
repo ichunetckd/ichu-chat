@@ -247,18 +247,27 @@
           <a href="#settingsManage" aria-label="Manage chats"><span>🗂️</span><small data-i18n="settingsManageShortcut">Manage</small></a>
           <a href="#settingsAbout" aria-label="About ICHU CHAT"><span>ℹ️</span><small data-i18n="settingsAboutShortcut">About</small></a>
         </nav>
-        <div id="profileTab" class="settings-section profile-settings" aria-label="My Profile and Account">
-          <h3 data-i18n="myProfile">👤 My Profile &amp; Account</h3>
-          <div id="profileInfo"></div>
-          <div id="settingsNotifications" class="push-notification-tools">
-            <button id="enablePushBtn" type="button" class="primary-btn" data-i18n="pushEnable">🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക</button>
-            <small id="pushStatus" role="status" data-i18n="pushHelp">ഫോൺ അടച്ചിരിക്കുമ്പോൾ അറിയിപ്പ് ലഭിക്കാൻ ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക.</small>
+        <section id="profileTab" class="settings-section settings-accordion profile-settings" aria-label="My Profile and Account">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span>👤 <span data-i18n="myProfile">My Profile &amp; Account</span></span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden>
+            <div id="profileInfo"></div>
+            <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+            <button id="logoutBtn" class="secondary-btn" data-i18n="logout">Logout</button>
           </div>
-          <input id="profilePhotoInput" type="file" accept="image/jpeg,image/png,image/webp" hidden>
-          <button id="logoutBtn" class="secondary-btn" data-i18n="logout">Logout</button>
-        </div>
-        <div id="settingsLanguage" class="settings-section language-settings"><div class="settings-card-icon">🌐</div><div class="settings-card-copy">
-          <h3 data-i18n="languageTitle">🌐 ഭാഷ / Language</h3>
+        </section>
+        <section id="settingsNotifications" class="settings-section settings-accordion" aria-label="Notifications">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span>🔔 <span data-i18n="settingsAlertsShortcut">Alerts</span></span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden>
+            <div class="push-notification-tools">
+              <button id="enablePushBtn" type="button" class="primary-btn" data-i18n="pushEnable">🔔 അറിയിപ്പുകൾ / Incoming Call Alerts ഓൺ ചെയ്യുക</button>
+              <small id="pushStatus" role="status" data-i18n="pushHelp">ഫോൺ അടച്ചിരിക്കുമ്പോൾ അറിയിപ്പ് ലഭിക്കാൻ ഇത് ഒരിക്കൽ ഓൺ ചെയ്യുക.</small>
+            </div>
+          </div>
+        </section>
+        <section id="settingsLanguage" class="settings-section language-settings">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span>🌐 🌐 ഭാഷ / Language</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden><div class="settings-card-icon">🌐</div><div class="settings-card-copy">
+          
           <p data-i18n="languageHelp">ആപ്പിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക.</p>
           <label for="appLanguage" data-i18n="chooseLanguage">App Language</label>
           <select id="appLanguage" class="language-select">
@@ -268,41 +277,43 @@
             <option value="hi">हिन्दी</option>
             <option value="ur">اردو</option>
           </select>
-          <small data-i18n="translationNote">സന്ദേശങ്ങൾ വിവർത്തനം ചെയ്യാൻ ഓരോ സന്ദേശത്തിന്റെയും Translate അമർത്തുക.</small></div>
-        </div>
-        <div id="settingsPrivacy" class="settings-section privacy-settings"><div class="settings-card-heading"><div class="settings-card-icon">🔐</div><div><span class="settings-kicker" data-i18n="accountControl">ACCOUNT CONTROL</span><h3 data-i18n="privacyTitle">സ്വകാര്യത / PRIVACY</h3></div></div>
+          <small data-i18n="translationNote">സന്ദേശങ്ങൾ വിവർത്തനം ചെയ്യാൻ ഓരോ സന്ദേശത്തിന്റെയും Translate അമർത്തുക.</small></div></div>
+        </section>
+        <section id="settingsPrivacy" class="settings-section privacy-settings">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span>🔐 സ്വകാര്യത / PRIVACY</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden><div class="settings-card-heading"><div class="settings-card-icon">🔐</div><div><span class="settings-kicker" data-i18n="accountControl">ACCOUNT CONTROL</span></div></div>
           <p data-i18n="privacyHelp">നിങ്ങളുടെ ഓൺലൈൻ വിവരങ്ങളും സന്ദേശം വായിച്ചതിന്റെ അടയാളവും നിയന്ത്രിക്കാം.</p>
           <label class="privacy-option"><span class="privacy-option-copy"><b data-i18n="lastSeen">Last Seen &amp; Online</b><small data-i18n="lastSeenHelp">നിങ്ങളുടെ ഓൺലൈൻ നിലയും അവസാനമായി കണ്ട സമയവും</small></span><input id="privacyLastSeen" type="checkbox" checked><i class="privacy-switch"></i></label>
-          <label class="privacy-option"><span class="privacy-option-copy"><b data-i18n="readReceipts">Read Receipts</b><small data-i18n="readReceiptsHelp">നിങ്ങൾ സന്ദേശം വായിച്ചതിന്റെ നീല ടിക്ക്</small></span><input id="privacyReadReceipts" type="checkbox" checked><i class="privacy-switch"></i></label>
-        </div>
-        <div id="settingsAbout" class="settings-section brand-about">
-          <div class="about-mark">I</div>
-          <h3>ICHU CHAT</h3>
+          <label class="privacy-option"><span class="privacy-option-copy"><b data-i18n="readReceipts">Read Receipts</b><small data-i18n="readReceiptsHelp">നിങ്ങൾ സന്ദേശം വായിച്ചതിന്റെ നീല ടിക്ക്</small></span><input id="privacyReadReceipts" type="checkbox" checked><i class="privacy-switch"></i></label></div>
+        </section>
+        <section id="settingsAbout" class="settings-section brand-about">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span>ℹ️ ICHU CHAT</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden><div class="about-mark">I</div>
+          
           <p class="about-tagline">Connect Beyond Limits</p>
           <p><strong>A Product of ICHUNETCKD</strong></p>
           <p>Designed &amp; Developed by ICHUNETCKD</p>
-          <small data-i18n="versionRights">Version 1.0 · © 2026 ICHUNETCKD. All Rights Reserved.</small>
-        </div>
-        <div id="settingsContacts" class="settings-section">
-          <h3 data-i18n="addNumberTitle">നമ്പർ ചേർക്കുക</h3>
-          <p data-i18n="addNumberHelp">ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.</p>
+          <small data-i18n="versionRights">Version 1.0 · © 2026 ICHUNETCKD. All Rights Reserved.</small></div>
+        </section>
+        <section id="settingsContacts" class="settings-section">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span>📇 നമ്പർ ചേർക്കുക</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden><p data-i18n="addNumberHelp">ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.</p>
           <div class="search-box">
             <input id="settingsPhone" type="tel" inputmode="numeric" placeholder="ഫോൺ നമ്പർ" data-i18n-placeholder="phonePlaceholder">
             <button id="settingsPickContactBtn" type="button" class="contact-pick-btn">📇 <span data-i18n="pickContact">കോൺടാക്ട്</span></button>
             <button id="settingsAddNumberBtn" data-i18n="add">Add</button>
-          </div>
-        </div>
-        <div id="settingsGroups" class="settings-section">
-          <h3 data-i18n="groupManagement">ഗ്രൂപ്പ് നിയന്ത്രണം</h3>
-          <p data-i18n="groupManagementHelp">പുതിയ ഗ്രൂപ്പ് സൃഷ്ടിക്കാം. നിലവിലുള്ള ഗ്രൂപ്പുകൾ താഴെ കാണാം.</p>
-          <button id="settingsCreateGroupBtn" class="primary-btn">＋ <span data-i18n="createGroup">Create Group</span></button>
-        </div>
-        <div id="settingsManage" class="settings-section">
-          <h3 data-i18n="removeChatsTitle">ചാറ്റുകൾ / ഗ്രൂപ്പുകൾ നീക്കം ചെയ്യുക</h3>
-          <p data-i18n="removeChatsHelp">ഇവിടെ Remove അമർത്തിയാൽ നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാത്രം മാറും. മറ്റുള്ളവരുടെ ചാറ്റുകളോ സന്ദേശങ്ങളോ ഡിലീറ്റ് ചെയ്യില്ല.</p>
-          <div id="settingsManageList"></div>
-        </div>
-
+          </div></div>
+        </section>
+        <section id="settingsGroups" class="settings-section">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span>👥 ഗ്രൂപ്പ് നിയന്ത്രണം</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden><p data-i18n="groupManagementHelp">പുതിയ ഗ്രൂപ്പ് സൃഷ്ടിക്കാം. നിലവിലുള്ള ഗ്രൂപ്പുകൾ താഴെ കാണാം.</p>
+          <button id="settingsCreateGroupBtn" class="primary-btn">＋ <span data-i18n="createGroup">Create Group</span></button></div>
+        </section>
+        <section id="settingsManage" class="settings-section">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span>🗂️ ചാറ്റുകൾ / ഗ്രൂപ്പുകൾ നീക്കം ചെയ്യുക</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden><p data-i18n="removeChatsHelp">ഇവിടെ Remove അമർത്തിയാൽ നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാത്രം മാറും. മറ്റുള്ളവരുടെ ചാറ്റുകളോ സന്ദേശങ്ങളോ ഡിലീറ്റ് ചെയ്യില്ല.</p>
+          <div id="settingsManageList"></div></div>
+        </section>
       </section>
 
       <!-- CHAT WINDOW -->
