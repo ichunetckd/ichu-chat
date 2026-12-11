@@ -3145,3 +3145,180 @@ body{background:#eee8da!important;color:#263247}
 .community-moderation-state{border-color:rgba(174,132,48,.28);background:rgba(222,190,116,.16)}
 .ichu-product-footer{background:#f7f3e9!important}
 @media(prefers-reduced-motion:reduce){.topbar .header-refresh-btn.is-refreshing{animation:none}}
+
+
+/* ICHU CHAT — mobile conversation readability and header alignment */
+#chatScreen:not(.hidden) {
+  display:flex !important;
+  flex-direction:column !important;
+  min-height:0 !important;
+  overflow:hidden !important;
+}
+#chatScreen:not(.hidden) > .chat-header {
+  display:flex !important;
+  align-items:center !important;
+  gap:7px !important;
+  min-height:68px !important;
+  padding:8px 9px !important;
+  flex:0 0 auto !important;
+  box-sizing:border-box !important;
+}
+#chatScreen:not(.hidden) > .chat-header > #backBtn,
+#chatScreen:not(.hidden) > .chat-header > #chatHeaderAvatar,
+#chatScreen:not(.hidden) > .chat-header > #chatMenuBtn {
+  flex:0 0 38px !important;
+  width:38px !important;
+  min-width:38px !important;
+  height:38px !important;
+  min-height:38px !important;
+  padding:4px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  box-sizing:border-box !important;
+}
+#chatScreen:not(.hidden) > .chat-header > .chat-header-titles {
+  flex:1 1 auto !important;
+  width:0 !important;
+  min-width:0 !important;
+  overflow:hidden !important;
+}
+#chatScreen:not(.hidden) > .chat-header .chat-header-titles h3 {
+  max-width:100% !important;
+  overflow:hidden !important;
+  text-overflow:ellipsis !important;
+  white-space:nowrap !important;
+}
+#chatScreen:not(.hidden) > .chat-header .chat-call-actions {
+  display:flex !important;
+  flex:0 0 auto !important;
+  align-items:center !important;
+  justify-content:center !important;
+  gap:4px !important;
+  min-width:0 !important;
+}
+#chatScreen:not(.hidden) > .chat-header .call-action-btn {
+  flex:0 0 38px !important;
+  width:38px !important;
+  min-width:38px !important;
+  height:38px !important;
+  min-height:38px !important;
+  padding:4px !important;
+  display:inline-flex !important;
+  align-items:center !important;
+  justify-content:center !important;
+  font-size:18px !important;
+  line-height:1 !important;
+  border-radius:12px !important;
+  box-sizing:border-box !important;
+}
+#chatScreen:not(.hidden) > .chat-header .call-action-btn.hidden {
+  display:none !important;
+}
+#chatScreen:not(.hidden) > .chat-message-search {
+  flex:0 0 auto !important;
+  min-width:0 !important;
+}
+#chatScreen:not(.hidden) > #messages {
+  flex:1 1 0 !important;
+  min-height:0 !important;
+  width:100% !important;
+  box-sizing:border-box !important;
+  overflow-x:hidden !important;
+  overflow-y:auto !important;
+  overscroll-behavior:contain;
+  -webkit-overflow-scrolling:touch;
+  padding:14px 10px 18px !important;
+  gap:10px !important;
+}
+#chatScreen:not(.hidden) > #messages > .message {
+  display:flex !important;
+  flex:0 0 auto !important;
+  width:100% !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+  align-items:flex-end !important;
+  overflow:visible !important;
+}
+#chatScreen:not(.hidden) > #messages > .message > .message-body {
+  display:flex !important;
+  flex:0 1 auto !important;
+  width:auto !important;
+  min-width:0 !important;
+  max-width:min(84%, 560px) !important;
+  box-sizing:border-box !important;
+  overflow:visible !important;
+}
+#chatScreen:not(.hidden) > #messages > .message.mine > .message-body {
+  max-width:min(90%, 560px) !important;
+}
+#chatScreen:not(.hidden) > #messages .message-bubble {
+  display:block !important;
+  width:auto !important;
+  min-width:0 !important;
+  max-width:100% !important;
+  box-sizing:border-box !important;
+  overflow:visible !important;
+  overflow-wrap:anywhere !important;
+  word-break:break-word !important;
+}
+#chatScreen:not(.hidden) > #messages .message-content {
+  display:block !important;
+  width:auto !important;
+  max-width:100% !important;
+  min-width:0 !important;
+  white-space:pre-wrap !important;
+  overflow-wrap:anywhere !important;
+  word-break:break-word !important;
+  line-height:1.6 !important;
+  font-size:15px !important;
+}
+#chatScreen:not(.hidden) > #messages .message-meta {
+  max-width:100% !important;
+  white-space:normal !important;
+  overflow-wrap:anywhere !important;
+}
+#chatScreen:not(.hidden) > #messageForm {
+  flex:0 0 auto !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+#chatScreen:not(.hidden) > #messageForm #messageInput {
+  flex:1 1 0 !important;
+  width:0 !important;
+  min-width:0 !important;
+  box-sizing:border-box !important;
+}
+@media (max-width:420px) {
+  #chatScreen:not(.hidden) > .chat-header {
+    gap:5px !important;
+    padding-left:7px !important;
+    padding-right:7px !important;
+  }
+  #chatScreen:not(.hidden) > .chat-header > #backBtn,
+  #chatScreen:not(.hidden) > .chat-header > #chatHeaderAvatar,
+  #chatScreen:not(.hidden) > .chat-header > #chatMenuBtn {
+    flex-basis:34px !important;
+    width:34px !important;
+    min-width:34px !important;
+    height:36px !important;
+    min-height:36px !important;
+  }
+  #chatScreen:not(.hidden) > .chat-header .chat-call-actions { gap:2px !important; }
+  #chatScreen:not(.hidden) > .chat-header .call-action-btn {
+    flex-basis:34px !important;
+    width:34px !important;
+    min-width:34px !important;
+    height:36px !important;
+    min-height:36px !important;
+    font-size:17px !important;
+  }
+  #chatScreen:not(.hidden) > #messages { padding:12px 8px 16px !important; }
+  #chatScreen:not(.hidden) > #messages > .message > .message-body {
+    max-width:calc(100% - 34px) !important;
+  }
+  #chatScreen:not(.hidden) > #messages > .message.mine > .message-body {
+    max-width:92% !important;
+  }
+}
