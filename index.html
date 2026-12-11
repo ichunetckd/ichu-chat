@@ -208,6 +208,17 @@
           </div>
           <label class="community-location-toggle"><input id="communityShowLocation" type="checkbox"> Community അംഗങ്ങൾക്ക് എന്റെ രാജ്യം / ഭാഷ / പ്രദേശം കാണിക്കാം</label>
         </div>
+        <section class="community-connect">
+          <div class="community-connect-heading"><span>✦</span><div><h3 data-i18n="connectTitle">ICHU CONNECT · അംഗങ്ങളെ കണ്ടെത്തുക</h3><p data-i18n="connectHelp">രാജ്യം, ഭാഷ, സ്ഥലം എന്നിവ ഉപയോഗിച്ച് അംഗങ്ങളെ കണ്ടെത്താം.</p></div></div>
+          <div class="community-connect-filters">
+            <label data-i18n="connectCountryLabel">രാജ്യം<input id="connectCountryFilter" type="text" maxlength="80" placeholder="India"></label>
+            <label data-i18n="connectLanguageLabel">ഭാഷ<input id="connectLanguageFilter" type="text" maxlength="80" placeholder="Malayalam"></label>
+            <label data-i18n="connectPlaceLabel">സ്ഥലം<input id="connectPlaceFilter" type="text" maxlength="80" placeholder="Kerala, Kozhikode"></label>
+          </div>
+          <button id="findCommunityMembersBtn" type="button" class="primary-btn" data-i18n="connectSearch">അംഗങ്ങളെ കണ്ടെത്തുക</button>
+          <p class="community-connect-privacy" data-i18n="connectPrivacy">സ്വന്തം സ്ഥലം പങ്കിടാൻ സമ്മതിച്ച അംഗങ്ങളെ മാത്രമേ കാണിക്കൂ. ഫോൺ നമ്പർ കാണിക്കില്ല.</p>
+          <div id="communityMembersList" class="community-members-list" aria-live="polite"></div>
+        </section>
         <div class="community-choice">
           <b data-i18n="communityChoice">എല്ലാവർക്കും തുറന്ന Global Community</b>
           <p>നിങ്ങളുടെ ഇഷ്ടങ്ങൾ ചേർത്ത് ചേരാം. ഒന്നും നൽകാതെ നേരിട്ട് ലോകമെമ്പാടുമുള്ള ചാറ്റിലും പങ്കെടുക്കാം.</p>
@@ -456,7 +467,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261211-photo-sticker1"></script>
+<script defer src="app.js?v=20261211-connect1"></script>
   <script>
     (function () {
       const notice = document.getElementById('betaNotice');
