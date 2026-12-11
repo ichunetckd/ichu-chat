@@ -48,7 +48,7 @@
                 <data android:mimeType="audio/*" />
                 <data android:mimeType="application/pdf" />
                 <data android:mimeType="application/msword" />
-                <data android:mimeType="application/vnd.openxmlformats-officedocument.*" />
+                <data android:mimeType="application/*" />
                 <data android:mimeType="application/vnd.ms-excel" />
                 <data android:mimeType="application/vnd.ms-powerpoint" />
             </intent-filter>
