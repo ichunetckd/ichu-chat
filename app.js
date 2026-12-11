@@ -4244,6 +4244,47 @@ $("refreshBtn")?.addEventListener("click", async () => {
     if (btn) { btn.disabled = false; btn.classList.remove("is-refreshing"); }
   }
 });
+
+function closeSettingsAccordions(except = null) {
+  document.querySelectorAll("#settingsScreen .settings-accordion").forEach(section => {
+    if (section === except) return;
+    const trigger = section.querySelector(".settings-accordion-trigger");
+    const body = section.querySelector(".settings-accordion-body");
+    if (trigger) trigger.setAttribute("aria-expanded", "false");
+    if (body) body.hidden = true;
+    section.classList.remove("is-open");
+  });
+}
+$("settingsScreen")?.addEventListener("click", event => {
+  const shortcut = event.target.closest(".settings-shortcuts a");
+  if (shortcut) {
+    const id = (shortcut.getAttribute("href") || "").slice(1);
+    const section = id ? document.getElementById(id) : null;
+    if (!section?.classList.contains("settings-accordion")) return;
+    event.preventDefault();
+    closeSettingsAccordions(section);
+    const trigger = section.querySelector(".settings-accordion-trigger");
+    const body = section.querySelector(".settings-accordion-body");
+    if (trigger && body) {
+      trigger.setAttribute("aria-expanded", "true");
+      body.hidden = false;
+      section.classList.add("is-open");
+      section.scrollIntoView({behavior:"smooth", block:"start"});
+    }
+    return;
+  }
+  const trigger = event.target.closest(".settings-accordion-trigger");
+  if (!trigger) return;
+  const section = trigger.closest(".settings-accordion");
+  const body = section?.querySelector(".settings-accordion-body");
+  if (!section || !body) return;
+  const willOpen = body.hidden;
+  closeSettingsAccordions(section);
+  body.hidden = !willOpen;
+  trigger.setAttribute("aria-expanded", String(willOpen));
+  section.classList.toggle("is-open", willOpen);
+});
+
 $("settingsBtn")?.addEventListener("click", openSettings);
 $("appLanguage")?.addEventListener("change", e => chooseAppLanguage(e.target.value));
 $("privacyLastSeen")?.addEventListener("change", e => savePrivacyPreference("privacy_last_seen", e.target.checked));
