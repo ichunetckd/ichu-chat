@@ -290,6 +290,47 @@ Object.assign(languageText.ur, {
   close:"بند کریں", statusImageHint:"تصویر منتخب کریں یا کیمرہ استعمال کریں"
 });
 
+Object.assign(languageText.ml, {
+  connectTitle:"ICHU CONNECT · അംഗങ്ങളെ കണ്ടെത്തുക", connectHelp:"രാജ്യം, ഭാഷ, സ്ഥലം എന്നിവ ഉപയോഗിച്ച് അംഗങ്ങളെ കണ്ടെത്താം.",
+  connectCountryLabel:"രാജ്യം", connectLanguageLabel:"ഭാഷ", connectPlaceLabel:"സ്ഥലം", connectSearch:"അംഗങ്ങളെ കണ്ടെത്തുക",
+  connectPrivacy:"സ്വന്തം സ്ഥലം പങ്കിടാൻ സമ്മതിച്ച അംഗങ്ങളെ മാത്രമേ കാണിക്കൂ. ഫോൺ നമ്പർ കാണിക്കില്ല.",
+  connectLoading:"അംഗങ്ങളെ തിരയുന്നു…", connectJoinFirst:"അംഗങ്ങളെ കണ്ടെത്താൻ ആദ്യം ICHU COMMUNITY-യിൽ ചേരുക.",
+  connectNoMembers:"ഈ തിരച്ചിലിന് അനുയോജ്യമായ അംഗങ്ങളെ കണ്ടെത്താനായില്ല.", connectMember:"ICHU CHAT അംഗം",
+  connectChat:"ചാറ്റ്", connectError:"അംഗങ്ങളെ ഇപ്പോൾ കണ്ടെത്താനായില്ല. വീണ്ടും ശ്രമിക്കുക."
+});
+Object.assign(languageText.en, {
+  connectTitle:"ICHU CONNECT · Find Members", connectHelp:"Discover members by country, language and place.",
+  connectCountryLabel:"Country", connectLanguageLabel:"Language", connectPlaceLabel:"Place", connectSearch:"Find Members",
+  connectPrivacy:"Only members who opted to share their location appear. Phone numbers are never shown.",
+  connectLoading:"Finding members…", connectJoinFirst:"Join ICHU COMMUNITY first to discover members.",
+  connectNoMembers:"No members matched these filters.", connectMember:"ICHU CHAT member",
+  connectChat:"Chat", connectError:"Members could not be loaded. Please try again."
+});
+Object.assign(languageText.ar, {
+  connectTitle:"ICHU CONNECT · اكتشف الأعضاء", connectHelp:"ابحث عن الأعضاء حسب البلد واللغة والمكان.",
+  connectCountryLabel:"البلد", connectLanguageLabel:"اللغة", connectPlaceLabel:"المكان", connectSearch:"البحث عن أعضاء",
+  connectPrivacy:"يظهر فقط الأعضاء الذين وافقوا على مشاركة موقعهم. لا تظهر أرقام الهواتف.",
+  connectLoading:"جارٍ البحث عن الأعضاء…", connectJoinFirst:"انضم إلى مجتمع ICHU أولاً لاكتشاف الأعضاء.",
+  connectNoMembers:"لم يتم العثور على أعضاء بهذه المعايير.", connectMember:"عضو ICHU CHAT",
+  connectChat:"محادثة", connectError:"تعذر تحميل الأعضاء. حاول مرة أخرى."
+});
+Object.assign(languageText.hi, {
+  connectTitle:"ICHU CONNECT · सदस्य खोजें", connectHelp:"देश, भाषा और स्थान के अनुसार सदस्य खोजें।",
+  connectCountryLabel:"देश", connectLanguageLabel:"भाषा", connectPlaceLabel:"स्थान", connectSearch:"सदस्य खोजें",
+  connectPrivacy:"केवल वे सदस्य दिखेंगे जिन्होंने स्थान साझा करने की अनुमति दी है। फोन नंबर नहीं दिखेंगे।",
+  connectLoading:"सदस्य खोजे जा रहे हैं…", connectJoinFirst:"सदस्य खोजने के लिए पहले ICHU COMMUNITY से जुड़ें।",
+  connectNoMembers:"इन फ़िल्टर से कोई सदस्य नहीं मिला।", connectMember:"ICHU CHAT सदस्य",
+  connectChat:"चैट", connectError:"सदस्य लोड नहीं हो सके। फिर कोशिश करें।"
+});
+Object.assign(languageText.ur, {
+  connectTitle:"ICHU CONNECT · ممبرز تلاش کریں", connectHelp:"ملک، زبان اور مقام کے مطابق ممبرز تلاش کریں۔",
+  connectCountryLabel:"ملک", connectLanguageLabel:"زبان", connectPlaceLabel:"مقام", connectSearch:"ممبرز تلاش کریں",
+  connectPrivacy:"صرف وہ ممبرز دکھائے جائیں گے جنہوں نے مقام شیئر کرنے کی اجازت دی ہے۔ فون نمبر نہیں دکھائے جائیں گے۔",
+  connectLoading:"ممبرز تلاش ہو رہے ہیں…", connectJoinFirst:"ممبرز تلاش کرنے کے لیے پہلے ICHU COMMUNITY میں شامل ہوں۔",
+  connectNoMembers:"ان فلٹرز سے کوئی ممبر نہیں ملا۔", connectMember:"ICHU CHAT ممبر",
+  connectChat:"چیٹ", connectError:"ممبرز لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں۔"
+});
+
 const betaNoticeText = {
   ml: { title: "🚧 ICHU CHAT പരീക്ഷണ ഘട്ടത്തിലാണ്", body: "ചില സൗകര്യങ്ങൾ ഇപ്പോഴും വികസിപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ്. നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദേശങ്ങളും സ്വാഗതം ചെയ്യുന്നു." },
   en: { title: "🚧 ICHU CHAT is in beta", body: "Some features are still being developed. Your feedback and suggestions are welcome." },
@@ -750,6 +791,104 @@ async function saveCommunityPreferences() {
   const { error } = await db.from("community_member_preferences").upsert(payload, { onConflict: "user_id" });
   if (error) throw error;
   return payload;
+}
+
+async function openMemberPrivateChat(member) {
+  if (!me || !member?.id || member.id === me.id) return;
+  const { data: mine, error: mineError } = await db.from("chat_members")
+    .select("chat_id").eq("user_id", me.id);
+  if (mineError) return note(mineError.message);
+  const ids = [...new Set((mine || []).map(row => row.chat_id))];
+  if (ids.length) {
+    const { data: chats, error: chatsError } = await db.from("chats")
+      .select("id,title").in("id", ids).eq("chat_type", "private");
+    if (chatsError) return note(chatsError.message);
+    for (const chat of chats || []) {
+      const { data: peer, error } = await db.from("chat_members")
+        .select("user_id").eq("chat_id", chat.id).eq("user_id", member.id).maybeSingle();
+      if (error) return note(error.message);
+      if (peer) {
+        closeCommunityPage();
+        return openChat(chat.id, chat.title || member.full_name || "ICHU CHAT", "private");
+      }
+    }
+  }
+  const title = String(member.full_name || member.username || "ICHU CHAT").slice(0, 80);
+  const { data: chat, error: createError } = await db.from("chats")
+    .insert({ chat_type: "private", title, created_by: me.id }).select().single();
+  if (createError) return note(createError.message);
+  const { error: addError } = await db.from("chat_members").insert([
+    { chat_id: chat.id, user_id: me.id }, { chat_id: chat.id, user_id: member.id }
+  ]);
+  if (addError) {
+    await db.from("chats").delete().eq("id", chat.id);
+    return note(addError.message);
+  }
+  closeCommunityPage();
+  await loadChats();
+  await openChat(chat.id, title, "private");
+}
+
+async function findCommunityMembers() {
+  const box = $("communityMembersList");
+  if (!me || !box) return;
+  box.innerHTML = '<p class="community-connect-loading">' + esc(t("connectLoading")) + '</p>';
+  try {
+    const community = await getCommunityChat();
+    const { data: mine, error: membershipError } = await db.from("chat_members")
+      .select("user_id").eq("chat_id", community.id).eq("user_id", me.id).maybeSingle();
+    if (membershipError) throw membershipError;
+    if (!mine) {
+      box.innerHTML = '<p class="community-connect-empty">' + esc(t("connectJoinFirst")) + '</p>';
+      return;
+    }
+    const { data: prefs, error } = await db.from("community_member_preferences")
+      .select("user_id,country_name,language_name,state_name,district_name,city_name")
+      .eq("show_location", true).limit(150);
+    if (error) throw error;
+    const norm = value => String(value || "").trim().toLocaleLowerCase();
+    const country = norm($("connectCountryFilter")?.value);
+    const language = norm($("connectLanguageFilter")?.value);
+    const place = norm($("connectPlaceFilter")?.value);
+    const filtered = (prefs || []).filter(row => {
+      if (row.user_id === me.id) return false;
+      const places = [row.state_name, row.district_name, row.city_name].map(norm).join(" ");
+      return (!country || norm(row.country_name).includes(country)) &&
+        (!language || norm(row.language_name).includes(language)) &&
+        (!place || places.includes(place));
+    }).slice(0, 80);
+    if (!filtered.length) {
+      box.innerHTML = '<p class="community-connect-empty">' + esc(t("connectNoMembers")) + '</p>';
+      return;
+    }
+    const ids = filtered.map(row => row.user_id);
+    const { data: profiles, error: profileError } = await db.from("profiles")
+      .select("id,username,full_name,avatar_url").in("id", ids);
+    if (profileError) throw profileError;
+    const byId = Object.fromEntries((profiles || []).map(profile => [profile.id, profile]));
+    box.innerHTML = filtered.map(row => {
+      const profile = byId[row.user_id];
+      if (!profile) return "";
+      const name = profile.full_name || profile.username || "ICHU CHAT member";
+      const placeText = [row.city_name, row.district_name, row.state_name, row.country_name].filter(Boolean).join(", ");
+      const meta = [row.language_name, placeText].filter(Boolean).join(" · ");
+      return '<article class="community-member-card">' +
+        avatarMarkup(profile.avatar_url, name, "community-member-avatar") +
+        '<div class="community-member-copy"><b>' + esc(name) + '</b><small>' + esc(meta || t("connectMember")) + '</small></div>' +
+        '<button type="button" class="community-member-chat" data-connect-member="' + esc(profile.id) + '">' + esc(t("connectChat")) + '</button>' +
+        '</article>';
+    }).join("") || '<p class="community-connect-empty">' + esc(t("connectNoMembers")) + '</p>';
+    box.querySelectorAll("[data-connect-member]").forEach(button => {
+      button.addEventListener("click", () => {
+        const member = byId[button.dataset.connectMember];
+        if (member) openMemberPrivateChat(member);
+      });
+    });
+  } catch (error) {
+    console.error("ICHU CONNECT search:", error);
+    box.innerHTML = '<p class="community-connect-empty">' + esc(t("connectError")) + '</p>';
+    note("ICHU CONNECT: " + (error.message || "വീണ്ടും ശ്രമിക്കുക"));
+  }
 }
 
 async function openCommunityPage() {
@@ -3875,6 +4014,7 @@ $("publicChatBtn")?.addEventListener("click", openCommunityPage);
 $("communityBackBtn")?.addEventListener("click", closeCommunityPage);
 $("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
 $("joinCommunityBtn")?.addEventListener("click", publicChat);
+$("findCommunityMembersBtn")?.addEventListener("click", findCommunityMembers);
 $("searchBtn")?.addEventListener("click", () => searchMember());
 $("phoneSearch")?.addEventListener("keydown", event => { if (event.key === "Enter") { event.preventDefault(); searchMember(); } });
 $("pickContactBtn")?.addEventListener("click", () => {
