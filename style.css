@@ -3026,3 +3026,18 @@ main {padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 #settingsScreen [id^="settings"]{scroll-margin-top:14px}
 #settingsScreen .settings-section{scroll-margin-top:14px}
 @media(min-width:560px){.settings-shortcuts{grid-template-columns:repeat(8,minmax(0,1fr))}}
+
+
+/* Settings Centre: one clean, collapsible section at a time */
+#settingsScreen .settings-accordion{padding:0!important;overflow:hidden;scroll-margin-top:12px}
+#settingsScreen .settings-accordion-trigger{display:flex;width:100%;min-height:62px;align-items:center;justify-content:space-between;gap:12px;padding:15px 17px;border:0;background:#fff;color:#1b3552;text-align:left;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+#settingsScreen .settings-accordion-trigger>span:first-child{display:flex;align-items:center;gap:10px}
+#settingsScreen .settings-chevron{font-size:20px;line-height:1;color:#72839a;transition:transform .18s ease}
+#settingsScreen .settings-accordion.is-open .settings-chevron{transform:rotate(180deg)}
+#settingsScreen .settings-accordion-body{padding:0 17px 17px;border-top:1px solid #edf1f6}
+#settingsScreen .settings-accordion-body[hidden]{display:none!important}
+#settingsScreen .settings-accordion-body h3{margin-top:12px}
+#settingsScreen .settings-accordion-body .settings-card-copy{min-width:0}
+#settingsScreen .settings-accordion-body .settings-card-heading{padding-top:12px}
+#settingsScreen .settings-accordion.is-open{border-color:#b9d6e9;box-shadow:0 7px 20px #16365a12}
+#settingsScreen .settings-shortcuts a{cursor:pointer}
