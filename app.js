@@ -53,6 +53,7 @@ let onlineUserIds = new Set();
 let lastSeenTimer = null;
 let typingStopTimer = null;
 let privacyPrefs = { lastSeen: true, readReceipts: true };
+let voiceTypingRecognition = null;
 let voiceRecorder = null;
 let voiceStream = null;
 let voiceChunks = [];
