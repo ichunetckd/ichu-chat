@@ -3041,3 +3041,14 @@ main {padding-bottom:calc(84px + env(safe-area-inset-bottom));}
 #settingsScreen .settings-accordion-body .settings-card-heading{padding-top:12px}
 #settingsScreen .settings-accordion.is-open{border-color:#b9d6e9;box-shadow:0 7px 20px #16365a12}
 #settingsScreen .settings-shortcuts a{cursor:pointer}
+
+
+/* Balanced main header actions: refresh left, brand centered, settings right */
+.topbar .header-refresh-btn{position:absolute;left:14px;top:50%;transform:translateY(-50%);z-index:4;display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;padding:0;border:1px solid rgba(255,255,255,.24);border-radius:50%;background:rgba(255,255,255,.13);color:#fff;font-size:25px;line-height:1;box-shadow:0 3px 10px rgba(0,0,0,.12)}
+.topbar .header-refresh-btn:active{background:rgba(255,255,255,.25);transform:translateY(-50%) scale(.94)}
+.topbar .header-refresh-btn.is-refreshing{animation:ichuRefreshSpin .75s linear infinite;opacity:.8}
+.topbar .header-refresh-btn:disabled{cursor:wait}
+.topbar .header-actions{margin-left:auto;z-index:4}
+@keyframes ichuRefreshSpin{from{rotate:0deg}to{rotate:360deg}}
+@media(max-width:360px){.topbar .header-refresh-btn{left:9px;width:36px;height:36px;min-width:36px;min-height:36px;font-size:23px}}
+@media(prefers-reduced-motion:reduce){.topbar .header-refresh-btn.is-refreshing{animation:none}}
