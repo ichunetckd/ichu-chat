@@ -238,10 +238,10 @@
         </div>
         <div class="settings-intro"><span class="settings-intro-dot"></span> <span data-i18n="settingsIntro">നിങ്ങളുടെ അക്കൗണ്ടും ആപ്പ് അനുഭവവും ഒരിടത്ത് നിയന്ത്രിക്കാം</span></div>
         <nav class="settings-shortcuts" aria-label="Settings shortcuts">
-          <a href="#profileTab" aria-label="Profile and account"><span>👤</span><small>Account</small></a>
-          <a href="#settingsLanguage" aria-label="Language"><span>🌐</span><small>Language</small></a>
-          <a href="#settingsPrivacy" aria-label="Privacy"><span>🔐</span><small>Privacy</small></a>
-          <a href="#settingsNotifications" aria-label="Notifications"><span>🔔</span><small>Alerts</small></a>
+          <a href="#profileTab" aria-label="Profile and account"><span>👤</span><small data-i18n="settingsAccountShortcut">Account</small></a>
+          <a href="#settingsLanguage" aria-label="Language"><span>🌐</span><small data-i18n="settingsLanguageShortcut">Language</small></a>
+          <a href="#settingsPrivacy" aria-label="Privacy"><span>🔐</span><small data-i18n="settingsPrivacyShortcut">Privacy</small></a>
+          <a href="#settingsNotifications" aria-label="Notifications"><span>🔔</span><small data-i18n="settingsAlertsShortcut">Alerts</small></a>
           <a href="#settingsContacts" aria-label="Contacts"><span>📇</span><small data-i18n="settingsContactsShortcut">Contacts</small></a>
           <a href="#settingsGroups" aria-label="Groups"><span>👥</span><small data-i18n="settingsGroupsShortcut">Groups</small></a>
           <a href="#settingsManage" aria-label="Manage chats"><span>🗂️</span><small data-i18n="settingsManageShortcut">Manage</small></a>
@@ -283,7 +283,7 @@
           <p>Designed &amp; Developed by ICHUNETCKD</p>
           <small data-i18n="versionRights">Version 1.0 · © 2026 ICHUNETCKD. All Rights Reserved.</small>
         </div>
-        <div class="settings-section">
+        <div id="settingsContacts" class="settings-section">
           <h3 data-i18n="addNumberTitle">നമ്പർ ചേർക്കുക</h3>
           <p data-i18n="addNumberHelp">ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.</p>
           <div class="search-box">
@@ -292,12 +292,12 @@
             <button id="settingsAddNumberBtn" data-i18n="add">Add</button>
           </div>
         </div>
-        <div class="settings-section">
+        <div id="settingsGroups" class="settings-section">
           <h3 data-i18n="groupManagement">ഗ്രൂപ്പ് നിയന്ത്രണം</h3>
           <p data-i18n="groupManagementHelp">പുതിയ ഗ്രൂപ്പ് സൃഷ്ടിക്കാം. നിലവിലുള്ള ഗ്രൂപ്പുകൾ താഴെ കാണാം.</p>
           <button id="settingsCreateGroupBtn" class="primary-btn">＋ <span data-i18n="createGroup">Create Group</span></button>
         </div>
-        <div class="settings-section">
+        <div id="settingsManage" class="settings-section">
           <h3 data-i18n="removeChatsTitle">ചാറ്റുകൾ / ഗ്രൂപ്പുകൾ നീക്കം ചെയ്യുക</h3>
           <p data-i18n="removeChatsHelp">ഇവിടെ Remove അമർത്തിയാൽ നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാത്രം മാറും. മറ്റുള്ളവരുടെ ചാറ്റുകളോ സന്ദേശങ്ങളോ ഡിലീറ്റ് ചെയ്യില്ല.</p>
           <div id="settingsManageList"></div>
