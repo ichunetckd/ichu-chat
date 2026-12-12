@@ -3481,3 +3481,10 @@ body{background:#eee8da!important;color:#263247}
     padding-left:10px !important; padding-right:10px !important; font-size:15px !important;
   }
 }
+
+
+/* ICHU CHAT navigation: keep one tab bar, retain the bottom navigation */
+/* The fixed bottom navigation is the single source of tab navigation. */
+.quick-actions.whatsapp-tabs {
+  display: none !important;
+}
