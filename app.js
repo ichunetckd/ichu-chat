@@ -1475,7 +1475,7 @@ async function sendMessage(e) {
   if (typingStopTimer) clearTimeout(typingStopTimer);
   await sendTypingState(false);
   input.value = "";
-  input.style.height = "";
+  input.style.removeProperty("height");
   input.style.overflowY = "hidden";
   clearReplyTarget();
   await loadMessages();
@@ -4152,10 +4152,10 @@ $("messageSearchInput")?.addEventListener("input", filterChatMessages);
 const chatMessageInput = $("messageInput");
 function resizeChatMessageInput() {
   if (!chatMessageInput) return;
-  chatMessageInput.style.height = "auto";
+  chatMessageInput.style.setProperty("height", "auto", "important");
   const maxHeight = Math.min(168, Math.round(window.innerHeight * 0.24));
   const nextHeight = Math.min(chatMessageInput.scrollHeight, maxHeight);
-  chatMessageInput.style.height = Math.max(56, nextHeight) + "px";
+  chatMessageInput.style.setProperty("height", Math.max(56, nextHeight) + "px", "important");
   chatMessageInput.style.overflowY = chatMessageInput.scrollHeight > maxHeight ? "auto" : "hidden";
 }
 chatMessageInput?.addEventListener("input", () => {
