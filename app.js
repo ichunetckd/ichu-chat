@@ -1475,6 +1475,8 @@ async function sendMessage(e) {
   if (typingStopTimer) clearTimeout(typingStopTimer);
   await sendTypingState(false);
   input.value = "";
+  input.style.height = "";
+  input.style.overflowY = "hidden";
   clearReplyTarget();
   await loadMessages();
   if (chatTypeAtSend === "public") note("സന്ദേശം പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ചാൽ കമ്മ്യൂണിറ്റിയിൽ കാണാം.");
@@ -4147,12 +4149,29 @@ $("communityAudienceType")?.addEventListener("change", async event => {
 });
 $("messageForm")?.addEventListener("submit", sendMessage);
 $("messageSearchInput")?.addEventListener("input", filterChatMessages);
-$("messageInput")?.addEventListener("input", () => {
+const chatMessageInput = $("messageInput");
+function resizeChatMessageInput() {
+  if (!chatMessageInput) return;
+  chatMessageInput.style.height = "auto";
+  const maxHeight = Math.min(168, Math.round(window.innerHeight * 0.24));
+  const nextHeight = Math.min(chatMessageInput.scrollHeight, maxHeight);
+  chatMessageInput.style.height = Math.max(56, nextHeight) + "px";
+  chatMessageInput.style.overflowY = chatMessageInput.scrollHeight > maxHeight ? "auto" : "hidden";
+}
+chatMessageInput?.addEventListener("input", () => {
+  resizeChatMessageInput();
   if (!activeChat || !realtime) return;
   sendTypingState(true);
   if (typingStopTimer) clearTimeout(typingStopTimer);
   typingStopTimer = setTimeout(() => sendTypingState(false), 1600);
 });
+chatMessageInput?.addEventListener("keydown", event => {
+  if (event.key === "Enter" && !event.shiftKey && !event.isComposing) {
+    event.preventDefault();
+    $("messageForm")?.requestSubmit();
+  }
+});
+window.addEventListener("resize", resizeChatMessageInput);
 $("cancelReplyBtn")?.addEventListener("click", clearReplyTarget);
 $("cancelForwardBtn")?.addEventListener("click", () => {
   visible("forwardPicker", false);
