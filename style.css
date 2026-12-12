@@ -3488,3 +3488,35 @@ body{background:#eee8da!important;color:#263247}
 .quick-actions.whatsapp-tabs {
   display: none !important;
 }
+
+
+/* Expandable multiline message composer: show the full draft while typing. */
+#chatScreen:not(.hidden) > #messageForm {
+  align-items:flex-end !important;
+}
+#chatScreen:not(.hidden) > #messageForm #messageInput {
+  display:block !important;
+  height:56px !important;
+  min-height:56px !important;
+  max-height:min(168px, 24vh) !important;
+  padding:14px 15px !important;
+  line-height:1.4 !important;
+  overflow-x:hidden !important;
+  overflow-y:hidden !important;
+  resize:none !important;
+  white-space:pre-wrap !important;
+  overflow-wrap:anywhere !important;
+  font:inherit !important;
+  font-size:17px !important;
+  background:#f2f6fd !important;
+  border:1px solid #dce6f2 !important;
+  border-radius:20px !important;
+}
+@media(max-width:380px) {
+  #chatScreen:not(.hidden) > #messageForm #messageInput {
+    min-height:52px !important;
+    max-height:min(150px, 22vh) !important;
+    padding:12px 11px !important;
+    font-size:16px !important;
+  }
+}
