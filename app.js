@@ -3335,6 +3335,36 @@ function stopIncomingRingtone() {
   callToneGain = null;
 }
 
+function showIncomingCallPrompt(caller, mode) {
+  const panel = $("incomingCallPrompt");
+  const acceptButton = $("acceptIncomingCallBtn");
+  const declineButton = $("declineIncomingCallBtn");
+  if (!panel || !acceptButton || !declineButton) {
+    return Promise.resolve(window.confirm(caller + " · " + callText("incoming") + "\\n" +
+      (mode === "video" ? callText("video") : callText("voice")) + "\\n\\n" +
+      callText("accept") + " / " + callText("decline")));
+  }
+  $("incomingCallName").textContent = caller;
+  $("incomingCallTitle").textContent = callText("incoming");
+  $("incomingCallMode").textContent = mode === "video" ? callText("video") : callText("voice");
+  acceptButton.querySelector("b").textContent = callText("accept");
+  declineButton.querySelector("b").textContent = callText("decline");
+  visible("incomingCallPrompt", true);
+  unlockCallTone();
+  startIncomingRingtone();
+  return new Promise(resolve => {
+    const finish = accepted => {
+      acceptButton.onclick = null;
+      declineButton.onclick = null;
+      visible("incomingCallPrompt", false);
+      stopIncomingRingtone();
+      resolve(accepted);
+    };
+    acceptButton.onclick = () => finish(true);
+    declineButton.onclick = () => finish(false);
+  });
+}
+
 function callErrorMessage(error) {
   console.error("ICHU call setup failed:", error);
   if (error?.name === "NotAllowedError" || error?.name === "PermissionDeniedError") {
@@ -3778,11 +3808,7 @@ async function handleCallSignal(row) {
       .select("full_name").eq("id", row.sender_id).maybeSingle();
     const caller = profile?.full_name || "ICHU CHAT അംഗം";
     row.caller_name = caller;
-    startIncomingRingtone();
-    const accept = confirm(caller + " · " + callText("incoming") + "\n" +
-      (row.payload?.mode === "video" ? callText("video") : callText("voice")) + "\n\n" +
-      callText("accept") + " / " + callText("decline"));
-    stopIncomingRingtone();
+    const accept = await showIncomingCallPrompt(caller, row.payload?.mode === "video" ? "video" : "voice");
     if (!accept) {
       currentCall = { id: row.call_id, chatId: row.chat_id, peerId: row.sender_id };
       try { await sendCallSignal(row.sender_id, row.call_id, "reject"); } catch (_) {}
