@@ -3779,3 +3779,46 @@ body{background:#eee8da!important;color:#263247}
 @media(prefers-reduced-motion:reduce) {
   #callPanel .call-orbit,#callPanel .call-status-dot {animation:none!important;}
 }
+
+
+/* Dedicated incoming-call screen */
+.incoming-call-prompt {
+  position:fixed!important;inset:0!important;z-index:10050!important;
+  display:grid;place-items:center;padding:22px;
+  background:radial-gradient(circle at 50% 24%,#174b55 0,#091b2b 48%,#050d18 100%);
+  color:#f5fbff;
+}
+.incoming-call-prompt.hidden {display:none!important;}
+.incoming-call-card {
+  width:min(100%,390px);display:flex;flex-direction:column;align-items:center;
+  padding:34px 22px 25px;border:1px solid #ffffff20;border-radius:30px;
+  background:linear-gradient(155deg,#16394b,#0c2031 72%);
+  box-shadow:0 24px 80px #0008;text-align:center;
+}
+.incoming-call-symbol {
+  display:grid;place-items:center;width:88px;height:88px;margin-bottom:22px;
+  border-radius:50%;background:#1b9c83;color:#fff;font-size:38px;
+  box-shadow:0 0 0 12px #1b9c8322,0 0 45px #1b9c8355;
+  animation:ichu-incoming-pulse 1.8s ease-in-out infinite;
+}
+@keyframes ichu-incoming-pulse {50%{transform:scale(1.06);box-shadow:0 0 0 19px #1b9c8310,0 0 55px #1b9c8366}}
+.incoming-call-eyebrow {margin:0 0 9px;color:#8ed8cb;font-size:10px;font-weight:800;letter-spacing:2.4px}
+.incoming-call-card h2 {margin:0;color:#fff;font-size:24px;font-weight:800}
+.incoming-call-name {margin:17px 0 4px;color:#fff;font-size:21px;font-weight:750;overflow-wrap:anywhere}
+.incoming-call-mode {margin:0 0 28px;color:#a9c4d3;font-size:14px}
+.incoming-call-actions {display:flex;gap:18px;width:100%;justify-content:center}
+.incoming-call-actions button {
+  display:flex;flex:1;max-width:150px;min-height:58px;align-items:center;justify-content:center;gap:9px;
+  border:0;border-radius:19px;color:#fff;font-size:14px;font-weight:800;
+  box-shadow:0 8px 22px #0003;
+}
+.incoming-call-actions button span {font-size:19px}
+.incoming-call-decline {background:#c83e50}
+.incoming-call-accept {background:#159b78}
+.incoming-call-actions button:active {transform:scale(.96)}
+.incoming-call-note {margin:22px 0 0;color:#8da9b9;font-size:11px;line-height:1.5}
+@media(max-width:380px) {
+  .incoming-call-card {padding:28px 17px 22px;border-radius:25px}
+  .incoming-call-actions {gap:12px}
+  .incoming-call-actions button {min-height:54px;font-size:12px}
+}
