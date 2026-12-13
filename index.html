@@ -354,6 +354,20 @@
         </section>
         <div class="chat-message-search"><input id="messageSearchInput" type="search" placeholder="ഈ ചാറ്റിൽ സന്ദേശം തിരയുക" data-i18n-placeholder="searchThisChat" aria-label="Search messages in this chat"></div>
         <div id="messages" class="messages"></div>
+        <section id="incomingCallPrompt" class="incoming-call-prompt hidden" role="dialog" aria-modal="true" aria-labelledby="incomingCallTitle">
+          <div class="incoming-call-card">
+            <div class="incoming-call-symbol">☎</div>
+            <p class="incoming-call-eyebrow">ICHU CHAT · INCOMING</p>
+            <h2 id="incomingCallTitle">ഇൻകമിംഗ് കോൾ</h2>
+            <p id="incomingCallName" class="incoming-call-name">ICHU CHAT അംഗം</p>
+            <p id="incomingCallMode" class="incoming-call-mode">വോയിസ് കോൾ</p>
+            <div class="incoming-call-actions">
+              <button id="declineIncomingCallBtn" class="incoming-call-decline" type="button"><span>✕</span><b>നിരസിക്കുക</b></button>
+              <button id="acceptIncomingCallBtn" class="incoming-call-accept" type="button"><span>☎</span><b>സ്വീകരിക്കുക</b></button>
+            </div>
+            <p class="incoming-call-note">വിളിക്കുന്നയാളെ തിരിച്ചറിഞ്ഞ ശേഷം മാത്രം സ്വീകരിക്കുക</p>
+          </div>
+        </section>
         <section id="callPanel" class="call-panel hidden" aria-live="polite">
           <div class="call-topline"><span class="call-brand-mark">I</span><span>ICHU CHAT <small>SECURE CONNECTION</small></span><span class="call-encryption">● PRIVATE</span></div>
           <div class="call-stage">
