@@ -3335,16 +3335,20 @@ function startCallProgressTone() {
     unlockCallTone();
     if (!callToneContext || callToneContext.state !== "running" || callToneSource) return;
     const sampleRate = callToneContext.sampleRate;
-    const duration = 6;
+    // Common Indian ringback cadence: 400 Hz, two short rings, then a pause.
+    const duration = 3;
     const buffer = callToneContext.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
       const t = i / sampleRate;
-      if (t < 2) {
-        const fadeIn = Math.min(1, t / 0.025);
-        const fadeOut = Math.min(1, (2 - t) / 0.045);
-        const envelope = Math.max(0, Math.min(fadeIn, fadeOut));
-        data[i] = (Math.sin(2 * Math.PI * 440 * t) + Math.sin(2 * Math.PI * 480 * t)) * 0.24 * envelope;
+      const inPulse = (t >= 0 && t < 0.4) || (t >= 0.6 && t < 1.0);
+      if (inPulse) {
+        const pulseStart = t < 0.4 ? 0 : 0.6;
+        const pulseEnd = t < 0.4 ? 0.4 : 1.0;
+        const envelope = Math.max(0, Math.min(1, (t - pulseStart) / 0.018, (pulseEnd - t) / 0.035));
+        const fundamental = Math.sin(2 * Math.PI * 400 * t);
+        const harmonic = 0.12 * Math.sin(2 * Math.PI * 800 * t);
+        data[i] = (fundamental + harmonic) * 0.34 * envelope;
       } else {
         data[i] = 0;
       }
