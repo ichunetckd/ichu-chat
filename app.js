@@ -3328,6 +3328,39 @@ function startIncomingRingtone() {
     console.warn("Incoming ringtone unavailable:", error);
   }
 }
+// Caller-side ringback: familiar telephone cadence (two-tone ring for 2s,
+// followed by 4s silence). This is heard by the person placing the call.
+function startCallProgressTone() {
+  try {
+    unlockCallTone();
+    if (!callToneContext || callToneContext.state !== "running" || callToneSource) return;
+    const sampleRate = callToneContext.sampleRate;
+    const duration = 6;
+    const buffer = callToneContext.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < data.length; i++) {
+      const t = i / sampleRate;
+      if (t < 2) {
+        const fadeIn = Math.min(1, t / 0.025);
+        const fadeOut = Math.min(1, (2 - t) / 0.045);
+        const envelope = Math.max(0, Math.min(fadeIn, fadeOut));
+        data[i] = (Math.sin(2 * Math.PI * 440 * t) + Math.sin(2 * Math.PI * 480 * t)) * 0.24 * envelope;
+      } else {
+        data[i] = 0;
+      }
+    }
+    callToneSource = callToneContext.createBufferSource();
+    callToneGain = callToneContext.createGain();
+    callToneSource.buffer = buffer;
+    callToneSource.loop = true;
+    callToneGain.gain.value = 0.22;
+    callToneSource.connect(callToneGain);
+    callToneGain.connect(callToneContext.destination);
+    callToneSource.start();
+  } catch (error) {
+    console.warn("Outgoing ringback tone unavailable:", error);
+  }
+}
 function stopIncomingRingtone() {
   try { if (callToneSource) callToneSource.stop(); } catch (_) {}
   try { callToneSource?.disconnect(); callToneGain?.disconnect(); } catch (_) {}
@@ -3710,9 +3743,6 @@ async function startCall(mode) {
   const callId = crypto.randomUUID();
   currentCall = { id: callId, chatId: activeChat, peerId, mode, incoming: false, peerName: $("chatTitle")?.textContent || "ICHU CHAT" };
   await saveCallHistory(currentCall, "ringing");
-  // Play local ringback while the remote phone is ringing.
-  unlockCallTone();
-  startIncomingRingtone();
   try {
     try { window.AndroidCallAudio?.startCallAudio?.(); } catch (error) {
       console.warn("Start Android call audio:", error?.message || error);
@@ -3732,6 +3762,8 @@ async function startCall(mode) {
     await sendCallSignal(peerId, callId, "offer", {
       description: callPC.localDescription.toJSON(), mode
     });
+    // Start the caller's conventional ringback only after the offer is sent.
+    startCallProgressTone();
   } catch (error) {
     await updateCallHistory("failed");
     closeCallMedia();
