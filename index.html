@@ -15,6 +15,13 @@
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
   <link rel="stylesheet" href="style.css?v=20261209-premium3">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style id="samasthaBannerAutoHide">
+@keyframes samasthaBannerBlink {0%,100%{opacity:1} 50%{opacity:.12}}
+#samasthaCentenaryBanner.samastha-banner-flash{animation:samasthaBannerBlink .65s ease-in-out infinite}
+#samasthaCentenaryBanner.samastha-banner-hidden{display:none!important}
+@media(prefers-reduced-motion:reduce){#samasthaCentenaryBanner.samastha-banner-flash{animation:none}}
+</style>
 </head>
 <body>
 
@@ -31,7 +38,7 @@
   <main>
     <!-- LOGIN -->
 <!-- SAMASTHA CENTENARY BANNER -->
-    <section id="samasthaCentenaryBanner" aria-label="Samastha Centenary Conference" style="width:100%;margin:12px auto 16px;max-width:1200px;overflow:hidden;border-radius:14px;">
+    <section id="samasthaCentenaryBanner" class="samastha-banner-flash" aria-label="Samastha Centenary Conference" style="width:100%;margin:12px auto 16px;max-width:1200px;overflow:hidden;border-radius:14px;">
       <img src="./samastha-banner.webp" alt="Samastha Centenary Conference, 28–31 January 2027, Wadi Haramain, Malappuram" style="display:block;width:100%;height:auto;object-fit:contain;" loading="eager" decoding="async">
     </section>
     
@@ -510,6 +517,10 @@
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
 <script defer src="app.js?v=20261211-connect1"></script>
+
+<script id="samasthaBannerAutoHideScript">
+(function(){const banner=document.getElementById('samasthaCentenaryBanner');if(!banner)return;window.setTimeout(function(){banner.classList.remove('samastha-banner-flash');banner.classList.add('samastha-banner-hidden');},5000);})();
+</script>
 </body>
  </html>
  
