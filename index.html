@@ -29,10 +29,8 @@
 
   <header class="topbar">
     <button id="refreshBtn" class="icon-btn refresh-btn header-refresh-btn" type="button" aria-label="Refresh" title="Refresh">↻</button>
-    <div class="brand brand-wordmark">
-      <h2>ICHU CHAT</h2>
-    </div>
-    <div class="header-actions"><button id="shareSiteBtn" class="icon-btn" type="button" aria-label="Share ICHU CHAT" title="Share ICHU CHAT">↗</button><button id="settingsBtn" class="icon-btn menu-dots" aria-label="Settings" title="Settings">⋮</button></div>
+    <button id="shareSiteBtn" class="brand brand-wordmark share-site-brand" type="button" aria-label="Share ICHU CHAT" title="Share ICHU CHAT"><h2>ICHU CHAT</h2></button>
+    <div class="header-actions"><button id="settingsBtn" class="icon-btn menu-dots" aria-label="Settings" title="Settings">⋮</button></div>
   </header>
 
   <main>
@@ -516,7 +514,6 @@
   <section id="shareSiteModal" class="share-site-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareSiteTitle">
     <div class="share-site-card">
       <button id="closeShareSiteBtn" class="share-site-close" type="button" aria-label="Close">×</button>
-      <div class="share-site-mark">I</div>
       <h2 id="shareSiteTitle">ICHU CHAT പങ്കുവെക്കൂ</h2>
       <p>സുഹൃത്തുക്കളെയും കുടുംബാംഗങ്ങളെയും ICHU CHAT-ലേക്ക് ക്ഷണിക്കൂ.</p>
       <div class="share-site-link"><span>ichunetckd.github.io/ichu-chat/</span><button id="copyShareSiteLinkBtn" type="button">ലിങ്ക് കോപ്പി</button></div>
@@ -534,7 +531,7 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261211-connect1"></script>
+<script defer src="app.js?v=20261214-sharegold1"></script>
 
 <script id="samasthaBannerAutoHideScript">
 (function(){const banner=document.getElementById('samasthaCentenaryBanner');if(!banner)return;window.setTimeout(function(){banner.classList.remove('samastha-banner-flash');banner.classList.add('samastha-banner-hidden');},5000);})();
