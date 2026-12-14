@@ -3822,3 +3822,53 @@ body{background:#eee8da!important;color:#263247}
   .incoming-call-actions {gap:12px}
   .incoming-call-actions button {min-height:54px;font-size:12px}
 }
+
+
+/* ICHU CHAT install app banner */
+.install-app-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 15px 16px;
+  padding: 14px;
+  border: 1px solid #d8e9e5;
+  border-radius: 16px;
+  background: linear-gradient(135deg, #f0faf6, #ffffff 72%);
+  box-shadow: 0 5px 18px #064c4410;
+}
+.install-app-icon {
+  flex: 0 0 46px;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  background: #075e54;
+  color: #fff;
+  font-size: 25px;
+  font-weight: 800;
+  box-shadow: 0 4px 10px #075e5430;
+}
+.install-app-copy { min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }
+.install-app-copy strong { color: #064c44; font-size: 14px; }
+.install-app-copy span { color: #52635f; font-size: 11px; line-height: 1.35; }
+.install-app-copy small { color: #647873; font-size: 10px; line-height: 1.35; }
+.install-app-btn {
+  flex: 0 0 auto;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: #087b61;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 800;
+  box-shadow: 0 3px 9px #087b6125;
+}
+.install-app-btn:active { transform: scale(.97); }
+@media (max-width: 380px) {
+  .install-app-card { gap: 8px; margin-left: 10px; margin-right: 10px; padding: 11px; }
+  .install-app-icon { flex-basis: 40px; width: 40px; height: 40px; }
+  .install-app-copy strong { font-size: 12px; }
+  .install-app-copy span { font-size: 10px; }
+  .install-app-btn { padding: 0 9px; font-size: 11px; }
+}
