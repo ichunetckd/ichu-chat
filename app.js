@@ -4400,7 +4400,8 @@ async function shareIchuChatSite(method = "native") {
   }
   await copyIchuChatLink();
 }
-$("shareSiteBtn")?.addEventListener("click", openShareSiteModal);
+$("shareSiteBtn")?.addEventListener("pointerdown", event => { event.preventDefault(); openShareSiteModal(); });
+$("shareSiteBtn")?.addEventListener("click", event => { if (event.detail === 0) openShareSiteModal(); });
 $("closeShareSiteBtn")?.addEventListener("click", closeShareSiteModal);
 $("shareSiteModal")?.addEventListener("click", event => {
   if (event.target === $("shareSiteModal")) closeShareSiteModal();
