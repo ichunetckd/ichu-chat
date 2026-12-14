@@ -3930,3 +3930,12 @@ body{background:#eee8da!important;color:#263247}
   text-shadow:0 1px 0 #fff1c2,0 3px 14px rgba(196,151,48,.32);
 }
 @media(max-width:420px){.share-site-brand h2{font-size:18px;letter-spacing:1px}}
+
+
+/* One-tap, prominent gold share wordmark */
+.share-site-brand{position:relative;display:flex;flex-direction:column;gap:0;min-height:48px;min-width:160px;padding:3px 8px;touch-action:manipulation;-webkit-tap-highlight-color:transparent;}
+.share-site-brand h2{font-size:25px!important;line-height:1.05;letter-spacing:1.35px!important;white-space:nowrap;}
+.share-site-brand .share-indicator{display:inline-grid;place-items:center;width:19px;height:19px;margin-left:3px;border:1px solid rgba(255,226,155,.8);border-radius:50%;font-size:14px;line-height:1;vertical-align:3px;color:#fff0b8;background:rgba(177,127,34,.3);}
+.share-site-brand .share-hint{display:block;margin-top:3px;padding:1px 8px;border:1px solid rgba(255,226,155,.5);border-radius:20px;color:#ffe6a3;font-size:8px;font-weight:900;letter-spacing:2px;line-height:1.35;}
+.share-site-brand:focus-visible{outline:2px solid #ffe6a3;outline-offset:3px;border-radius:10px;}
+@media(max-width:420px){.share-site-brand{min-width:150px}.share-site-brand h2{font-size:23px!important}}
