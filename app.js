@@ -4360,39 +4360,54 @@ $("backBtn")?.addEventListener("click", async () => {
   await refreshHome();
 });
 
-async function shareIchuChatSite() {
-  const shareData = {
-    title: "ICHU CHAT · Connect Beyond Limits",
-    text: "ICHU CHAT — Connect Beyond Limits. സൗജന്യമായി ചാറ്റ് ചെയ്യാനും സുഹൃത്തുക്കളുമായി ബന്ധപ്പെടാനും ഇവിടെ സന്ദർശിക്കൂ:",
-    url: "https://ichunetckd.github.io/ichu-chat/"
-  };
+function openShareSiteModal() {
+  const modal = $("shareSiteModal");
+  if (modal) modal.classList.remove("hidden");
+}
+function closeShareSiteModal() {
+  $("shareSiteModal")?.classList.add("hidden");
+}
+async function copyIchuChatLink() {
+  const url = "https://ichunetckd.github.io/ichu-chat/";
+  const status = $("shareSiteStatus");
   try {
-    if (navigator.share && (!navigator.canShare || navigator.canShare(shareData))) {
-      await navigator.share(shareData);
-      return;
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(url);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = url; field.style.position = "fixed"; field.style.opacity = "0";
+      document.body.appendChild(field); field.select();
+      const ok = document.execCommand("copy"); field.remove();
+      if (!ok) throw new Error("Copy command failed");
     }
+    if (status) status.textContent = "✓ ലിങ്ക് കോപ്പി ചെയ്തു. ഇനി അയക്കാം.";
+    note("ICHU CHAT ലിങ്ക് കോപ്പി ചെയ്തു.");
   } catch (error) {
-    if (error?.name === "AbortError") return;
-    console.warn("Native share unavailable:", error);
-  }
-  try {
-    await navigator.clipboard.writeText(shareData.url);
-    note("ICHU CHAT ലിങ്ക് കോപ്പി ചെയ്തു. ഇനി മറ്റുള്ളവർക്ക് അയക്കാം.");
-  } catch (error) {
-    const field = document.createElement("textarea");
-    field.value = shareData.url;
-    field.setAttribute("readonly", "");
-    field.style.position = "fixed";
-    field.style.opacity = "0";
-    document.body.appendChild(field);
-    field.select();
-    const copied = document.execCommand("copy");
-    field.remove();
-    note(copied ? "ICHU CHAT ലിങ്ക് കോപ്പി ചെയ്തു. ഇനി മറ്റുള്ളവർക്ക് അയക്കാം." : "ലിങ്ക് കോപ്പി ചെയ്യാൻ കഴിഞ്ഞില്ല: https://ichunetckd.github.io/ichu-chat/");
+    if (status) status.textContent = "ലിങ്ക്: " + url;
+    note("ലിങ്ക് കോപ്പി ചെയ്യാനായില്ല. മുകളിലെ ലിങ്ക് ഉപയോഗിക്കുക.");
   }
 }
-
-$("shareSiteBtn")?.addEventListener("click", shareIchuChatSite);
+async function shareIchuChatSite(method = "native") {
+  const url = "https://ichunetckd.github.io/ichu-chat/";
+  const message = "ICHU CHAT — Connect Beyond Limits. സൗജന്യമായി ചാറ്റ് ചെയ്യാനും സുഹൃത്തുക്കളുമായി ബന്ധപ്പെടാനും ഇവിടെ സന്ദർശിക്കൂ: " + url;
+  const encoded = encodeURIComponent(message);
+  if (method === "whatsapp") { window.open("https://wa.me/?text=" + encoded, "_blank", "noopener"); return; }
+  if (method === "telegram") { window.open("https://t.me/share/url?url=" + encodeURIComponent(url) + "&text=" + encodeURIComponent("ICHU CHAT — Connect Beyond Limits"), "_blank", "noopener"); return; }
+  if (method === "sms") { window.location.href = "sms:?body=" + encoded; return; }
+  if (navigator.share) {
+    try { await navigator.share({title:"ICHU CHAT · Connect Beyond Limits", text:message, url}); return; }
+    catch (error) { if (error?.name === "AbortError") return; }
+  }
+  await copyIchuChatLink();
+}
+$("shareSiteBtn")?.addEventListener("click", openShareSiteModal);
+$("closeShareSiteBtn")?.addEventListener("click", closeShareSiteModal);
+$("shareSiteModal")?.addEventListener("click", event => {
+  if (event.target === $("shareSiteModal")) closeShareSiteModal();
+  const action = event.target.closest("[data-site-share]");
+  if (action) shareIchuChatSite(action.dataset.siteShare);
+});
+$("copyShareSiteLinkBtn")?.addEventListener("click", copyIchuChatLink);
 
 $("refreshBtn")?.addEventListener("click", async () => {
   const btn = $("refreshBtn");
