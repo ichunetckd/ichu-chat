@@ -9,7 +9,54 @@ const SUPABASE_KEY = "sb_publishable_1drJCBu9oa_is9CVrCZXMA_J7M3nCLB";
 
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
 
+
 const $ = id => document.getElementById(id);
+
+// PWA installation prompt: show the native browser install dialog when available.
+let ichuInstallPrompt = null;
+const installCard = $("installAppCard");
+const installButton = $("installAppBtn");
+const installHelp = $("installAppHelp");
+const isStandaloneApp = () =>
+  window.matchMedia?.("(display-mode: standalone)")?.matches ||
+  window.navigator.standalone === true;
+
+if (isStandaloneApp() && installCard) installCard.classList.add("hidden");
+
+window.addEventListener("beforeinstallprompt", event => {
+  event.preventDefault();
+  ichuInstallPrompt = event;
+  if (installCard) installCard.classList.remove("hidden");
+  if (installButton) installButton.innerHTML = '<span aria-hidden="true">↓</span> Install Now';
+  if (installHelp) installHelp.textContent = "ഇപ്പോൾ തന്നെ ഇൻസ്റ്റാൾ ചെയ്യാം · Install directly";
+});
+
+installButton?.addEventListener("click", async () => {
+  if (ichuInstallPrompt) {
+    ichuInstallPrompt.prompt();
+    const choice = await ichuInstallPrompt.userChoice;
+    ichuInstallPrompt = null;
+    if (choice?.outcome === "accepted") {
+      if (installHelp) installHelp.textContent = "ICHU CHAT ഇൻസ്റ്റാൾ ചെയ്യുന്നു…";
+    } else if (installHelp) {
+      installHelp.textContent = "ഇൻസ്റ്റാൾ ചെയ്യാൻ വീണ്ടും ബട്ടൺ അമർത്താം.";
+    }
+    return;
+  }
+  const ua = navigator.userAgent || "";
+  if (/iPhone|iPad|iPod/i.test(ua)) {
+    if (installHelp) installHelp.textContent = "Safari-യിലെ Share ബട്ടൺ അമർത്തി “Add to Home Screen” തിരഞ്ഞെടുക്കുക.";
+  } else if (/Android/i.test(ua)) {
+    if (installHelp) installHelp.textContent = "Chrome ⋮ മെനു തുറന്ന് “Install app” അല്ലെങ്കിൽ “Add to Home screen” തിരഞ്ഞെടുക്കുക.";
+  } else if (installHelp) {
+    installHelp.textContent = "ബ്രൗസറിന്റെ മെനുവിൽ നിന്ന് “Install app” / “Add to Home Screen” തിരഞ്ഞെടുക്കുക.";
+  }
+});
+
+window.addEventListener("appinstalled", () => {
+  ichuInstallPrompt = null;
+  if (installCard) installCard.classList.add("hidden");
+});
 
 // Bind login controls immediately, before the rest of the app initializes.
 // This keeps login usable even if an unrelated feature later fails to initialize.
