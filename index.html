@@ -29,13 +29,8 @@
   </header>
 
   <main>
-
     <!-- LOGIN -->
-    <div id="betaNotice" class="beta-notice" role="status" aria-live="polite">
-      <strong id="betaNoticeTitle">🚧 ICHU CHAT പരീക്ഷണ ഘട്ടത്തിലാണ്</strong>
-      <p id="betaNoticeBody">ചില സൗകര്യങ്ങൾ ഇപ്പോഴും വികസിപ്പിച്ചുകൊണ്ടിരിക്കുകയാണ്. നിങ്ങളുടെ അഭിപ്രായങ്ങളും നിർദേശങ്ങളും സ്വാഗതം ചെയ്യുന്നു.</p>
-    </div>
-    <section id="installAppCard" class="install-app-card" aria-label="Install ICHU CHAT">
+<section id="installAppCard" class="install-app-card" aria-label="Install ICHU CHAT">
       <div class="install-app-icon" aria-hidden="true">I</div>
       <div class="install-app-copy">
         <strong>ICHU CHAT ഇൻസ്റ്റാൾ ചെയ്യൂ</strong>
@@ -510,13 +505,6 @@
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
 <script defer src="app.js?v=20261211-connect1"></script>
-  <script>
-    (function () {
-      const notice = document.getElementById('betaNotice');
-      if (!notice) return;
-      window.setTimeout(() => notice.classList.add('hidden'), 30000);
-    })();
-  </script>
 </body>
  </html>
  
