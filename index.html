@@ -512,6 +512,24 @@
     </section>
   </div>
   <div id="toast" class="toast"></div>
+
+  <section id="shareSiteModal" class="share-site-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareSiteTitle">
+    <div class="share-site-card">
+      <button id="closeShareSiteBtn" class="share-site-close" type="button" aria-label="Close">×</button>
+      <div class="share-site-mark">I</div>
+      <h2 id="shareSiteTitle">ICHU CHAT പങ്കുവെക്കൂ</h2>
+      <p>സുഹൃത്തുക്കളെയും കുടുംബാംഗങ്ങളെയും ICHU CHAT-ലേക്ക് ക്ഷണിക്കൂ.</p>
+      <div class="share-site-link"><span>ichunetckd.github.io/ichu-chat/</span><button id="copyShareSiteLinkBtn" type="button">ലിങ്ക് കോപ്പി</button></div>
+      <div class="share-site-options">
+        <button type="button" data-site-share="native">📤 <span>മറ്റു ആപ്പുകൾ</span></button>
+        <button type="button" data-site-share="whatsapp">🟢 <span>WhatsApp</span></button>
+        <button type="button" data-site-share="telegram">✈️ <span>Telegram</span></button>
+        <button type="button" data-site-share="sms">💬 <span>SMS</span></button>
+      </div>
+      <small id="shareSiteStatus" aria-live="polite"></small>
+    </div>
+  </section>
+
 </div>
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
