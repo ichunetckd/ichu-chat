@@ -4216,3 +4216,58 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .share-site-options button{touch-action:manipulation;transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}
 @media(hover:hover){.share-site-options button:hover{border-color:rgba(255,226,155,.72);background:rgba(218,177,82,.18);box-shadow:0 7px 20px rgba(0,0,0,.18)}}
 @media(prefers-reduced-motion:reduce){.share-site-options button{transition:none}}
+
+
+/* ICHU CHAT — mobile readability and chat preview containment */
+#chatsTab .public-card,
+#chatsTab button.public-card {
+  color:#ffffff!important;
+  background:linear-gradient(118deg,#102e35 0%,#075f58 58%,#147d78 100%)!important;
+  border:1px solid rgba(214,173,88,.62)!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.22);
+  isolation:isolate;
+}
+#chatsTab .public-card *,
+#chatsTab button.public-card * {
+  color:#ffffff!important;
+  opacity:1!important;
+  text-shadow:0 1px 2px rgba(0,0,0,.22);
+}
+#chatsTab .public-card span,
+#chatsTab button.public-card span {
+  color:#eafaf6!important;
+  font-size:13px!important;
+  font-weight:600!important;
+  line-height:1.55!important;
+}
+#chatList {width:100%;min-width:0;overflow:hidden;}
+#chatList > button.chat-list-row {
+  box-sizing:border-box;
+  width:100%;max-width:100%;min-width:0;
+  overflow:hidden;
+  align-items:center;
+}
+#chatList > button.chat-list-row .chat-list-copy {
+  flex:1 1 0%;width:0;max-width:100%;min-width:0;overflow:hidden;
+}
+#chatList > button.chat-list-row .chat-list-top,
+#chatList > button.chat-list-row .chat-list-preview {
+  width:100%;max-width:100%;min-width:0;
+}
+#chatList > button.chat-list-row .chat-list-preview {
+  overflow:hidden;
+  display:-webkit-box;
+  -webkit-box-orient:vertical;
+  -webkit-line-clamp:2;
+  white-space:normal;
+  overflow-wrap:anywhere;
+  word-break:break-word;
+  line-height:1.4;
+  color:#52636b!important;
+  font-size:12px;
+}
+@media(max-width:480px){
+  #chatList > button.chat-list-row {padding:12px 10px!important;gap:10px;}
+  #chatList > button.chat-list-row .chat-list-name {font-size:14px;}
+  #chatList > button.chat-list-row .chat-list-preview {font-size:12px;line-height:1.4;}
+}
