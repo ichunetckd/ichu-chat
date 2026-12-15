@@ -41,8 +41,8 @@ class IchuFirebaseMessagingService : FirebaseMessagingService() {
             this, pendingRequestCode, openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(this, "ichu_calls")
-            .setSmallIcon(android.R.drawable.sym_action_call)
+        val notification = NotificationCompat.Builder(this, if (isIncomingCall) "ichu_calls" else "ichu_messages")
+            .setSmallIcon(if (isIncomingCall) android.R.drawable.sym_action_call else android.R.drawable.sym_action_chat)
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
