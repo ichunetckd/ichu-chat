@@ -69,6 +69,7 @@ let activeChatPeerProfile = null;
 let activeChatCanModerate = false;
 let chatOpenToken = 0;
 let messageLoadToken = 0;
+let sendingMessage = false;
 
 // Capture chat-row taps before nested name/profile handlers can intercept them.
 // This is the primary navigation path for private chats, groups and community.
@@ -1571,35 +1572,68 @@ async function sendMessage(e) {
   const input = $("messageInput");
   const content = input?.value.trim();
 
-  if (!content || !activeChat) return;
+  if (!content || !activeChat || sendingMessage) return;
 
+  const form = $("messageForm");
+  const sendButton = form?.querySelector('button[type="submit"]');
+  const chatIdAtSend = activeChat;
   const chatTypeAtSend = activeChatType;
-  const replyId = replyToMessage?.chat_id === activeChat ? replyToMessage.id : null;
+  const replyId = replyToMessage?.chat_id === chatIdAtSend ? replyToMessage.id : null;
   const audienceType = chatTypeAtSend === "public" ? ($("communityAudienceType")?.value || "all") : "all";
   const audienceValue = audienceType === "all" ? null : ($("communityAudienceValue")?.value || "").trim();
   if (chatTypeAtSend === "public" && audienceType !== "all" && !audienceValue) {
     return note("ആർക്കായി അയക്കണമെന്ന് തിരഞ്ഞെടുക്കുമ്പോൾ രാജ്യം / ഭാഷ / സ്ഥലം നൽകണം.");
   }
-  const { error } = await db.from("messages").insert({
-    chat_id: activeChat,
-    sender_id: me.id,
-    message_type: "text",
-    content,
-    reply_to_id: replyId,
-    audience_type: audienceType,
-    audience_value: audienceValue
-  });
 
-  if (error) return note(error.message);
+  // Lock the composer while the database write is in progress. This prevents
+  // accidental double-taps from creating duplicate community/chat messages.
+  sendingMessage = true;
+  if (sendButton) {
+    sendButton.disabled = true;
+    sendButton.setAttribute("aria-busy", "true");
+    sendButton.dataset.originalLabel ||= sendButton.textContent;
+    sendButton.textContent = "…";
+  }
+  if (input) input.disabled = true;
 
-  if (typingStopTimer) clearTimeout(typingStopTimer);
-  await sendTypingState(false);
-  input.value = "";
-  input.style.removeProperty("height");
-  input.style.overflowY = "hidden";
-  clearReplyTarget();
-  await loadMessages();
-  if (chatTypeAtSend === "public") note("സന്ദേശം പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ചാൽ കമ്മ്യൂണിറ്റിയിൽ കാണാം.");
+  try {
+    const { error } = await db.from("messages").insert({
+      chat_id: chatIdAtSend,
+      sender_id: me.id,
+      message_type: "text",
+      content,
+      reply_to_id: replyId,
+      audience_type: audienceType,
+      audience_value: audienceValue
+    });
+    if (error) throw error;
+
+    if (typingStopTimer) clearTimeout(typingStopTimer);
+    await sendTypingState(false);
+    // Do not clear a draft in another chat if the user navigated while sending.
+    if (activeChat === chatIdAtSend && input) {
+      input.value = "";
+      input.style.removeProperty("height");
+      input.style.overflowY = "hidden";
+      clearReplyTarget();
+      try { await loadMessages(); }
+      catch (refreshError) { console.warn("Messages sent; refresh failed:", refreshError); }
+    }
+    if (chatTypeAtSend === "public") {
+      note("സന്ദേശം പരിശോധനയ്ക്ക് അയച്ചു. അംഗീകരിച്ചാൽ കമ്മ്യൂണിറ്റിയിൽ കാണാം.");
+    }
+  } catch (error) {
+    console.error("Message send failed:", error);
+    note("സന്ദേശം അയക്കാനായില്ല: " + (error?.message || "ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക."));
+  } finally {
+    sendingMessage = false;
+    if (input) input.disabled = false;
+    if (sendButton) {
+      sendButton.disabled = false;
+      sendButton.removeAttribute("aria-busy");
+      sendButton.textContent = sendButton.dataset.originalLabel || "➤";
+    }
+  }
 }
 
 function clearReplyTarget() {
