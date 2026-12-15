@@ -3976,6 +3976,25 @@ async function handleCallSignal(row) {
       handledCallSignalIds.delete(handledCallSignalIds.values().next().value);
     }
   }
+
+  // Trickle ICE can reach the receiver before the offer itself. Preserve
+  // those early candidates until the matching peer connection is ready.
+  if (row.signal_type === "ice" && row.payload) {
+    if (!currentCall) {
+      queuedIceCandidates.push({ callId: row.call_id, payload: row.payload });
+      if (queuedIceCandidates.length > 100) queuedIceCandidates.shift();
+      return;
+    }
+    if (row.call_id !== currentCall.id) return;
+    if (callPC && callPC.remoteDescription) {
+      await callPC.addIceCandidate(new RTCIceCandidate(row.payload));
+    } else {
+      queuedIceCandidates.push({ callId: row.call_id, payload: row.payload });
+      if (queuedIceCandidates.length > 100) queuedIceCandidates.shift();
+    }
+    return;
+  }
+
   if (row.signal_type === "offer") {
     if (handledIncomingCallIds.has(row.call_id)) return;
     handledIncomingCallIds.add(row.call_id);
@@ -4020,13 +4039,6 @@ async function handleCallSignal(row) {
     await callPC.setRemoteDescription(new RTCSessionDescription(row.payload.description));
     for (const queued of queuedIceCandidates.splice(0)) {
       if (queued.callId === currentCall.id) await callPC.addIceCandidate(new RTCIceCandidate(queued.payload));
-    }
-  } else if (row.signal_type === "ice" && row.payload) {
-    if (callPC && currentCall?.id === row.call_id && callPC.remoteDescription) {
-      await callPC.addIceCandidate(new RTCIceCandidate(row.payload));
-    } else {
-      queuedIceCandidates.push({ callId: row.call_id, payload: row.payload });
-      if (queuedIceCandidates.length > 100) queuedIceCandidates.shift();
     }
   } else if (["reject","hangup","busy"].includes(row.signal_type)) {
     const finalStatus = row.signal_type === "reject" ? "declined" : row.signal_type === "busy" ? "busy" : (currentCall.answeredAt ? "completed" : "missed");
