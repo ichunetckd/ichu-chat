@@ -3960,3 +3960,36 @@ body{background:#eee8da!important;color:#263247}
 .android-native-app .topbar .header-actions {
   margin-top: 7px;
 }
+
+
+/* Android APK header: centered wordmark, safely below the camera cutout */
+.android-native-app .topbar {
+  position: relative;
+  min-height: 76px;
+  padding-top: 10px;
+  padding-bottom: 10px;
+  padding-left: 58px;
+  padding-right: 58px;
+}
+.android-native-app #shareSiteBtn.brand-wordmark {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  margin: 8px 0 0;
+  width: max-content;
+  max-width: calc(100% - 132px);
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  white-space: nowrap;
+}
+.android-native-app #shareSiteBtn.brand-wordmark h2 {
+  text-align: center;
+  line-height: 1.15;
+}
+.android-native-app .topbar .header-actions,
+.android-native-app .topbar .header-refresh-btn {
+  position: relative;
+  z-index: 1;
+}
