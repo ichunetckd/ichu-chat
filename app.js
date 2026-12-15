@@ -546,6 +546,15 @@ function showTab(tab) {
   );
 }
 
+/* PWA notification clicks are routed into the same safe chat-opening handler as APK notifications. */
+if ("serviceWorker" in navigator) {
+  navigator.serviceWorker.addEventListener("message", event => {
+    if (event.data?.type === "ICHU_NOTIFICATION_CLICK" && event.data.payload) {
+      window.ichuHandleNativeNotification?.(event.data.payload);
+    }
+  });
+}
+
 let pendingNativeNotification = null;
 let handlingNativeNotification = false;
 
