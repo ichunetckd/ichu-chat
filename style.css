@@ -4175,3 +4175,32 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce){
   .community-pref-grid input,.community-pref-grid select{transition:none!important}
 }
+
+
+/* Chat composer — clear touch targets and calm pending-send feedback */
+#chatScreen:not(.hidden) #messageForm{
+  gap:8px;padding:10px 11px calc(10px + env(safe-area-inset-bottom));
+  align-items:flex-end
+}
+#chatScreen:not(.hidden) #messageForm #messageInput{
+  min-height:54px!important;max-height:168px!important;
+  padding:15px 17px!important;border-radius:19px!important;
+  line-height:1.45!important;resize:none!important
+}
+#chatScreen:not(.hidden) #messageForm button{
+  width:44px;height:44px;min-width:44px;flex:0 0 44px;
+  border-radius:15px;font-size:19px
+}
+#chatScreen:not(.hidden) #messageForm button:disabled{
+  opacity:.62;cursor:wait;transform:none;box-shadow:none
+}
+#chatScreen:not(.hidden) #messageForm button[aria-busy="true"]{
+  background:linear-gradient(135deg,#d7b66c,#b98b3e)!important;color:#24332c!important
+}
+#chatScreen:not(.hidden) #messageForm #messageInput:disabled{
+  opacity:.78;background:#f2f5f3!important
+}
+@media(max-width:380px){
+  #chatScreen:not(.hidden) #messageForm{gap:5px;padding-left:7px;padding-right:7px}
+  #chatScreen:not(.hidden) #messageForm button{width:40px;height:42px;min-width:40px;flex-basis:40px}
+}
