@@ -259,6 +259,20 @@
           <div class="settings-hero-glow"></div>
         </div>
         <div class="settings-intro"><span class="settings-intro-dot"></span> <span data-i18n="settingsIntro">നിങ്ങളുടെ അക്കൗണ്ടും ആപ്പ് അനുഭവവും ഒരിടത്ത് നിയന്ത്രിക്കാം</span></div>
+        <section id="settingsAbout" class="settings-section settings-accordion brand-about is-open">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="true"><span class="settings-section-icon" aria-hidden="true">ℹ️</span><span data-i18n="settingsAboutShortcut">About / ആപ്പിനെക്കുറിച്ച്</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body"><div class="about-mark">I</div>
+          
+          <p class="about-tagline">Connect Beyond Limits</p>
+          <p><strong>A Product of ICHUNETCKD</strong></p>
+          <p>Designed &amp; Developed by ICHUNETCKD</p>
+          <small data-i18n="versionRights">Version 1.0 · © 2026 ICHUNETCKD. All Rights Reserved.</small>
+          <div class="app-update-check">
+            <button id="checkAppUpdateBtn" type="button" class="secondary-btn">↻ <span data-i18n="checkUpdates">അപ്ഡേറ്റ് പരിശോധിക്കുക</span></button>
+            <small id="appUpdateStatus" role="status" aria-live="polite" data-i18n="updateNotChecked">പുതിയ പതിപ്പുണ്ടോ എന്ന് പരിശോധിക്കാം.</small>
+            <a id="downloadAppUpdateLink" class="primary-btn hidden" href="#" target="_blank" rel="noopener" data-i18n="downloadUpdate">പുതിയ APK ഡൗൺലോഡ് ചെയ്യുക</a>
+          </div></div>
+        </section>
      <section id="profileTab" class="settings-section settings-accordion profile-settings" aria-label="My Profile and Account">
           <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span class="settings-section-icon" aria-hidden="true">👤</span><span data-i18n="myProfile">My Profile &amp; Account</span><span class="settings-chevron">⌄</span></button>
           <div class="settings-accordion-body" hidden>
@@ -298,20 +312,7 @@
           <label class="privacy-option"><span class="privacy-option-copy"><b data-i18n="lastSeen">Last Seen &amp; Online</b><small data-i18n="lastSeenHelp">നിങ്ങളുടെ ഓൺലൈൻ നിലയും അവസാനമായി കണ്ട സമയവും</small></span><input id="privacyLastSeen" type="checkbox" checked><i class="privacy-switch"></i></label>
           <label class="privacy-option"><span class="privacy-option-copy"><b data-i18n="readReceipts">Read Receipts</b><small data-i18n="readReceiptsHelp">നിങ്ങൾ സന്ദേശം വായിച്ചതിന്റെ നീല ടിക്ക്</small></span><input id="privacyReadReceipts" type="checkbox" checked><i class="privacy-switch"></i></label></div>
         </section>
-        <section id="settingsAbout" class="settings-section settings-accordion brand-about">
-          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span class="settings-section-icon" aria-hidden="true">ℹ️</span><span>ICHU CHAT</span><span class="settings-chevron">⌄</span></button>
-          <div class="settings-accordion-body" hidden><div class="about-mark">I</div>
-          
-          <p class="about-tagline">Connect Beyond Limits</p>
-          <p><strong>A Product of ICHUNETCKD</strong></p>
-          <p>Designed &amp; Developed by ICHUNETCKD</p>
-          <small data-i18n="versionRights">Version 1.0 · © 2026 ICHUNETCKD. All Rights Reserved.</small>
-          <div class="app-update-check">
-            <button id="checkAppUpdateBtn" type="button" class="secondary-btn">↻ <span data-i18n="checkUpdates">അപ്ഡേറ്റ് പരിശോധിക്കുക</span></button>
-            <small id="appUpdateStatus" role="status" aria-live="polite" data-i18n="updateNotChecked">പുതിയ പതിപ്പുണ്ടോ എന്ന് പരിശോധിക്കാം.</small>
-            <a id="downloadAppUpdateLink" class="primary-btn hidden" href="#" target="_blank" rel="noopener" data-i18n="downloadUpdate">പുതിയ APK ഡൗൺലോഡ് ചെയ്യുക</a>
-          </div></div>
-        </section>
+
         <section id="settingsContacts" class="settings-section settings-accordion">
           <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span class="settings-section-icon" aria-hidden="true">📇</span><span data-i18n="settingsContactsTitle">നമ്പർ ചേർക്കുക</span><span class="settings-chevron">⌄</span></button>
           <div class="settings-accordion-body" hidden><p data-i18n="addNumberHelp">ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.</p>
