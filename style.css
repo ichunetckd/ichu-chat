@@ -3993,3 +3993,122 @@ body{background:#eee8da!important;color:#263247}
   position: relative;
   z-index: 1;
 }
+
+
+/* =========================================================
+   ICHU CHAT GLOBAL — unified premium visual system
+   Visual-only refinement; existing IDs and app behaviour kept.
+========================================================= */
+:root{
+  --ichu-ink:#10252b;
+  --ichu-deep:#092d2b;
+  --ichu-green:#087b68;
+  --ichu-gold:#d6ad58;
+  --ichu-gold-soft:#f7efd9;
+  --ichu-paper:#f5f7f7;
+  --ichu-line:#e4e9e8;
+}
+html{scroll-behavior:smooth}
+body{background:#eaf0ef;color:var(--ichu-ink)}
+#app{background:var(--ichu-paper);box-shadow:0 18px 60px rgba(8,36,39,.09)}
+.topbar{
+  background:linear-gradient(112deg,#071e25 0%,#0a3935 58%,#123f39 100%)!important;
+  border-bottom:1px solid rgba(221,185,105,.25);
+  box-shadow:0 8px 24px rgba(4,24,27,.16);
+}
+.topbar .refresh-btn,.topbar .menu-dots{color:#f5e6bd!important}
+.share-site-brand h2{color:#f4d991!important;text-shadow:0 2px 15px rgba(218,177,82,.22)!important}
+.share-site-brand .share-indicator{background:rgba(218,177,82,.16)!important}
+.share-site-brand .share-hint{color:#f2d99e!important;border-color:rgba(242,217,158,.42)!important}
+.quick-actions.whatsapp-tabs{
+  background:linear-gradient(112deg,#0b3935,#0b5147)!important;
+  box-shadow:0 5px 16px rgba(5,50,44,.12);
+}
+.quick-actions.whatsapp-tabs button.active::after{background:linear-gradient(90deg,#f0d58f,#c99b43)!important}
+button{transition:transform .16s ease,box-shadow .16s ease,background-color .16s ease}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid #c99b43;outline-offset:2px
+}
+.primary-btn,.search-box button,.message-form button{
+  background:linear-gradient(135deg,#0b806c,#075b50)!important;
+  box-shadow:0 5px 14px rgba(7,104,87,.16);
+}
+.secondary-btn{
+  border:1px solid #dce5e1!important;
+  background:linear-gradient(180deg,#fff,#f6f8f7)!important;
+  color:#245149!important;
+}
+.public-card,.settings-section,.community-feature-list>div,.community-choice,
+.auth-card,.status-composer-card,.profile-crop-card{
+  border:1px solid var(--ichu-line)!important;
+  border-radius:18px!important;
+  box-shadow:0 8px 24px rgba(12,43,43,.055)!important;
+}
+.public-card{
+  background:linear-gradient(120deg,#fff 0%,#f2f8f5 100%)!important;
+  border-left:3px solid var(--ichu-gold)!important;
+}
+.tab-content{padding-bottom:28px}
+#chatList>button,#groupList>button{
+  border-radius:13px;margin:4px 0;padding-top:13px;padding-bottom:13px;
+  background:rgba(255,255,255,.72);
+}
+#chatList>button:active,#groupList>button:active{background:#eaf4ef}
+.search-box input,.settings-section input,.settings-section select,
+.community-pref-grid input,.community-pref-grid select{
+  border:1px solid #dfe7e4!important;border-radius:12px!important;
+  background:#fff!important;min-height:44px
+}
+.settings-screen,.community-screen{background:linear-gradient(180deg,#f7f9f8,#eef3f1)!important}
+.settings-heading h2,.settings-section h3{color:#123d37}
+.settings-section{padding:17px!important}
+.settings-section h3{letter-spacing:.1px}
+.community-hero{
+  background:radial-gradient(circle at 85% 10%,rgba(225,190,112,.18),transparent 32%),
+  linear-gradient(145deg,#092c2b,#0b5549)!important;
+  border:1px solid rgba(221,185,105,.28);
+}
+.community-emblem{
+  border:1px solid rgba(243,220,164,.35);
+  background:linear-gradient(145deg,rgba(246,222,164,.2),rgba(255,255,255,.06))
+}
+.community-feature-list>div{background:rgba(255,255,255,.88)}
+.community-pref-grid{gap:12px}
+.community-pref-grid label{font-weight:650;color:#274c45}
+.community-connect{border-radius:18px}
+.status-create-options button{
+  border:1px solid #e2e9e6!important;border-radius:16px!important;
+  background:linear-gradient(150deg,#fff,#f3f7f5)!important;
+  box-shadow:0 6px 18px rgba(13,48,43,.05)
+}
+.status-create-options button b{color:#174b41}
+.bottom-nav{
+  background:rgba(255,255,255,.97)!important;
+  border-top:1px solid #dfe7e4!important;
+  box-shadow:0 -8px 26px rgba(10,39,39,.06);
+  backdrop-filter:blur(16px)
+}
+.bottom-nav button.active{color:#087b68!important}
+.chat-header{
+  background:linear-gradient(110deg,#082c2b,#0b5b4e)!important;
+  box-shadow:0 5px 18px rgba(5,45,39,.15)
+}
+.message-form{background:#f7f9f8!important;border-top:1px solid #e0e8e5!important}
+#chatScreen:not(.hidden) #messageForm #messageInput{
+  background:#fff!important;border-color:#dce6e1!important;
+  box-shadow:inset 0 1px 2px rgba(8,40,35,.03)
+}
+.install-app-card{
+  border-color:rgba(208,168,83,.34)!important;
+  background:linear-gradient(120deg,#fffaf0,#fff 75%)!important
+}
+.install-app-icon{background:linear-gradient(145deg,#174b43,#082c2b)!important}
+.install-app-btn{background:linear-gradient(135deg,#e9cb83,#bd8d3d)!important;color:#2d2109!important}
+.ichu-product-footer{color:#778783}
+@media(min-width:700px){
+  #app{overflow:hidden;border:1px solid rgba(9,54,47,.08)}
+  .tab-content{padding-left:22px;padding-right:22px}
+}
+@media(prefers-reduced-motion:reduce){
+  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
+}
