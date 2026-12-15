@@ -39,6 +39,7 @@ class MainActivity : AppCompatActivity() {
     private var pendingWebPermission: PermissionRequest? = null
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingNativeShareScript: String? = null
+    private var pendingNativeNotificationScript: String? = null
 
     companion object {
         private const val CONTACTS_PERMISSION_REQUEST = 4101
@@ -77,6 +78,7 @@ class MainActivity : AppCompatActivity() {
                 super.onPageFinished(view, url)
                 view?.evaluateJavascript("document.documentElement.classList.add('android-native-app')", null)
                 deliverPendingNativeShare()
+                deliverPendingNativeNotification()
             }
 
             override fun shouldInterceptRequest(
@@ -148,6 +150,7 @@ class MainActivity : AppCompatActivity() {
 
         setContentView(webView)
         webView.loadUrl("https://$APP_ASSET_HOST/assets/public/index.html")
+        handleIncomingNotificationIntent(intent)
         handleIncomingShareIntent(intent)
 
         onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
@@ -160,6 +163,7 @@ class MainActivity : AppCompatActivity() {
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
+        handleIncomingNotificationIntent(intent)
         handleIncomingShareIntent(intent)
     }
 
@@ -245,6 +249,32 @@ class MainActivity : AppCompatActivity() {
         val script = pendingNativeShareScript ?: return
         if (!::webView.isInitialized) return
         pendingNativeShareScript = null
+        webView.post { webView.evaluateJavascript(script, null) }
+    }
+
+    private fun handleIncomingNotificationIntent(intent: Intent?) {
+        if (intent == null || intent.action == Intent.ACTION_SEND ||
+            intent.action == Intent.ACTION_SEND_MULTIPLE) return
+        val keys = listOf("type", "signal_type", "call_id", "chat_id", "message_id", "status_id")
+        val payload = JSONObject()
+        var found = false
+        keys.forEach { key ->
+            val value = intent.getStringExtra(key)
+            if (!value.isNullOrBlank()) {
+                payload.put(key, value)
+                found = true
+            }
+        }
+        if (!found) return
+        pendingNativeNotificationScript =
+            "window.ichuHandleNativeNotification && window.ichuHandleNativeNotification($payload);"
+        deliverPendingNativeNotification()
+    }
+
+    private fun deliverPendingNativeNotification() {
+        val script = pendingNativeNotificationScript ?: return
+        if (!::webView.isInitialized) return
+        pendingNativeNotificationScript = null
         webView.post { webView.evaluateJavascript(script, null) }
     }
 
