@@ -56,7 +56,7 @@ jobs:
       - name: Prepare the latest ICHU CHAT website assets
         run: |
           mkdir -p android-app/app/src/main/assets/public
-          cp index.html app.js style.css manifest.webmanifest icon.svg sw.js android-app/app/src/main/assets/public/ samastha-banner.webp
+          cp index.html app.js style.css manifest.webmanifest icon.svg sw.js samastha-banner.webp android-app/app/src/main/assets/public/
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
