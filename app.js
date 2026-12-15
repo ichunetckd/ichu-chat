@@ -1271,6 +1271,10 @@ async function loadMessages() {
         if (message.sender_id === me.id) return true;
         const type = String(message.audience_type || "all").toLowerCase();
         if (type === "all") return true;
+        const feed = String(preferences?.preferred_feed || "all").toLowerCase();
+        if (feed === "country" && type !== "country") return false;
+        if (feed === "language" && type !== "language") return false;
+        if (feed === "region" && !["state", "district", "city", "region"].includes(type)) return false;
         const target = normalizeAudience(message.audience_value);
         if (!target) return false;
         if (type === "region") {
