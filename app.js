@@ -4370,8 +4370,8 @@ $("backBtn")?.addEventListener("click", async () => {
 
 const ICHU_ANDROID_VERSION = "1.0.3";
 function compareAppVersions(a, b) {
-  const aa = String(a || "").match(/\\d+/g)?.map(Number) || [0];
-  const bb = String(b || "").match(/\\d+/g)?.map(Number) || [0];
+  const aa = String(a || "").match(/\d+/g)?.map(Number) || [0];
+  const bb = String(b || "").match(/\d+/g)?.map(Number) || [0];
   for (let i = 0; i < Math.max(aa.length, bb.length); i++) {
     const diff = (aa[i] || 0) - (bb[i] || 0);
     if (diff) return diff;
@@ -4392,7 +4392,7 @@ async function checkForAppUpdate() {
     });
     if (!response.ok) throw new Error("Release check failed: " + response.status);
     const release = await response.json();
-    const latest = String(release.tag_name || "").match(/\\d+(?:\\.\\d+){1,3}/)?.[0];
+    const latest = String(release.tag_name || "").match(/\d+(?:\.\d+){1,3}/)?.[0];
     const apk = (release.assets || []).find(asset => asset.name?.toLowerCase().endsWith(".apk"));
     if (!latest || !apk?.browser_download_url) throw new Error("Latest APK is not published");
     if (compareAppVersions(latest, ICHU_ANDROID_VERSION) > 0) {
