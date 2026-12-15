@@ -282,16 +282,26 @@ class MainActivity : AppCompatActivity() {
 
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-            val channel = NotificationChannel(
+            val manager = getSystemService(NotificationManager::class.java)
+            val calls = NotificationChannel(
                 "ichu_calls",
-                "ICHU CHAT Calls and Alerts",
+                "ICHU CHAT Calls",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Incoming calls and important ICHU CHAT alerts"
+                description = "Incoming voice and video calls"
                 enableVibration(true)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
-            getSystemService(NotificationManager::class.java).createNotificationChannel(channel)
+            val messages = NotificationChannel(
+                "ichu_messages",
+                "ICHU CHAT Messages",
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply {
+                description = "New private and group messages"
+                enableVibration(true)
+                lockscreenVisibility = android.app.Notification.VISIBILITY_PRIVATE
+            }
+            manager.createNotificationChannels(listOf(calls, messages))
         }
     }
 
