@@ -219,17 +219,17 @@
           <div><b data-i18n="memberIdeas">🤝 അംഗങ്ങളുടെ ആശയങ്ങൾ</b><small data-i18n="memberIdeasHelp">മറ്റുള്ളവരുമായി ആശയങ്ങൾ കൈമാറാം.</small></div>
         </div>
         <div class="community-preferences">
-          <h3>🌐 നിങ്ങളുടെ Global Community തിരഞ്ഞെടുപ്പുകൾ</h3>
-          <p>ഇവ നൽകുന്നത് നിർബന്ധമല്ല. ഒഴിവാക്കിയാലും ലോകമെമ്പാടുമുള്ള എല്ലാവരോടും Global Chat ചെയ്യാം. പിന്നീട് മാറ്റാനും കഴിയും.</p>
+          <h3 data-i18n="communityPrefsTitle">🌐 നിങ്ങളുടെ Global Community തിരഞ്ഞെടുപ്പുകൾ</h3>
+          <p data-i18n="communityPrefsHelp">ഇവ നൽകുന്നത് നിർബന്ധമല്ല. ഒഴിവാക്കിയാലും ലോകമെമ്പാടുമുള്ളവരുമായി ചാറ്റ് ചെയ്യാം.</p>
           <div class="community-pref-grid">
-            <label>രാജ്യം<input id="communityCountry" type="text" maxlength="100" placeholder="ഉദാ: India"></label>
-            <label>ഭാഷകൾ<input id="communityLanguage" type="text" maxlength="100" placeholder="ഉദാ: Malayalam, English"></label>
-            <label>സംസ്ഥാനം<input id="communityState" type="text" maxlength="100" placeholder="ഉദാ: Kerala"></label>
-            <label>ജില്ല<input id="communityDistrict" type="text" maxlength="100" placeholder="ഉദാ: Kozhikode"></label>
-            <label>നഗരം / പ്രദേശം<input id="communityCity" type="text" maxlength="100" placeholder="നഗരം അല്ലെങ്കിൽ പ്രദേശം"></label>
-            <label>എനിക്ക് കാണേണ്ട സന്ദേശങ്ങൾ<select id="communityFeed"><option value="all">എല്ലാ Global സന്ദേശങ്ങളും</option><option value="country">Global + എന്റെ രാജ്യത്തെ സന്ദേശങ്ങൾ</option><option value="language">Global + എന്റെ ഭാഷയിലെ സന്ദേശങ്ങൾ</option><option value="region">Global + എന്റെ പ്രദേശത്തെ സന്ദേശങ്ങൾ</option></select></label>
+            <label><span data-i18n="countryLabel">രാജ്യം</span><input id="communityCountry" type="text" maxlength="100" data-i18n-placeholder="countryExample" placeholder="ഉദാ: India"></label>
+            <label><span data-i18n="languagesLabel">ഭാഷകൾ</span><input id="communityLanguage" type="text" maxlength="100" data-i18n-placeholder="languageExample" placeholder="ഉദാ: Malayalam, English"></label>
+            <label><span data-i18n="stateLabel">സംസ്ഥാനം</span><input id="communityState" type="text" maxlength="100" data-i18n-placeholder="stateExample" placeholder="ഉദാ: Kerala"></label>
+            <label><span data-i18n="districtLabel">ജില്ല</span><input id="communityDistrict" type="text" maxlength="100" data-i18n-placeholder="districtExample" placeholder="ഉദാ: Kozhikode"></label>
+            <label><span data-i18n="cityLabel">നഗരം / പ്രദേശം</span><input id="communityCity" type="text" maxlength="100" data-i18n-placeholder="cityExample" placeholder="നഗരം / പ്രദേശം"></label>
+            <label><span data-i18n="feedLabel">എനിക്ക് കാണേണ്ട സന്ദേശങ്ങൾ</span><select id="communityFeed"><option value="all" data-i18n="feedAll">എല്ലാ Global സന്ദേശങ്ങളും</option><option value="country" data-i18n="feedCountry">Global + എന്റെ രാജ്യം</option><option value="language" data-i18n="feedLanguage">Global + എന്റെ ഭാഷ</option><option value="region" data-i18n="feedRegion">Global + എന്റെ പ്രദേശം</option></select></label>
           </div>
-          <label class="community-location-toggle"><input id="communityShowLocation" type="checkbox"> Community അംഗങ്ങൾക്ക് എന്റെ രാജ്യം / ഭാഷ / പ്രദേശം കാണിക്കാം</label>
+          <label class="community-location-toggle"><input id="communityShowLocation" type="checkbox"> <span data-i18n="shareLocationConsent">Community അംഗങ്ങൾക്ക് എന്റെ രാജ്യം / ഭാഷ / പ്രദേശം കാണിക്കാം</span></label>
         </div>
         <section class="community-connect">
           <div class="community-connect-heading"><span>✦</span><div><h3 data-i18n="connectTitle">ICHU CONNECT · അംഗങ്ങളെ കണ്ടെത്തുക</h3><p data-i18n="connectHelp">രാജ്യം, ഭാഷ, സ്ഥലം എന്നിവ ഉപയോഗിച്ച് അംഗങ്ങളെ കണ്ടെത്താം.</p></div></div>
@@ -244,7 +244,7 @@
         </section>
         <div class="community-choice">
           <b data-i18n="communityChoice">എല്ലാവർക്കും തുറന്ന Global Community</b>
-          <p>നിങ്ങളുടെ ഇഷ്ടങ്ങൾ ചേർത്ത് ചേരാം. ഒന്നും നൽകാതെ നേരിട്ട് ലോകമെമ്പാടുമുള്ള ചാറ്റിലും പങ്കെടുക്കാം.</p>
+          <p data-i18n="joinDescription">നിങ്ങളുടെ ഇഷ്ടങ്ങൾ ചേർത്ത് ചേരാം. ഒന്നും നൽകാതെ നേരിട്ട് ലോകമെമ്പാടുമുള്ള ചാറ്റിലും പങ്കെടുക്കാം.</p>
           <button id="joinCommunityBtn" class="primary-btn" data-i18n="joinCommunity">Join Community →</button>
           <button id="communityLaterBtn" class="secondary-btn" data-i18n="backToChats">ഇപ്പോൾ വേണ്ട · Back to Chats</button>
         </div>
@@ -466,19 +466,19 @@
           <button type="button" data-attach-action="contact">👤 <span>Contact</span></button>
         </div>
         <div id="communityAudienceControls" class="community-audience hidden">
-          <label for="communityAudienceType">ഈ ടെക്സ്റ്റ് സന്ദേശം ആരെല്ലാം കാണണം?</label>
+          <label for="communityAudienceType" data-i18n="audienceQuestion">ഈ ടെക്സ്റ്റ് സന്ദേശം ആരെല്ലാം കാണണം?</label>
           <div class="community-audience-row">
             <select id="communityAudienceType">
-              <option value="all">🌍 ലോകമെമ്പാടുമുള്ള എല്ലാവരും</option>
-              <option value="country">രാജ്യം</option>
-              <option value="language">ഭാഷ</option>
-              <option value="state">സംസ്ഥാനം</option>
-              <option value="district">ജില്ല</option>
-              <option value="city">നഗരം / പ്രദേശം</option>
+              <option value="all" data-i18n="audienceAll">🌍 ലോകമെമ്പാടുമുള്ള എല്ലാവരും</option>
+              <option value="country" data-i18n="audienceCountry">രാജ്യം</option>
+              <option value="language" data-i18n="audienceLanguage">ഭാഷ</option>
+              <option value="state" data-i18n="audienceState">സംസ്ഥാനം</option>
+              <option value="district" data-i18n="audienceDistrict">ജില്ല</option>
+              <option value="city" data-i18n="audienceCity">നഗരം / പ്രദേശം</option>
             </select>
-            <input id="communityAudienceValue" type="text" maxlength="100" placeholder="ലക്ഷ്യ രാജ്യം / ഭാഷ / സ്ഥലം" class="hidden">
+            <input id="communityAudienceValue" type="text" maxlength="100" data-i18n-placeholder="audienceValuePlaceholder" placeholder="ലക്ഷ്യ രാജ്യം / ഭാഷ / സ്ഥലം" class="hidden">
           </div>
-          <small>തിരഞ്ഞെടുത്ത വിഭാഗത്തിലുള്ള അംഗങ്ങൾക്കു മാത്രമേ ഈ സന്ദേശം കാണൂ. പഴയ സന്ദേശങ്ങളും Global Chat-ഉം തുടരും.</small>
+          <small data-i18n="audienceHint">തിരഞ്ഞെടുത്ത വിഭാഗത്തിലുള്ള അംഗങ്ങൾക്കു മാത്രമേ സന്ദേശം കാണൂ.</small>
         </div>
         <form id="messageForm" class="message-form">
           <input id="chatFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,video/mp4,video/webm,video/quicktime,application/pdf,text/plain,text/csv,.doc,.docx,.xls,.xlsx,.ppt,.pptx" hidden>
