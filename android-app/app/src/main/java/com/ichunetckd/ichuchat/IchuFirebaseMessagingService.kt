@@ -30,8 +30,15 @@ class IchuFirebaseMessagingService : FirebaseMessagingService() {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             data.forEach { (key, value) -> putExtra(key, value) }
         }
+        // Keep each call/message notification linked to its own intent.
+        // A fixed request code can overwrite extras on older notifications.
+        val notificationKey = data["call_id"]
+            ?: data["message_id"]
+            ?: data["status_id"]
+            ?: (data["sender_id"].orEmpty() + "-" + System.currentTimeMillis())
+        val pendingRequestCode = notificationKey.hashCode() and 0x7fffffff
         val pending = PendingIntent.getActivity(
-            this, 701, openIntent,
+            this, pendingRequestCode, openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
         val notification = NotificationCompat.Builder(this, "ichu_calls")
