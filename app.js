@@ -510,6 +510,17 @@ function translateMessage(text) {
 }
 
 function note(message) {
+  // Never render a Promise object as the literal "[object Promise]" in the UI.
+  if (message && typeof message.then === "function") {
+    Promise.resolve(message).then(value => {
+      if (value !== undefined && value !== null) note(value);
+    }).catch(error => note(error?.message || "പ്രവർത്തനം പൂർത്തിയാക്കാനായില്ല."));
+    return;
+  }
+  if (message && typeof message === "object") {
+    message = message.message || message.error_description || "";
+  }
+  message = String(message ?? "");
   const el = $("authMessage");
   if (el) el.textContent = message;
   const toast = $("toast");
@@ -1256,7 +1267,7 @@ async function loadMessages() {
     try {
       const { data: preferences, error: preferenceError } = await db
         .from("community_member_preferences")
-        .select("country_name,language_name,state_name,district_name,city_name")
+        .select("country_name,language_name,state_name,district_name,city_name,preferred_feed")
         .eq("user_id", me.id).maybeSingle();
       if (preferenceError) throw preferenceError;
       const normalizeAudience = value => String(value || "").trim().toLocaleLowerCase();
@@ -1281,6 +1292,11 @@ async function loadMessages() {
           return ["state", "district", "city"].some(key =>
             normalizeAudience(preferenceByAudience[key]) === target
           );
+        }
+        if (type === "language") {
+          const memberLanguages = normalizeAudience(preferenceByAudience.language)
+            .split(/[,;|]/).map(item => item.trim()).filter(Boolean);
+          return memberLanguages.includes(target) || memberLanguages.some(item => item === target);
         }
         return normalizeAudience(preferenceByAudience[type]) === target;
       });
