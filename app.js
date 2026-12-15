@@ -1240,7 +1240,47 @@ async function loadMessages() {
   if (activeChat !== chatId || loadToken !== messageLoadToken) return;
 
   // Fetch the newest 200 messages, then display them oldest-to-newest.
-  const data = (recentRows || []).reverse();
+  let data = (recentRows || []).reverse();
+
+  // Global community audience targeting: always keep worldwide posts visible,
+  // and show location/language-targeted posts only to matching members.
+  // Authors can always see their own posts, including targeted drafts.
+  if (activeChatType === "public" && data.length) {
+    try {
+      const { data: preferences, error: preferenceError } = await db
+        .from("community_member_preferences")
+        .select("country_name,language_name,state_name,district_name,city_name")
+        .eq("user_id", me.id).maybeSingle();
+      if (preferenceError) throw preferenceError;
+      const normalizeAudience = value => String(value || "").trim().toLocaleLowerCase();
+      const preferenceByAudience = {
+        country: preferences?.country_name,
+        language: preferences?.language_name,
+        state: preferences?.state_name,
+        district: preferences?.district_name,
+        city: preferences?.city_name
+      };
+      data = data.filter(message => {
+        if (message.sender_id === me.id) return true;
+        const type = String(message.audience_type || "all").toLowerCase();
+        if (type === "all") return true;
+        const target = normalizeAudience(message.audience_value);
+        if (!target) return false;
+        if (type === "region") {
+          return ["state", "district", "city"].some(key =>
+            normalizeAudience(preferenceByAudience[key]) === target
+          );
+        }
+        return normalizeAudience(preferenceByAudience[type]) === target;
+      });
+    } catch (preferenceError) {
+      console.warn("Community audience preferences:", preferenceError?.message || preferenceError);
+      data = data.filter(message =>
+        message.sender_id === me.id || !message.audience_type || message.audience_type === "all"
+      );
+    }
+  }
+
   const box = $("messages");
   if (!box) return;
 
