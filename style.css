@@ -3946,3 +3946,17 @@ body{background:#eee8da!important;color:#263247}
 .app-update-check button,.app-update-check a{width:100%;text-align:center;text-decoration:none}
 .app-update-check>small{color:var(--wa-muted);font-size:12px;line-height:1.5}
 .app-update-check .hidden{display:none!important}
+
+
+/* Android APK: keep the brand title clear of camera cutouts */
+.android-native-app .topbar {
+  padding-top: max(28px, env(safe-area-inset-top, 28px));
+  min-height: 88px;
+}
+.android-native-app .topbar .brand-wordmark {
+  transform: translateY(7px);
+}
+.android-native-app .topbar .header-refresh-btn,
+.android-native-app .topbar .header-actions {
+  margin-top: 7px;
+}
