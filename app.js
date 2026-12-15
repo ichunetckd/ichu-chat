@@ -542,6 +542,81 @@ function showTab(tab) {
   );
 }
 
+let pendingNativeNotification = null;
+let handlingNativeNotification = false;
+
+window.ichuHandleNativeNotification = async function(payload) {
+  if (!payload || typeof payload !== "object") return;
+  pendingNativeNotification = payload;
+  if (me) await processNativeNotification();
+};
+
+async function processNativeNotification() {
+  if (!me || !pendingNativeNotification || handlingNativeNotification) return;
+  handlingNativeNotification = true;
+  const payload = pendingNativeNotification;
+  pendingNativeNotification = null;
+  try {
+    if (payload.call_id || payload.type === "call" || payload.signal_type === "offer") {
+      showTab("calls");
+      const { data: offer, error } = await db.from("call_signals")
+        .select("*")
+        .eq("receiver_id", me.id)
+        .eq("call_id", payload.call_id || "")
+        .eq("signal_type", "offer")
+        .order("created_at", { ascending: true })
+        .limit(1)
+        .maybeSingle();
+      if (error) throw error;
+      if (offer) await handleCallSignal(offer);
+      else note("ഈ കോൾ ഇനി ലഭ്യമല്ല. പുതിയ അറിയിപ്പുകൾ പരിശോധിക്കുക.");
+      return;
+    }
+
+    let chatId = payload.chat_id || "";
+    if (!chatId && payload.message_id) {
+      const { data: message, error } = await db.from("messages")
+        .select("chat_id").eq("id", payload.message_id).maybeSingle();
+      if (error) throw error;
+      chatId = message?.chat_id || "";
+    }
+    if (chatId) {
+      const { data: chat, error } = await db.from("chats")
+        .select("chat_type,title").eq("id", chatId).maybeSingle();
+      if (error) throw error;
+      if (!chat) return note("ഈ ചാറ്റ് ലഭ്യമല്ല അല്ലെങ്കിൽ നിങ്ങൾക്ക് പ്രവേശനമില്ല.");
+      let title = chat.title || (chat.chat_type === "group" ? t("groupChat") : "Chat");
+      if (chat.chat_type === "private") {
+        const { data: members, error: memberError } = await db.from("chat_members")
+          .select("user_id").eq("chat_id", chatId);
+        if (memberError) throw memberError;
+        const peerId = (members || []).find(member => member.user_id !== me.id)?.user_id;
+        if (peerId) {
+          const { data: profile } = await db.from("profiles")
+            .select("full_name").eq("id", peerId).maybeSingle();
+          title = profile?.full_name || title;
+        }
+      }
+      await openChat(chatId, title, chat.chat_type || "private");
+      return;
+    }
+
+    if (payload.status_id) {
+      showTab("status");
+      return;
+    }
+    note("ICHU CHAT തുറന്നു. ബന്ധപ്പെട്ട ഉള്ളടക്കം കണ്ടെത്താനായില്ല.");
+  } catch (error) {
+    console.warn("Native notification navigation:", error?.message || error);
+    note("അറിയിപ്പിൽ നിന്നുള്ള ഉള്ളടക്കം തുറക്കാനായില്ല. വീണ്ടും ശ്രമിക്കുക.");
+  } finally {
+    handlingNativeNotification = false;
+    if (pendingNativeNotification && me) {
+      await processNativeNotification();
+    }
+  }
+}
+
 async function refreshHome() {
   await Promise.all([loadChats(), loadGroups(), loadStatuses(), loadProfile()]);
 }
@@ -679,6 +754,7 @@ async function showApp() {
       pendingIncomingShare = null;
       await openIncomingSharePicker(payload);
     }
+    if (pendingNativeNotification) await processNativeNotification();
   }
 }
 
