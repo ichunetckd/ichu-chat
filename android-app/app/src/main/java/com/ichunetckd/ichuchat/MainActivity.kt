@@ -71,6 +71,7 @@ class MainActivity : AppCompatActivity() {
         webView.webViewClient = object : WebViewClient() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
+                view?.evaluateJavascript("document.documentElement.classList.add('android-native-app')", null)
                 deliverPendingNativeShare()
             }
 
