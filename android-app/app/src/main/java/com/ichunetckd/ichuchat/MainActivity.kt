@@ -40,6 +40,7 @@ class MainActivity : AppCompatActivity() {
     private var fileChooserCallback: ValueCallback<Array<Uri>>? = null
     private var pendingNativeShareScript: String? = null
     private var pendingNativeNotificationScript: String? = null
+    private var webPageReady = false
 
     companion object {
         private const val CONTACTS_PERMISSION_REQUEST = 4101
@@ -77,6 +78,7 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 view?.evaluateJavascript("document.documentElement.classList.add('android-native-app')", null)
+                webPageReady = true
                 deliverPendingNativeShare()
                 deliverPendingNativeNotification()
             }
@@ -273,7 +275,7 @@ class MainActivity : AppCompatActivity() {
 
     private fun deliverPendingNativeNotification() {
         val script = pendingNativeNotificationScript ?: return
-        if (!::webView.isInitialized) return
+        if (!::webView.isInitialized || !webPageReady) return
         pendingNativeNotificationScript = null
         webView.post { webView.evaluateJavascript(script, null) }
     }
