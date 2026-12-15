@@ -3492,7 +3492,8 @@ function startCallProgressTone() {
     if (!callToneContext || callToneContext.state !== "running" || callToneSource) return;
     const sampleRate = callToneContext.sampleRate;
     // Common Indian ringback cadence: 400 Hz, two short rings, then a pause.
-    const duration = 3;
+    // Full 6-second cadence: two short rings followed by silence.
+    const duration = 6;
     const buffer = callToneContext.createBuffer(1, Math.floor(sampleRate * duration), sampleRate);
     const data = buffer.getChannelData(0);
     for (let i = 0; i < data.length; i++) {
