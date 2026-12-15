@@ -12,8 +12,32 @@ android {
         applicationId = "com.ichunetckd.ichuchat"
         minSdk = 24
         targetSdk = 35
-        versionCode = 6
-        versionName = "1.0.5"
+        versionCode = 7
+        versionName = "1.0.6"
+    }
+
+    signingConfigs {
+        create("release") {
+            storeFile = file(requireNotNull(System.getenv("ICHU_RELEASE_STORE_FILE")) {
+                "ICHU_RELEASE_STORE_FILE is missing"
+            })
+            storePassword = requireNotNull(System.getenv("ICHU_RELEASE_STORE_PASSWORD")) {
+                "ICHU_RELEASE_STORE_PASSWORD is missing"
+            }
+            keyAlias = requireNotNull(System.getenv("ICHU_RELEASE_KEY_ALIAS")) {
+                "ICHU_RELEASE_KEY_ALIAS is missing"
+            }
+            keyPassword = requireNotNull(System.getenv("ICHU_RELEASE_KEY_PASSWORD")) {
+                "ICHU_RELEASE_KEY_PASSWORD is missing"
+            }
+        }
+    }
+
+    buildTypes {
+        getByName("release") {
+            signingConfig = signingConfigs.getByName("release")
+            isMinifyEnabled = false
+        }
     }
 
     compileOptions {
