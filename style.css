@@ -4112,3 +4112,66 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 @media(prefers-reduced-motion:reduce){
   *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation-duration:.01ms!important;animation-iteration-count:1!important}
 }
+
+
+/* ICHU CHAT — refined Global Community + consistent premium form language */
+.community-preferences{
+  position:relative;
+  overflow:hidden;
+  padding:clamp(15px,3.5vw,22px)!important;
+  border:1px solid rgba(190,151,75,.34)!important;
+  border-radius:22px!important;
+  background:
+    radial-gradient(circle at 100% 0,rgba(220,190,124,.14),transparent 34%),
+    linear-gradient(145deg,#fff 0%,#fbfcfa 100%)!important;
+  box-shadow:0 12px 32px rgba(12,48,41,.07),inset 0 1px 0 rgba(255,255,255,.9)!important;
+}
+.community-preferences h3{
+  display:flex;align-items:center;gap:8px;
+  color:#123d37!important;font-size:clamp(16px,2.8vw,18px)!important;
+  letter-spacing:-.2px;line-height:1.35
+}
+.community-preferences>p{
+  max-width:66ch;color:#687b75!important;line-height:1.7!important
+}
+.community-pref-grid{gap:13px!important}
+.community-pref-grid label{
+  gap:7px!important;color:#31534b!important;font-size:12.5px!important;
+  letter-spacing:.05px
+}
+.community-pref-grid input,.community-pref-grid select{
+  min-height:48px!important;padding:12px 13px!important;
+  border:1px solid #dce7e1!important;border-radius:13px!important;
+  background:linear-gradient(180deg,#fff,#f9fbf9)!important;
+  color:#173b34!important;box-shadow:0 2px 5px rgba(12,48,41,.025);
+  transition:border-color .18s ease,box-shadow .18s ease,background .18s ease
+}
+.community-pref-grid input:focus,.community-pref-grid select:focus,
+.community-audience-row input:focus,.community-audience-row select:focus{
+  outline:none!important;border-color:#b99249!important;
+  box-shadow:0 0 0 3px rgba(201,164,91,.17)!important;background:#fff!important
+}
+.community-location-toggle{
+  padding:12px 13px;margin-top:16px!important;
+  border:1px solid rgba(190,151,75,.2);border-radius:14px;
+  background:rgba(247,244,234,.62);color:#49645c!important
+}
+.community-location-toggle input{width:19px!important;height:19px!important}
+.community-audience{
+  padding:12px 13px!important;
+  background:linear-gradient(135deg,#f7f9f7,#f3f6f3)!important;
+  border-top:1px solid #e2eae5!important
+}
+.community-audience label{color:#244b41!important;font-size:12.5px!important}
+.community-audience-row select,.community-audience-row input{
+  min-height:44px;border:1px solid #dce6df!important;border-radius:12px!important
+}
+.community-audience small{color:#71827b!important;line-height:1.55!important}
+@media(max-width:480px){
+  .community-preferences{margin:14px 0!important;border-radius:18px!important}
+  .community-pref-grid{grid-template-columns:1fr!important;gap:10px!important}
+  .community-pref-grid input,.community-pref-grid select{min-height:46px!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .community-pref-grid input,.community-pref-grid select{transition:none!important}
+}
