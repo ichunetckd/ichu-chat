@@ -957,16 +957,27 @@ async function findCommunityMembers() {
       box.innerHTML = '<p class="community-connect-empty">' + esc(t("connectJoinFirst")) + '</p>';
       return;
     }
+    // Only show people who have actually joined ICHU COMMUNITY and
+    // explicitly opted in to sharing their location. A saved preference alone
+    // must never make a non-member discoverable in the community directory.
+    const { data: communityMembers, error: membersError } = await db.from("chat_members")
+      .select("user_id").eq("chat_id", community.id);
+    if (membersError) throw membersError;
+    const memberIds = [...new Set((communityMembers || []).map(row => row.user_id).filter(Boolean))]
+      .filter(userId => userId !== me.id);
+    if (!memberIds.length) {
+      box.innerHTML = '<p class="community-connect-empty">' + esc(t("connectNoMembers")) + '</p>';
+      return;
+    }
     const { data: prefs, error } = await db.from("community_member_preferences")
       .select("user_id,country_name,language_name,state_name,district_name,city_name")
-      .eq("show_location", true).limit(150);
+      .eq("show_location", true).in("user_id", memberIds).limit(500);
     if (error) throw error;
     const norm = value => String(value || "").trim().toLocaleLowerCase();
     const country = norm($("connectCountryFilter")?.value);
     const language = norm($("connectLanguageFilter")?.value);
     const place = norm($("connectPlaceFilter")?.value);
     const filtered = (prefs || []).filter(row => {
-      if (row.user_id === me.id) return false;
       const places = [row.state_name, row.district_name, row.city_name].map(norm).join(" ");
       return (!country || norm(row.country_name).includes(country)) &&
         (!language || norm(row.language_name).includes(language)) &&
