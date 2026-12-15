@@ -4301,8 +4301,14 @@ $("communityAudienceType")?.addEventListener("change", async event => {
     visible("communityAudienceValue", false);
     return;
   }
-  const placeholders = {country:"രാജ്യം നൽകുക",language:"ഭാഷ നൽകുക",state:"സംസ്ഥാനം നൽകുക",district:"ജില്ല നൽകുക",city:"നഗരം / പ്രദേശം നൽകുക"};
-  valueInput.placeholder = placeholders[type] || "തിരഞ്ഞെടുത്ത വിഭാഗം നൽകുക";
+  const placeholders = {
+    country: t("countryLabel") + "…",
+    language: t("languagesLabel") + "…",
+    state: t("stateLabel") + "…",
+    district: t("districtLabel") + "…",
+    city: t("cityLabel") + "…"
+  };
+  valueInput.placeholder = placeholders[type] || t("audienceValuePlaceholder");
   visible("communityAudienceValue", true);
   try {
     const { data } = await db.from("community_member_preferences").select("country_name,language_name,state_name,district_name,city_name").eq("user_id", me.id).maybeSingle();
