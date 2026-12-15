@@ -21,7 +21,18 @@ self.addEventListener("push", event => {
     badge: "./icon.svg",
     tag: message.tag || "ichu-chat-notification",
     renotify: true,
-    data: { url: message.url || "./" }
+    data: {
+      url: message.url || "./",
+      payload: {
+        type: message.type || "",
+        chat_id: message.chat_id || "",
+        message_id: message.message_id || "",
+        status_id: message.status_id || "",
+        call_id: message.call_id || "",
+        signal_type: message.signal_type || "",
+        sender_id: message.sender_id || ""
+      }
+    }
   };
   event.waitUntil(self.registration.showNotification(title, options));
 });
@@ -29,16 +40,21 @@ self.addEventListener("push", event => {
 self.addEventListener("notificationclick", event => {
   event.notification.close();
   const target = new URL(event.notification.data?.url || "./", self.location.href).href;
+  const payload = event.notification.data?.payload || {};
   event.waitUntil((async () => {
     const windows = await self.clients.matchAll({ type: "window", includeUncontrolled: true });
-    for (const client of windows) {
-      if ("focus" in client) {
-        await client.focus();
-        if ("navigate" in client && client.url !== target) await client.navigate(target);
-        return;
-      }
+    let client = windows.find(item => new URL(item.url).origin === self.location.origin);
+    if (client) {
+      await client.focus();
+    } else if (self.clients.openWindow) {
+      client = await self.clients.openWindow(target);
     }
-    if (self.clients.openWindow) await self.clients.openWindow(target);
+    if (client && Object.keys(payload).length) {
+      const deliver = () => { try { client.postMessage({ type: "ICHU_NOTIFICATION_CLICK", payload }); } catch (_) {} };
+      deliver();
+      setTimeout(deliver, 700);
+      setTimeout(deliver, 1800);
+    }
   })());
 });
 
