@@ -4204,3 +4204,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   #chatScreen:not(.hidden) #messageForm{gap:5px;padding-left:7px;padding-right:7px}
   #chatScreen:not(.hidden) #messageForm button{width:40px;height:42px;min-width:40px;flex-basis:40px}
 }
+
+
+/* Share dialog accessibility and polished touch feedback */
+.share-site-modal{overscroll-behavior:contain}
+.share-site-card{max-height:min(88dvh,620px);overflow-y:auto}
+.share-site-close{width:40px;height:40px;display:grid;place-items:center;border-radius:12px;touch-action:manipulation}
+.share-site-close:focus-visible,
+.share-site-link button:focus-visible,
+.share-site-options button:focus-visible{outline:2px solid #ffe6a3;outline-offset:3px}
+.share-site-options button{touch-action:manipulation;transition:transform .16s ease,background .16s ease,border-color .16s ease,box-shadow .16s ease}
+@media(hover:hover){.share-site-options button:hover{border-color:rgba(255,226,155,.72);background:rgba(218,177,82,.18);box-shadow:0 7px 20px rgba(0,0,0,.18)}}
+@media(prefers-reduced-motion:reduce){.share-site-options button{transition:none}}
