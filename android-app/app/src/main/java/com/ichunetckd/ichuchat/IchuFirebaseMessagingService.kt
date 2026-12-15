@@ -19,8 +19,13 @@ class IchuFirebaseMessagingService : FirebaseMessagingService() {
         val data = message.data
         val title = message.notification?.title
             ?: data["title"] ?: data["caller_name"] ?: "ICHU CHAT"
+        val isIncomingCall = data["type"] == "call" || data["signal_type"] == "offer"
+        val callerName = data["caller_name"]?.takeIf { it.isNotBlank() } ?: "ICHU CHAT അംഗം"
+        val callMode = if (data["mode"] == "video") "വീഡിയോ കോൾ" else "വോയ്സ് കോൾ"
+        val defaultBody = if (isIncomingCall) "$callerName നിങ്ങളെ $callMode ചെയ്യുന്നു"
+            else "നിങ്ങൾക്ക് ഒരു പുതിയ അറിയിപ്പുണ്ട്"
         val body = message.notification?.body
-            ?: data["body"] ?: data["message"] ?: "നിങ്ങൾക്ക് ഒരു പുതിയ അറിയിപ്പുണ്ട്"
+            ?: data["body"] ?: data["message"] ?: defaultBody
         val openIntent = Intent(this, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP
             data.forEach { (key, value) -> putExtra(key, value) }
@@ -34,7 +39,7 @@ class IchuFirebaseMessagingService : FirebaseMessagingService() {
             .setContentTitle(title)
             .setContentText(body)
             .setStyle(NotificationCompat.BigTextStyle().bigText(body))
-            .setCategory(if (data["type"] == "call" || data["signal_type"] == "offer")
+            .setCategory(if (isIncomingCall)
                 NotificationCompat.CATEGORY_CALL else NotificationCompat.CATEGORY_MESSAGE)
             .setPriority(NotificationCompat.PRIORITY_MAX)
             .setAutoCancel(true)
