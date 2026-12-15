@@ -637,6 +637,7 @@ window.ichuHandleNativeShare = payload => {
 
 async function showApp() {
   visible("authScreen", !me);
+  visible("installAppCard", !me);
   visible("mainScreen", !!me);
   visible("chatScreen", false);
   visible("settingsScreen", false);
@@ -3238,6 +3239,7 @@ async function openSettings() {
   visible("homeScreen", false);
   visible("chatScreen", false);
   visible("bottomNav", false);
+  visible("ichuProductFooter", false);
   visible("settingsScreen", true);
   applyLanguage();
   await Promise.all([loadProfile(), loadManageList(), loadPrivacySettings()]);
@@ -3246,6 +3248,7 @@ async function openSettings() {
 async function closeSettings() {
   visible("settingsScreen", false);
   visible("homeScreen", true);
+  visible("ichuProductFooter", true);
   visible("bottomNav", true);
   await refreshHome();
 }
