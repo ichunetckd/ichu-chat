@@ -3628,7 +3628,11 @@ async function react(id, emoji = "❤️") {
 
 
 /* SETTINGS AND ACCOUNT MANAGEMENT */
-async function openSettings() {\n  updateVoiceTranslationLabels();\n  if ($("vtVoiceTyping")) $("vtVoiceTyping").checked = voiceTranslationPrefs.voiceTyping;\n  if ($("vtTypingIndicator")) $("vtTypingIndicator").checked = voiceTranslationPrefs.typingIndicator;\n  if ($("vtTranslation")) $("vtTranslation").checked = voiceTranslationPrefs.translation;
+async function openSettings() {
+  updateVoiceTranslationLabels();
+  if ($("vtVoiceTyping")) $("vtVoiceTyping").checked = voiceTranslationPrefs.voiceTyping;
+  if ($("vtTypingIndicator")) $("vtTypingIndicator").checked = voiceTranslationPrefs.typingIndicator;
+  if ($("vtTranslation")) $("vtTranslation").checked = voiceTranslationPrefs.translation;
   if (!me) return;
   visible("homeScreen", false);
   visible("chatScreen", false);
@@ -4762,7 +4766,10 @@ $("chatFileInput")?.addEventListener("change", e => {
   if (spec?.type === "image") openProfileCropper(file, "chat");
   else uploadChatAttachment(file);
 });
-$("voiceTypingBtn")?.addEventListener("click", startVoiceTyping);\n$("vtVoiceTyping")?.addEventListener("change", e => { saveVoiceTranslationPreference("voiceTyping", e.target.checked); if (!e.target.checked && voiceTypingRecognition) { try { voiceTypingRecognition.stop(); } catch (_) {} } });\n$("vtTypingIndicator")?.addEventListener("change", e => { saveVoiceTranslationPreference("typingIndicator", e.target.checked); if (!e.target.checked) sendTypingState(false); });\n$("vtTranslation")?.addEventListener("change", e => { saveVoiceTranslationPreference("translation", e.target.checked); if (activeChat) loadMessages().catch(err => console.warn("Refresh translation controls:", err)); });
+$("voiceTypingBtn")?.addEventListener("click", startVoiceTyping);
+$("vtVoiceTyping")?.addEventListener("change", e => { saveVoiceTranslationPreference("voiceTyping", e.target.checked); if (!e.target.checked && voiceTypingRecognition) { try { voiceTypingRecognition.stop(); } catch (_) {} } });
+$("vtTypingIndicator")?.addEventListener("change", e => { saveVoiceTranslationPreference("typingIndicator", e.target.checked); if (!e.target.checked) sendTypingState(false); });
+$("vtTranslation")?.addEventListener("change", e => { saveVoiceTranslationPreference("translation", e.target.checked); if (activeChat) loadMessages().catch(err => console.warn("Refresh translation controls:", err)); });
 $("voiceRecordBtn")?.addEventListener("click", toggleVoiceRecording);
 $("voiceCallBtn")?.addEventListener("click", () => startCall("voice"));
 $("videoCallBtn")?.addEventListener("click", () => startCall("video"));
