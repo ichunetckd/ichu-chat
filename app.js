@@ -762,6 +762,8 @@ async function showApp() {
     await startPresence();
     await startCallSignals();
     await refreshHome();
+    // Also resume queued offline messages when an existing session is restored on app launch.
+    ichuFlushOfflineQueue();
     if (pendingIncomingShare) {
       const payload = pendingIncomingShare;
       pendingIncomingShare = null;
