@@ -298,6 +298,18 @@
           </select>
           <small data-i18n="translationNote">സന്ദേശങ്ങൾ വിവർത്തനം ചെയ്യാൻ ഓരോ സന്ദേശത്തിന്റെയും Translate അമർത്തുക.</small></div></div>
         </section>
+        <section id="settingsVoiceTranslation" class="settings-section settings-accordion voice-translation-settings">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span class="settings-section-icon" aria-hidden="true">🎙️</span><span data-vt-title>ശബ്ദവും പരിഭാഷയും</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden>
+            <div class="vt-intro"><span class="vt-orb">✦</span><div><b data-vt-heading>നിങ്ങളുടെ സംഭാഷണാനുഭവം ക്രമീകരിക്കുക</b><small data-vt-help>ഓരോ സൗകര്യവും വേർതിരിച്ച് ഓൺ / ഓഫ് ചെയ്യാം.</small></div></div>
+            <label class="vt-option"><span><b data-vt-voice-label>ശബ്ദം എഴുത്താക്കൽ</b><small data-vt-voice-help>സംസാരിച്ച് സന്ദേശം ടൈപ്പ് ചെയ്യുക.</small></span><input id="vtVoiceTyping" type="checkbox"><i class="privacy-switch"></i></label>
+            <label class="vt-option"><span><b data-vt-typing-label>Typing Indicator</b><small data-vt-typing-help>നിങ്ങൾ എഴുതുമ്പോൾ മറ്റുള്ളവർക്ക് കാണിക്കുക.</small></span><input id="vtTypingIndicator" type="checkbox" checked><i class="privacy-switch"></i></label>
+            <label class="vt-option"><span><b data-vt-translation-label>സന്ദേശ പരിഭാഷ</b><small data-vt-translation-help>ഓരോ സന്ദേശത്തിലും Translate അമർത്തുമ്പോൾ മാത്രം പരിഭാഷപ്പെടുത്തും.</small></span><input id="vtTranslation" type="checkbox" checked><i class="privacy-switch"></i></label>
+            <div class="vt-unavailable"><div class="vt-unavailable-icon">🎧</div><div><b data-vt-transcript-label>വോയിസ് സന്ദേശത്തിന്റെ എഴുത്ത്</b><small data-vt-transcript-help>ട്രാൻസ്ക്രിപ്ഷൻ സേവനം ബന്ധിപ്പിച്ചിട്ടില്ല. ലഭ്യമാകുമ്പോൾ പ്രത്യേകം ഓൺ / ഓഫ് ചെയ്യാം.</small></div><span data-vt-soon>തയ്യാറാകുന്നു</span></div>
+            <div class="vt-unavailable"><div class="vt-unavailable-icon">💬</div><div><b data-vt-captions-label>ലൈവ് കോൾ ക്യാപ്ഷൻ</b><small data-vt-captions-help>തത്സമയ ശബ്ദം എഴുത്താക്കാനുള്ള സേവനം ഇനിയും ബന്ധിപ്പിച്ചിട്ടില്ല.</small></div><span data-vt-soon>തയ്യാറാകുന്നു</span></div>
+            <p class="vt-privacy-note" data-vt-privacy>പരിഭാഷയ്ക്കായി നിങ്ങൾ Translate അമർത്തുന്ന സന്ദേശം മാത്രം Google സേവനത്തിലേക്ക് അയയ്ക്കും. സ്വയമേവ പരിഭാഷയില്ല.</p>
+          </div>
+        </section>
         <section id="settingsPrivacy" class="settings-section settings-accordion privacy-settings">
           <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span class="settings-section-icon" aria-hidden="true">🔐</span><span data-i18n="settingsPrivacyTitle">സ്വകാര്യത</span><span class="settings-chevron">⌄</span></button>
           <div class="settings-accordion-body" hidden><div class="settings-card-heading"><div><span class="settings-kicker" data-i18n="accountControl">ACCOUNT CONTROL</span></div></div>
