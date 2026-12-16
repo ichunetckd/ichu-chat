@@ -463,6 +463,7 @@ async function chooseAppLanguage(value) {
   appLanguage = value;
   localStorage.setItem(languageKey(), value);
   applyLanguage();
+  updateVoiceTranslationLabels();
   if (me) { await Promise.all([loadChats(), loadGroups(), loadStatuses()]); if (activeChat) await loadMessages(); }
   note(t("languageChanged"));
 }
@@ -4513,8 +4514,8 @@ document.addEventListener("click", async e => {
     open.dataset.open, open.dataset.title, open.dataset.type
   );
 
-  const translation = e.target.closest("[data-translate]");
-  if (translation) return translateMessage(translation.dataset.translate);
+  const translation = e.target.closest("[data-translate-message]");
+  if (translation) return translateMessage(translation);
 
   const replyButton = e.target.closest("[data-reply]");
   if (replyButton) return setReplyTarget(replyButton.dataset.reply);
