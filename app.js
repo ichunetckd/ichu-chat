@@ -468,6 +468,7 @@ async function chooseAppLanguage(value) {
 }
 function startVoiceTyping() {
   const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if (!voiceTranslationPrefs.voiceTyping) return note(appLanguage === "ml" ? "ക്രമീകരണങ്ങളിൽ Voice Typing ഓൺ ചെയ്യുക." : "Turn on Voice Typing in Settings first.");
   if (!SpeechRecognition) return note("ഈ ബ്രൗസറിൽ Voice Typing പിന്തുണയില്ല. Chrome-ൽ തുറന്ന് ശ്രമിക്കുക.");
   if (voiceTypingRecognition) {
     try { voiceTypingRecognition.stop(); } catch (_) {}
@@ -507,11 +508,66 @@ function startVoiceTyping() {
   }
 }
 
-function translateMessage(text) {
-  const target = appLanguage || "ml";
-  const url = "https://translate.google.com/?sl=auto&tl=" +
-    encodeURIComponent(target) + "&text=" + encodeURIComponent(text) + "&op=translate";
-  window.open(url, "_blank", "noopener");
+const voiceTranslationPrefs = {
+  voiceTyping: localStorage.getItem("ichu_pref_voice_typing") === "true",
+  typingIndicator: localStorage.getItem("ichu_pref_typing_indicator") !== "false",
+  translation: localStorage.getItem("ichu_pref_translation") !== "false"
+};
+
+function updateVoiceTranslationLabels() {
+  const labels = {
+    ml: ["ശബ്ദവും പരിഭാഷയും","നിങ്ങളുടെ സംഭാഷണാനുഭവം ക്രമീകരിക്കുക","ഓരോ സൗകര്യവും വേർതിരിച്ച് ഓൺ / ഓഫ് ചെയ്യാം.","ശബ്ദം എഴുത്താക്കൽ","സംസാരിച്ച് സന്ദേശം ടൈപ്പ് ചെയ്യുക.","Typing Indicator","നിങ്ങൾ എഴുതുമ്പോൾ മറ്റുള്ളവർക്ക് കാണിക്കുക.","സന്ദേശ പരിഭാഷ","ഓരോ സന്ദേശത്തിലും Translate അമർത്തുമ്പോൾ മാത്രം പരിഭാഷപ്പെടുത്തും.","വോയിസ് സന്ദേശത്തിന്റെ എഴുത്ത്","ട്രാൻസ്ക്രിപ്ഷൻ സേവനം ബന്ധിപ്പിച്ചിട്ടില്ല. ലഭ്യമാകുമ്പോൾ പ്രത്യേകം ഓൺ / ഓഫ് ചെയ്യാം.","ലൈവ് കോൾ ക്യാപ്ഷൻ","തത്സമയ ശബ്ദം എഴുത്താക്കാനുള്ള സേവനം ഇനിയും ബന്ധിപ്പിച്ചിട്ടില്ല.","തയ്യാറാകുന്നു","പരിഭാഷയ്ക്കായി നിങ്ങൾ Translate അമർത്തുന്ന സന്ദേശം മാത്രം Google സേവനത്തിലേക്ക് അയയ്ക്കും. സ്വയമേവ പരിഭാഷയില്ല."],
+    en: ["Voice & Translation","Personalise your conversation experience","Turn each feature on or off independently.","Voice typing","Dictate a message using your voice.","Typing indicator","Let others see when you are typing.","Message translation","Translate only when you tap Translate on a message.","Voice message transcript","Speech-to-text service is not connected yet. This will be an optional setting when available.","Live call captions","Live speech transcription is not connected yet.","Coming soon","Only the message you choose to translate is sent to Google. Nothing is translated automatically."],
+    ar: ["الصوت والترجمة","خصص تجربة المحادثة","يمكنك تشغيل كل ميزة أو إيقافها بشكل مستقل.","الإملاء الصوتي","اكتب رسالة باستخدام صوتك.","مؤشر الكتابة","أظهر للآخرين أنك تكتب الآن.","ترجمة الرسائل","تتم الترجمة فقط عند الضغط على زر الترجمة.","تفريغ الرسائل الصوتية","خدمة تحويل الصوت إلى نص غير متصلة بعد.","ترجمة المكالمات المباشرة","خدمة تحويل الكلام المباشر إلى نص غير متصلة بعد.","قريباً","يتم إرسال الرسالة التي تختار ترجمتها فقط إلى Google. لا توجد ترجمة تلقائية."],
+    hi: ["आवाज़ और अनुवाद","अपने चैट अनुभव को व्यवस्थित करें","हर सुविधा को अलग से चालू या बंद करें।","वॉइस टाइपिंग","बोलकर संदेश लिखें।","टाइपिंग संकेतक","दूसरों को दिखाएँ कि आप टाइप कर रहे हैं।","संदेश अनुवाद","केवल संदेश पर अनुवाद दबाने पर अनुवाद होगा।","वॉइस संदेश का ट्रांसक्रिप्शन","आवाज़ से टेक्स्ट सेवा अभी कनेक्ट नहीं है।","लाइव कॉल कैप्शन","लाइव आवाज़ को टेक्स्ट में बदलने की सेवा अभी कनेक्ट नहीं है।","जल्द आ रहा है","केवल चुना हुआ संदेश Google को भेजा जाएगा। स्वचालित अनुवाद नहीं होगा।"],
+    ur: ["آواز اور ترجمہ","اپنے چیٹ تجربے کو ترتیب دیں","ہر سہولت الگ سے آن یا آف کریں۔","وائس ٹائپنگ","بول کر پیغام لکھیں۔","ٹائپنگ اشارہ","دوسروں کو دکھائیں کہ آپ لکھ رہے ہیں۔","پیغام کا ترجمہ","صرف ترجمہ دبانے پر ترجمہ ہوگا۔","وائس پیغام کا متن","آواز سے متن کی سروس ابھی منسلک نہیں ہے۔","لائیو کال کیپشن","براہ راست آواز کو متن میں بدلنے کی سروس ابھی منسلک نہیں ہے۔","جلد آرہا ہے","صرف منتخب پیغام Google کو بھیجا جائے گا۔ خودکار ترجمہ نہیں ہوگا."]
+  };
+  const v = labels[appLanguage] || labels.ml;
+  const keys = ["title","heading","help","voice-label","voice-help","typing-label","typing-help","translation-label","translation-help","transcript-label","transcript-help","captions-label","captions-help","soon","privacy"];
+  keys.forEach((key, i) => { const el = document.querySelector("[data-vt-" + key + "]"); if (el) el.textContent = v[i]; });
+}
+
+function saveVoiceTranslationPreference(key, value) {
+  voiceTranslationPrefs[key] = !!value;
+  localStorage.setItem("ichu_pref_" + (key === "voiceTyping" ? "voice_typing" : key === "typingIndicator" ? "typing_indicator" : "translation"), String(!!value));
+}
+
+async function translateMessage(button) {
+  const message = button.closest(".message");
+  const content = message?.querySelector(".message-content");
+  if (!content) return;
+  if (content.dataset.translated === "true") {
+    content.innerHTML = content.dataset.originalHtml || "";
+    content.dataset.translated = "false";
+    button.textContent = appLanguage === "ml" ? "പരിഭാഷ" : appLanguage === "ar" ? "ترجمة" : appLanguage === "hi" ? "अनुवाद" : appLanguage === "ur" ? "ترجمہ" : "Translate";
+    return;
+  }
+  const original = content.textContent.trim();
+  if (!original) return;
+  const labels = {ml:"പരിഭാഷപ്പെടുത്തുന്നു…",en:"Translating…",ar:"جارٍ الترجمة…",hi:"अनुवाद हो रहा है…",ur:"ترجمہ ہو رہا ہے…"};
+  const oldLabel = button.textContent;
+  button.disabled = true;
+  button.textContent = labels[appLanguage] || labels.en;
+  try {
+    const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
+      encodeURIComponent(appLanguage || "ml") + "&dt=t&q=" + encodeURIComponent(original);
+    const response = await fetch(url, { method: "GET", mode: "cors", credentials: "omit" });
+    if (!response.ok) throw new Error("Translation service unavailable");
+    const data = await response.json();
+    const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || "").join("") : "";
+    if (!translated) throw new Error("No translation returned");
+    content.dataset.originalHtml = content.innerHTML;
+    content.innerHTML = '<div class="message-translation-label">✦ ' +
+      (appLanguage === "ml" ? "പരിഭാഷ" : appLanguage === "ar" ? "الترجمة" : appLanguage === "hi" ? "अनुवाद" : appLanguage === "ur" ? "ترجمہ" : "Translation") +
+      '</div><div class="message-translated-text">' + esc(translated) + '</div>';
+    content.dataset.translated = "true";
+    button.textContent = appLanguage === "ml" ? "മൂല സന്ദേശം" : appLanguage === "ar" ? "الأصل" : appLanguage === "hi" ? "मूल संदेश" : appLanguage === "ur" ? "اصل پیغام" : "Show original";
+  } catch (error) {
+    note(appLanguage === "ml" ? "ഇപ്പോൾ പരിഭാഷ ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക." : "Translation is temporarily unavailable. Please try again.");
+    button.textContent = oldLabel;
+  } finally {
+    button.disabled = false;
+  }
 }
 
 function note(message) {
@@ -1268,7 +1324,7 @@ async function openChat(id, title, type) {
   realtime = db.channel("chat-" + id)
     .on("broadcast", { event: "typing" }, event => {
       const payload = event?.payload || {};
-      if (!me || payload.user_id === me.id || activeChat !== id) return;
+      if (!me || payload.user_id === me.id || activeChat !== id || !voiceTranslationPrefs.typingIndicator) return;
       if ($("chatSubtitle")) $("chatSubtitle").textContent = payload.is_typing
         ? (appLanguage === "ml" ? "എഴുതിക്കൊണ്ടിരിക്കുന്നു…" : "typing…")
         : (activeChatType === "private" ? " " : t("groupChat"));
@@ -1672,7 +1728,7 @@ async function loadMessages() {
         : '<span class="community-moderation-state">⏳ പരിശോധനയ്ക്ക് കാത്തിരിക്കുന്നു. അംഗീകരിച്ചാൽ മറ്റുള്ളവർക്ക് കാണാം.</span>';
     }
     if (m.message_type === "text" && !isCommunityPending) {
-      tools = `<button type="button" data-translate="${esc(m.content)}">${(languageText[appLanguage] || languageText.ml).translate}</button>`;
+      if (voiceTranslationPrefs.translation) tools = `<button type="button" class="message-translate-btn" data-translate-message>${(languageText[appLanguage] || languageText.ml).translate}</button>`;
     }
     if (isCommunityPending && activeChatCanModerate && m.moderation_status === "pending") {
       tools += `<button type="button" data-community-approve="${m.id}">✓ അംഗീകരിക്കുക</button>`;
@@ -3571,7 +3627,7 @@ async function react(id, emoji = "❤️") {
 
 
 /* SETTINGS AND ACCOUNT MANAGEMENT */
-async function openSettings() {
+async function openSettings() {\n  updateVoiceTranslationLabels();\n  if ($("vtVoiceTyping")) $("vtVoiceTyping").checked = voiceTranslationPrefs.voiceTyping;\n  if ($("vtTypingIndicator")) $("vtTypingIndicator").checked = voiceTranslationPrefs.typingIndicator;\n  if ($("vtTranslation")) $("vtTranslation").checked = voiceTranslationPrefs.translation;
   if (!me) return;
   visible("homeScreen", false);
   visible("chatScreen", false);
@@ -4705,7 +4761,7 @@ $("chatFileInput")?.addEventListener("change", e => {
   if (spec?.type === "image") openProfileCropper(file, "chat");
   else uploadChatAttachment(file);
 });
-$("voiceTypingBtn")?.addEventListener("click", startVoiceTyping);
+$("voiceTypingBtn")?.addEventListener("click", startVoiceTyping);\n$("vtVoiceTyping")?.addEventListener("change", e => { saveVoiceTranslationPreference("voiceTyping", e.target.checked); if (!e.target.checked && voiceTypingRecognition) { try { voiceTypingRecognition.stop(); } catch (_) {} } });\n$("vtTypingIndicator")?.addEventListener("change", e => { saveVoiceTranslationPreference("typingIndicator", e.target.checked); if (!e.target.checked) sendTypingState(false); });\n$("vtTranslation")?.addEventListener("change", e => { saveVoiceTranslationPreference("translation", e.target.checked); if (activeChat) loadMessages().catch(err => console.warn("Refresh translation controls:", err)); });
 $("voiceRecordBtn")?.addEventListener("click", toggleVoiceRecording);
 $("voiceCallBtn")?.addEventListener("click", () => startCall("voice"));
 $("videoCallBtn")?.addEventListener("click", () => startCall("video"));
