@@ -885,6 +885,7 @@ async function login() {
 
     await showApp();
     await syncPushButtonState();
+    ichuFlushOfflineQueue();
 
     if (profileSyncError) {
       console.warn("ICHU CHAT profile sync:", profileSyncError.message);
@@ -1342,18 +1343,109 @@ function linkifyMessageText(value) {
   return output + safeText(raw.slice(lastIndex));
 }
 
+/* OFFLINE SUPPORT: per-account message cache and text outbox. */
+const ICHU_OFFLINE_CACHE_PREFIX = "ichu_offline_messages_v1:";
+const ICHU_OFFLINE_QUEUE_PREFIX = "ichu_offline_outbox_v1:";
+let ichuFlushingOfflineQueue = false;
+
+function ichuOfflineKey(prefix, chatId) {
+  return prefix + encodeURIComponent(me?.id || "guest") + ":" + encodeURIComponent(chatId || "");
+}
+function ichuReadOfflineQueue() {
+  if (!me) return [];
+  try {
+    const value = JSON.parse(localStorage.getItem(ichuOfflineKey(ICHU_OFFLINE_QUEUE_PREFIX, "all")) || "[]");
+    return Array.isArray(value) ? value : [];
+  } catch (_) { return []; }
+}
+function ichuWriteOfflineQueue(rows) {
+  if (!me) return false;
+  try {
+    localStorage.setItem(ichuOfflineKey(ICHU_OFFLINE_QUEUE_PREFIX, "all"), JSON.stringify(rows.slice(-100)));
+    return true;
+  } catch (error) {
+    console.warn("Offline outbox storage:", error);
+    return false;
+  }
+}
+function ichuCacheMessages(chatId, html) {
+  if (!me || !chatId) return;
+  try {
+    const value = JSON.stringify({ saved_at: Date.now(), html: String(html || "").slice(-900000) });
+    localStorage.setItem(ichuOfflineKey(ICHU_OFFLINE_CACHE_PREFIX, chatId), value);
+  } catch (error) { console.warn("Offline message cache:", error); }
+}
+function ichuRestoreCachedMessages(chatId) {
+  const box = $("messages");
+  if (!me || !box || !chatId) return false;
+  try {
+    const saved = JSON.parse(localStorage.getItem(ichuOfflineKey(ICHU_OFFLINE_CACHE_PREFIX, chatId)) || "null");
+    if (!saved || typeof saved.html !== "string") return false;
+    box.innerHTML = '<div class="ichu-offline-notice">ഓഫ്‌ലൈനിലാണ് · ഫോണിൽ സൂക്ഷിച്ച പഴയ സന്ദേശങ്ങൾ കാണിക്കുന്നു. പുതിയ സന്ദേശങ്ങൾ ലഭിക്കാൻ ഇന്റർനെറ്റ് ബന്ധിപ്പിക്കുക.</div>' + saved.html;
+    box.querySelectorAll(".message-tools button, .message-actions summary").forEach(button => {
+      button.disabled = true;
+      button.setAttribute("aria-disabled", "true");
+    });
+    box.scrollTop = box.scrollHeight;
+    return true;
+  } catch (error) {
+    console.warn("Offline message restore:", error);
+    return false;
+  }
+}
+async function ichuFlushOfflineQueue() {
+  if (!me || !navigator.onLine || ichuFlushingOfflineQueue) return;
+  const pending = ichuReadOfflineQueue();
+  if (!pending.length) return;
+  ichuFlushingOfflineQueue = true;
+  const remaining = [];
+  try {
+    for (const item of pending) {
+      if (item.sender_id !== me.id) continue;
+      try {
+        const { error } = await db.from("messages").upsert(item, { onConflict: "id", ignoreDuplicates: true });
+        if (error) throw error;
+      } catch (error) {
+        console.warn("Offline message sync paused:", error?.message || error);
+        remaining.push(item);
+        remaining.push(...pending.slice(pending.indexOf(item) + 1));
+        break;
+      }
+    }
+    ichuWriteOfflineQueue(remaining);
+    if (pending.length !== remaining.length) {
+      note(remaining.length ? "ഇന്റർനെറ്റ് ലഭിച്ചു. ചില സന്ദേശങ്ങൾ കൂടി അയയ്ക്കാനുണ്ട്." : "ഓഫ്‌ലൈനിൽ സൂക്ഷിച്ച സന്ദേശങ്ങൾ അയച്ചു.");
+      if (activeChat) await loadMessages();
+    }
+  } finally { ichuFlushingOfflineQueue = false; }
+}
+window.addEventListener("online", () => {
+  note("ഇന്റർനെറ്റ് തിരിച്ചുകിട്ടി. സന്ദേശങ്ങൾ സമന്വയിപ്പിക്കുന്നു…");
+  ichuFlushOfflineQueue();
+  if (activeChat) loadMessages();
+});
+window.addEventListener("offline", () => {
+  note("ഇന്റർനെറ്റ് ഇല്ല. മുമ്പ് തുറന്ന സന്ദേശങ്ങൾ വായിക്കാം; ടെക്സ്റ്റ് സന്ദേശങ്ങൾ ക്യൂവിൽ സൂക്ഷിക്കാം.");
+});
+
 async function loadMessages() {
   if (!activeChat || !me) return;
 
   // Ignore stale requests when the user switches chats or Realtime fires rapidly.
   const loadToken = ++messageLoadToken;
   const chatId = activeChat;
+  if (!navigator.onLine) {
+    if (!ichuRestoreCachedMessages(chatId)) note("ഇന്റർനെറ്റ് ഇല്ല. ഈ ചാറ്റിന്റെ പഴയ സന്ദേശങ്ങൾ ഫോണിൽ സൂക്ഷിച്ചിട്ടില്ല.");
+    return;
+  }
   const { data: recentRows, error } = await db.from("messages")
     .select("*").eq("chat_id", chatId)
     .order("created_at", { ascending: false }).limit(200);
 
   if (error) {
-    if (activeChat === chatId && loadToken === messageLoadToken) note(error.message);
+    if (activeChat === chatId && loadToken === messageLoadToken) {
+      if (!ichuRestoreCachedMessages(chatId)) note("സന്ദേശങ്ങൾ ലോഡ് ചെയ്യാനായില്ല: " + error.message);
+    }
     return;
   }
   if (activeChat !== chatId || loadToken !== messageLoadToken) return;
@@ -1630,6 +1722,7 @@ async function loadMessages() {
   }));
   if (activeChat !== chatId || loadToken !== messageLoadToken) return;
   box.innerHTML = rendered.join("");
+  ichuCacheMessages(chatId, box.innerHTML);
   box.scrollTop = box.scrollHeight;
   filterChatMessages();
 }
@@ -1697,7 +1790,8 @@ async function sendMessage(e) {
   if (input) input.disabled = true;
 
   try {
-    const { error } = await db.from("messages").insert({
+    const outgoingMessage = {
+      id: crypto.randomUUID(),
       chat_id: chatIdAtSend,
       sender_id: me.id,
       message_type: "text",
@@ -1705,7 +1799,22 @@ async function sendMessage(e) {
       reply_to_id: replyId,
       audience_type: audienceType,
       audience_value: audienceValue
-    });
+    };
+    if (!navigator.onLine) {
+      const queue = ichuReadOfflineQueue();
+      if (queue.length >= 100) throw new Error("ഓഫ്‌ലൈനിൽ കാത്തിരിക്കുന്ന സന്ദേശങ്ങളുടെ പരിധി കഴിഞ്ഞു. ഇന്റർനെറ്റ് ബന്ധിപ്പിക്കുക.");
+      if (!ichuWriteOfflineQueue([...queue, outgoingMessage])) throw new Error("ഫോണിൽ സന്ദേശം സൂക്ഷിക്കാനായില്ല. സ്റ്റോറേജ് പരിശോധിക്കുക.");
+      if (typingStopTimer) clearTimeout(typingStopTimer);
+      if (activeChat === chatIdAtSend && input) {
+        input.value = "";
+        input.style.removeProperty("height");
+        input.style.overflowY = "hidden";
+        clearReplyTarget();
+      }
+      note("ഇന്റർനെറ്റ് ഇല്ല. സന്ദേശം ഫോണിൽ സൂക്ഷിച്ചു; കണക്ഷൻ ലഭിക്കുമ്പോൾ സ്വയം അയയ്ക്കും.");
+      return;
+    }
+    const { error } = await db.from("messages").insert(outgoingMessage);
     if (error) throw error;
 
     if (typingStopTimer) clearTimeout(typingStopTimer);
