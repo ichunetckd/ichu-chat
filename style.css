@@ -4342,3 +4342,7 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 /* Hide browser-only install prompt inside the native Android APK. */
 .android-native-app #installAppCard { display: none !important; }
+
+
+/* Offline message cache status */
+.ichu-offline-notice{position:sticky;top:0;z-index:4;margin:6px 8px 12px;padding:10px 12px;border:1px solid rgba(190,145,55,.35);border-radius:10px;background:rgba(190,145,55,.12);color:inherit;font-size:12px;line-height:1.5;text-align:center}
