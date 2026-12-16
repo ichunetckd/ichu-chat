@@ -68,13 +68,7 @@ jobs:
           set -euo pipefail
           PUBLIC_DIR="android-app/app/src/main/assets/public"
           mkdir -p "$PUBLIC_DIR"
-          find . -maxdepth 1 -type f \(
-            -name '*.html' -o -name '*.js' -o -name '*.css' -o
-            -name '*.webmanifest' -o -name '*.svg' -o -name '*.webp' -o
-            -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o
-            -name '*.gif' -o -name '*.woff' -o -name '*.woff2' -o
-            -name '*.mp3' -o -name '*.wav' -o -name '*.mp4'
-          \) -exec cp -f {} "$PUBLIC_DIR/" \;
+          find . -maxdepth 1 -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.webmanifest' -o -name '*.svg' -o -name '*.webp' -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.gif' -o -name '*.woff' -o -name '*.woff2' -o -name '*.mp3' -o -name '*.wav' -o -name '*.mp4' \) -exec cp -f {} "$PUBLIC_DIR/" \;
           for required in index.html app.js style.css manifest.webmanifest icon.svg; do
             test -s "$PUBLIC_DIR/$required" || { echo "Missing website runtime asset: $required"; exit 1; }
           done
