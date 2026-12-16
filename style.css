@@ -4378,3 +4378,56 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .message-translation-label{margin-bottom:5px;color:#9b7628;font-size:10px;font-weight:850;letter-spacing:.2px}
 .message-translated-text{padding:8px 10px;border-left:3px solid #d6b15d;border-radius:0 9px 9px 0;background:#fff9eb;color:inherit;white-space:pre-wrap;overflow-wrap:anywhere}
 @media(prefers-reduced-motion:reduce){.voice-translation-settings .vt-option .privacy-switch,.voice-translation-settings .vt-option .privacy-switch:after{transition:none}}
+
+
+/* 2026-12-17: APK home menu readability and safe bottom spacing */
+#homeScreen .home-status-heading,
+#homeScreen .home-status-heading b {
+  color:#173b52!important;
+}
+#homeScreen .home-status-own b,
+#homeScreen .home-status-person b {
+  color:#173b52!important;
+  font-size:12px!important;
+  font-weight:850!important;
+}
+#homeScreen .home-status-own small,
+#homeScreen .home-status-person small {
+  color:#526b7b!important;
+  font-size:11px!important;
+  font-weight:600!important;
+}
+#bottomNav {
+  min-height:76px!important;
+  padding:8px 10px calc(8px + env(safe-area-inset-bottom))!important;
+  background:rgba(255,255,255,.99)!important;
+}
+#bottomNav button {
+  min-height:58px!important;
+  color:#53677a!important;
+}
+#bottomNav button span {
+  color:#53677a!important;
+  font-size:12px!important;
+  font-weight:850!important;
+  line-height:1.25!important;
+}
+#bottomNav button.active,
+#bottomNav button.active span {
+  color:#087b68!important;
+}
+#bottomNav button.active {
+  background:#f5efdf!important;
+}
+#chatsTab,#groupsTab,#statusTab,#callsTab {
+  padding-bottom:calc(132px + env(safe-area-inset-bottom))!important;
+}
+#chatList,#groupList {
+  padding-bottom:12px!important;
+}
+@media(max-width:380px) {
+  #bottomNav button span {font-size:11px!important;}
+  #chatsTab,#groupsTab,#statusTab,#callsTab {
+    padding-bottom:calc(138px + env(safe-area-inset-bottom))!important;
+  }
+}
