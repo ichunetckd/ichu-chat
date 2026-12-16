@@ -1351,6 +1351,13 @@ let ichuFlushingOfflineQueue = false;
 function ichuOfflineKey(prefix, chatId) {
   return prefix + encodeURIComponent(me?.id || "guest") + ":" + encodeURIComponent(chatId || "");
 }
+function ichuLocalMessageId() {
+  if (window.crypto?.randomUUID) return window.crypto.randomUUID();
+  return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, char => {
+    const random = Math.random() * 16 | 0;
+    return (char === "x" ? random : (random & 3 | 8)).toString(16);
+  });
+}
 function ichuReadOfflineQueue() {
   if (!me) return [];
   try {
@@ -1789,9 +1796,10 @@ async function sendMessage(e) {
   }
   if (input) input.disabled = true;
 
+  let outgoingMessage = null;
   try {
-    const outgoingMessage = {
-      id: crypto.randomUUID(),
+    outgoingMessage = {
+      id: ichuLocalMessageId(),
       chat_id: chatIdAtSend,
       sender_id: me.id,
       message_type: "text",
@@ -1833,7 +1841,24 @@ async function sendMessage(e) {
     }
   } catch (error) {
     console.error("Message send failed:", error);
-    note("സന്ദേശം അയക്കാനായില്ല: " + (error?.message || "ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക."));
+    const networkFailure = !navigator.onLine || error instanceof TypeError ||
+      /failed to fetch|network|offline|load failed|connection/i.test(String(error?.message || ""));
+    if (outgoingMessage && networkFailure) {
+      const queue = ichuReadOfflineQueue();
+      if (queue.length < 100 && ichuWriteOfflineQueue([...queue, outgoingMessage])) {
+        if (activeChat === chatIdAtSend && input) {
+          input.value = "";
+          input.style.removeProperty("height");
+          input.style.overflowY = "hidden";
+          clearReplyTarget();
+        }
+        note("നെറ്റ്‌വർക്ക് ലഭ്യമല്ല. സന്ദേശം ഫോണിൽ സൂക്ഷിച്ചു; കണക്ഷൻ ലഭിക്കുമ്പോൾ അയയ്ക്കും.");
+      } else {
+        note("സന്ദേശം അയയ്ക്കാനായില്ല; ഫോണിൽ സൂക്ഷിക്കാനും കഴിഞ്ഞില്ല. വീണ്ടും ശ്രമിക്കുക.");
+      }
+    } else {
+      note("സന്ദേശം അയക്കാനായില്ല: " + (error?.message || "വീണ്ടും ശ്രമിക്കുക."));
+    }
   } finally {
     sendingMessage = false;
     if (input) input.disabled = false;
