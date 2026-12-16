@@ -1728,9 +1728,9 @@ async function loadMessages() {
         ? '<span class="community-moderation-state">ഈ സന്ദേശം അഡ്മിൻ അംഗീകരിച്ചില്ല.</span>'
         : '<span class="community-moderation-state">⏳ പരിശോധനയ്ക്ക് കാത്തിരിക്കുന്നു. അംഗീകരിച്ചാൽ മറ്റുള്ളവർക്ക് കാണാം.</span>';
     }
-    if (m.message_type === "text" && !isCommunityPending) {
-      if (voiceTranslationPrefs.translation) tools = `<button type="button" class="message-translate-btn" data-translate-message>${(languageText[appLanguage] || languageText.ml).translate}</button>`;
-    }
+    const translationControl = m.message_type === "text" && !isCommunityPending && voiceTranslationPrefs.translation
+      ? `<div class="message-translation-action"><button type="button" class="message-translate-btn" data-translate-message>${(languageText[appLanguage] || languageText.ml).translate}</button></div>`
+      : "";
     if (isCommunityPending && activeChatCanModerate && m.moderation_status === "pending") {
       tools += `<button type="button" data-community-approve="${m.id}">✓ അംഗീകരിക്കുക</button>`;
       tools += `<button type="button" data-community-reject="${m.id}">✕ തടയുക</button>`;
@@ -1778,6 +1778,7 @@ async function loadMessages() {
           <small class="message-meta">${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${m.edited_at ? "· edited" : ""} ${readState}</small>
           ${contextMarkup}
           <div class="message-content">${body}</div>
+          ${translationControl}
           ${reactionMarkup ? '<div class="message-reactions">' + reactionMarkup + '</div>' : ""}
         </div>
         <details class="message-actions">
