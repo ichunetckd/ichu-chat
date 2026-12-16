@@ -4431,3 +4431,30 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
     padding-bottom:calc(138px + env(safe-area-inset-bottom))!important;
   }
 }
+
+
+/* Android voice preview: reserve visible space above the bottom navigation */
+#chatScreen:not(.hidden) > #voiceRecordingHint {
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 26;
+}
+#chatScreen:not(.hidden) > #voicePreviewPanel {
+  display: grid;
+  flex: 0 0 auto;
+  position: relative;
+  z-index: 26;
+  width: 100%;
+  min-height: 96px;
+  padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+  background: #f5faf7;
+  border-top: 1px solid #dcebe5;
+  box-shadow: 0 -4px 14px rgba(12, 48, 37, .08);
+}
+#chatScreen:not(.hidden) > #voicePreviewPanel.hidden {
+  display: none !important;
+}
+#chatScreen:not(.hidden) > #voicePreviewPanel .voice-preview-actions button {
+  min-height: 42px;
+  touch-action: manipulation;
+}
