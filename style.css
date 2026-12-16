@@ -4339,3 +4339,6 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   #homeScreen .home-status-heading { font-size: 14px; }
   #chatList > button, #groupList > button { padding-left: 10px; padding-right: 10px; }
 }
+
+/* Hide browser-only install prompt inside the native Android APK. */
+.android-native-app #installAppCard { display: none !important; }
