@@ -29,6 +29,7 @@ import android.webkit.ValueCallback
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebView
+import android.widget.FrameLayout
 import android.webkit.WebViewClient
 import androidx.activity.OnBackPressedCallback
 import androidx.appcompat.app.AppCompatActivity
@@ -87,11 +88,25 @@ class MainActivity : AppCompatActivity() {
             .build()
 
         webView = WebView(this)
-        ViewCompat.setOnApplyWindowInsetsListener(webView) { view, insets ->
+        // Keep the WebView viewport itself inside the safe display area.
+        // Padding on WebView does not reliably move position:fixed page headers
+        // on all Android WebView versions, so use real container margins.
+        val appRoot = FrameLayout(this)
+        appRoot.addView(
+            webView,
+            FrameLayout.LayoutParams(
+                FrameLayout.LayoutParams.MATCH_PARENT,
+                FrameLayout.LayoutParams.MATCH_PARENT
+            )
+        )
+        ViewCompat.setOnApplyWindowInsetsListener(appRoot) { _, insets ->
             val safe = insets.getInsets(
                 WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
             )
-            view.setPadding(0, safe.top, 0, safe.bottom)
+            val params = webView.layoutParams as FrameLayout.LayoutParams
+            params.topMargin = safe.top
+            params.bottomMargin = safe.bottom
+            webView.layoutParams = params
             insets
         }
         webView.settings.javaScriptEnabled = true
@@ -184,7 +199,7 @@ class MainActivity : AppCompatActivity() {
             }
         }
 
-        setContentView(webView)
+        setContentView(appRoot)
         webView.loadUrl("https://$APP_ASSET_HOST/assets/public/index.html")
         handleIncomingNotificationIntent(intent)
         handleIncomingShareIntent(intent)
