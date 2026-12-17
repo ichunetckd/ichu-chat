@@ -4,9 +4,13 @@ import android.Manifest
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
 import android.app.Activity
+import android.app.DownloadManager
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.content.Intent
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.IntentFilter
 import android.content.pm.PackageManager
 import android.database.Cursor
 import android.provider.OpenableColumns
@@ -15,7 +19,9 @@ import java.io.ByteArrayOutputStream
 import android.net.Uri
 import android.os.Build
 import android.os.Bundle
+import android.os.Environment
 import android.provider.ContactsContract
+import android.provider.Settings
 import android.webkit.JavascriptInterface
 import com.google.firebase.messaging.FirebaseMessaging
 import android.webkit.PermissionRequest
@@ -43,6 +49,20 @@ class MainActivity : AppCompatActivity() {
     private var pendingNativeShareScript: String? = null
     private var pendingNativeNotificationScript: String? = null
     private var webPageReady = false
+    private var activeUpdateDownloadId = -1L
+    private var completedUpdateUri: Uri? = null
+    private var updateReceiverRegistered = false
+    private val updateDownloadReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != DownloadManager.ACTION_DOWNLOAD_COMPLETE) return
+            val id = intent.getLongExtra(DownloadManager.EXTRA_DOWNLOAD_ID, -1L)
+            if (id != activeUpdateDownloadId) return
+            val manager = getSystemService(DOWNLOAD_SERVICE) as DownloadManager
+            completedUpdateUri = manager.getUriForDownloadedFile(id)
+            if (completedUpdateUri == null) dispatchToPage("ichuNativeUpdateFailed")
+            else openDownloadedUpdateIfAllowed()
+        }
+    }
 
     companion object {
         private const val CONTACTS_PERMISSION_REQUEST = 4101
@@ -54,6 +74,8 @@ class MainActivity : AppCompatActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        ContextCompat.registerReceiver(this, updateDownloadReceiver, IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE), ContextCompat.RECEIVER_EXPORTED)
+        updateReceiverRegistered = true
         // Draw edge-to-edge, then apply the real device safe insets to the WebView.
         // This keeps the home header below the camera/status-bar cutout on Android APKs.
         WindowCompat.setDecorFitsSystemWindows(window, false)
@@ -81,6 +103,7 @@ class MainActivity : AppCompatActivity() {
         webView.settings.setSupportMultipleWindows(false)
         webView.addJavascriptInterface(ContactsBridge(), "AndroidContacts")
         webView.addJavascriptInterface(PushBridge(), "AndroidPush")
+        webView.addJavascriptInterface(UpdateBridge(), "AndroidUpdateBridge")
         webView.addJavascriptInterface(CallAudioBridge(), "AndroidCallAudio")
         createNotificationChannel()
         requestNotificationPermission()
@@ -343,7 +366,42 @@ class MainActivity : AppCompatActivity() {
 
     override fun onResume() {
         super.onResume()
+        if (completedUpdateUri != null && canInstallPackages()) openDownloadedUpdateIfAllowed()
         if (::webView.isInitialized) dispatchToPage("ichuNativeAppResume")
+    }
+
+    override fun onDestroy() {
+        if (updateReceiverRegistered) {
+            unregisterReceiver(updateDownloadReceiver)
+            updateReceiverRegistered = false
+        }
+        super.onDestroy()
+    }
+
+    private fun canInstallPackages(): Boolean = Build.VERSION.SDK_INT < Build.VERSION_CODES.O || packageManager.canRequestPackageInstalls()
+
+    private fun openDownloadedUpdateIfAllowed() {
+        val apkUri = completedUpdateUri ?: return
+        if (!canInstallPackages()) {
+            try {
+                startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName")))
+            } catch (error: Exception) {
+                android.util.Log.e("ICHU_UPDATE", "Could not open install permission settings", error)
+                dispatchToPage("ichuNativeUpdateFailed")
+            }
+            return
+        }
+        try {
+            val installIntent = Intent(Intent.ACTION_VIEW).apply {
+                setDataAndType(apkUri, "application/vnd.android.package-archive")
+                addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_ACTIVITY_NEW_TASK)
+            }
+            startActivity(installIntent)
+            completedUpdateUri = null
+        } catch (error: Exception) {
+            android.util.Log.e("ICHU_UPDATE", "Could not open APK installer", error)
+            dispatchToPage("ichuNativeUpdateFailed")
+        }
     }
 
     @Deprecated("Deprecated by Android; retained for WebView file chooser compatibility")
@@ -384,6 +442,33 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
+    inner class UpdateBridge {
+        @JavascriptInterface
+        fun downloadAndInstall(url: String): String {
+            return try {
+                val apkUrl = Uri.parse(url)
+                if (apkUrl.scheme != "https" || apkUrl.host != "github.com") return "invalid_url"
+                if (!canInstallPackages()) {
+                    runOnUiThread {
+                        try { startActivity(Intent(Settings.ACTION_MANAGE_UNKNOWN_APP_SOURCES, Uri.parse("package:$packageName"))) }
+                        catch (error: Exception) { android.util.Log.e("ICHU_UPDATE", "Could not request install permission", error) }
+                    }
+                    return "permission_required"
+                }
+                val request = DownloadManager.Request(apkUrl)
+                    .setTitle("ICHU CHAT update")
+                    .setDescription("Downloading the latest ICHU CHAT version")
+                    .setMimeType("application/vnd.android.package-archive")
+                    .setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED)
+                    .setDestinationInExternalFilesDir(this@MainActivity, Environment.DIRECTORY_DOWNLOADS, "ichu-chat-update.apk")
+                activeUpdateDownloadId = (getSystemService(DOWNLOAD_SERVICE) as DownloadManager).enqueue(request)
+                "downloading"
+            } catch (error: Exception) {
+                android.util.Log.e("ICHU_UPDATE", "Could not start APK download", error)
+                "failed"
+            }
+        }
+    }
     inner class CallAudioBridge {
         private fun audioManager(): AudioManager =
             getSystemService(AUDIO_SERVICE) as AudioManager
