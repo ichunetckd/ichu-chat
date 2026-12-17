@@ -4789,7 +4789,7 @@ $("backBtn")?.addEventListener("click", async () => {
   await refreshHome();
 });
 
-const ICHU_ANDROID_VERSION = "1.0.9";
+const ICHU_ANDROID_VERSION = "1.0.10";
 function compareAppVersions(a, b) {
   const aa = String(a || "").match(/\d+/g)?.map(Number) || [0];
   const bb = String(b || "").match(/\d+/g)?.map(Number) || [0];
