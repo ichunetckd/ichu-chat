@@ -16,7 +16,7 @@ Production `main` and the live Supabase schema are not changed by this document.
 
 ## Existing capabilities to reuse
 
-The initial schema inspection found these existing tables (all reported with RLS enabled): `profiles`, `chats`, `chat_members`, `messages`, `message_reactions`, `message_receipts`, `statuses`, `status_views`, `push_subscriptions`, `message_push_deliveries`, `call_history`, `call_signals`, `community_settings`, `community_join_requests`, `community_member_preferences`, `community_reports`, `community_moderators`, and `poll_votes`.
+The initial schema inspection found these existing tables: `profiles`, `chats`, `chat_members`, `messages`, `message_reactions`, `message_receipts`, `statuses`, `status_views`, `push_subscriptions`, `message_push_deliveries`, `call_history`, `call_signals`, `community_settings`, `community_join_requests`, `community_member_preferences`, `community_reports`, `community_moderators`, and `poll_votes`. A later catalog query also found `test_ichu`; all 19 public tables reported RLS enabled.
 
 Existing code already renders poll messages and reads `poll_votes`; community moderation and audience/location preferences are also present. Reuse these after policy and behavior audits rather than duplicating tables.
 
@@ -66,6 +66,31 @@ Acceptance: user-controlled visibility, no public exposure by default, accessibl
 - ICHU SMS BROADCAST: wait for provider confirmation on inbound long code, webhook, outbound pricing and Indian DLT/template compliance; enforce JOIN/STOP and delivery reporting.
 - Offline nearby chat: evaluate Bluetooth/Wi-Fi Direct limitations and Android/PWA support; do not promise remote internet-free messaging.
 
+## Security audit — 2026-12-18 (read-only; no database changes)
+
+A direct read of `pg_policies` identified ten policies with tautological self-comparisons. These predicates compare a table alias to itself instead of correlating it to the row being protected, so the moderator/member check can become broader than intended:
+
+- `chat_members`: `Community admins add approved join requests` (moderator check), `Community members join open communities` (settings check).
+- `community_join_requests`: `Owners review join requests` (USING and WITH CHECK), `Users request community membership` (settings check), `Users view own join requests or owners review` (moderator check).
+- `community_moderators`: `Read community moderators` (member check).
+- `community_reports`: `Community admins update reports` (USING and WITH CHECK), `Members report community content` (member check), `Reporter and community admins view reports` (moderator check).
+- `messages`: `Community owner moderates messages` (moderator check).
+
+The intended correlation must be to the outer row's `chat_id` (for example, `cm.chat_id = community_reports.chat_id`, `s.chat_id = chat_members.chat_id`, and `cm.chat_id = messages.chat_id`). These are candidate corrections only; policy replacement must wait until the complete access model, existing data, and app query flows have been reviewed. Do not run a blanket string replacement.
+
+Supabase Security Advisor also reports:
+- `message_push_deliveries` and `test_ichu` have RLS enabled but no policies. The current grants inspection showed no SELECT/INSERT/UPDATE/DELETE grants for `anon` or `authenticated` on these tables, so do not add client policies just to silence the advisor. Confirm whether `test_ichu` is still needed and verify the intended server-side access path for delivery records.
+- Auth leaked-password protection is disabled. This is an Auth security setting, not a SQL policy; review compatibility and explicitly approve before changing it.
+
+All 19 public tables report RLS enabled. This is not proof that every policy is safe. No policies, grants, schema, Auth settings, secrets, Edge Functions, or production code were changed during this audit.
+
+### Required remediation and verification before feature tables
+1. Map each affected policy to its owning community row and actual owner/member/moderator roles.
+2. Review the full policies, constraints, indexes, triggers, and client query paths; check for overlapping permissive policies that could still grant access.
+3. Prepare a reviewed, versioned migration in a proper Supabase migration workflow; do not apply ad-hoc policy DDL directly to production.
+4. Test with at least two communities and separate owner, moderator, member, and non-member accounts. Confirm a moderator in Community A cannot read or change Community B's requests, reports, messages, or membership.
+5. Re-run targeted SQL checks and Supabase security advisors. Only then begin ICHU FIND/HELP data design.
+
 ## Security gates before any database migration
 
 - Inspect current policies, grants, constraints, indexes and triggers for the relevant tables.
@@ -82,3 +107,4 @@ Acceptance: user-controlled visibility, no public exposure by default, accessibl
 - Draft PR #3: first-use guide and Help centre.
 - Automated checks currently include JavaScript syntax and the repository's existing localization/duplicate-ID checker.
 - Browser/device testing and review of RLS policy definitions remain required before merge.
+- Latest read-only RLS review found the policy issues documented above; remediation has not yet been applied.
