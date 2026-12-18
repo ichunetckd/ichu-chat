@@ -1070,6 +1070,7 @@ async function showApp() {
   if (me) {
     if (window.AndroidPush?.requestToken) window.AndroidPush.requestToken();
     applyLanguage();
+    window.ICHUFeatureGuides?.setUser(me.id);
     await loadPrivacySettings();
     if ($("welcomeName")) $("welcomeName").textContent =
       t("hello") + ", " + (me.full_name || me.phone || "ICHU");
