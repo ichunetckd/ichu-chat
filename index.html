@@ -358,6 +358,18 @@
             <button id="settingsAddNumberBtn" data-i18n="add">Add</button>
           </div></div>
         </section>
+        <section id="settingsSms" class="settings-section settings-accordion">
+          <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span class="settings-section-icon" aria-hidden="true">✉️</span><span>SMS അയയ്ക്കുക</span><span class="settings-chevron">⌄</span></button>
+          <div class="settings-accordion-body" hidden>
+            <p>ഫോണിലെ SMS ആപ്പ് തുറന്ന് സന്ദേശം തയ്യാറാക്കാം. അയയ്ക്കുന്നത് നിങ്ങളുടെ SIM-ന്റെ SMS പ്ലാൻ അനുസരിച്ചായിരിക്കും.</p>
+            <label for="ichuSmsPhone">മൊബൈൽ നമ്പർ</label>
+            <input id="ichuSmsPhone" type="tel" inputmode="tel" autocomplete="tel" placeholder="മൊബൈൽ നമ്പർ">
+            <label for="ichuSmsMessage">സന്ദേശം</label>
+            <textarea id="ichuSmsMessage" rows="4" maxlength="1200" placeholder="നിങ്ങളുടെ സന്ദേശം എഴുതുക"></textarea>
+            <button id="ichuSmsComposeBtn" type="button" class="primary-btn">SMS ആപ്പിൽ തുറക്കുക</button>
+            <small id="ichuSmsStatus" role="status" aria-live="polite">ICHU CHAT നേരിട്ട് SMS അയയ്ക്കില്ല; നിങ്ങളുടെ ഫോണിലെ SMS ആപ്പാണ് ഉപയോഗിക്കുന്നത്.</small>
+          </div>
+        </section>
         <section id="settingsGroups" class="settings-section settings-accordion">
           <button class="settings-accordion-trigger" type="button" aria-expanded="false"><span class="settings-section-icon" aria-hidden="true">👥</span><span data-i18n="settingsGroupsTitle">ഗ്രൂപ്പ് നിയന്ത്രണം</span><span class="settings-chevron">⌄</span></button>
           <div class="settings-accordion-body" hidden><p data-i18n="groupManagementHelp">പുതിയ ഗ്രൂപ്പ് സൃഷ്ടിക്കാം. നിലവിലുള്ള ഗ്രൂപ്പുകൾ താഴെ കാണാം.</p>
