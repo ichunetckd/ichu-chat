@@ -108,3 +108,18 @@ All 19 public tables report RLS enabled. This is not proof that every policy is 
 - Automated checks currently include JavaScript syntax and the repository's existing localization/duplicate-ID checker.
 - Browser/device testing and review of RLS policy definitions remain required before merge.
 - Latest read-only RLS review found the policy issues documented above; remediation has not yet been applied.
+
+
+### Additional authorization findings — 2026-12-18
+
+The app's current moderation action updates only `moderation_status`, `moderation_reason`, `moderated_at`, `moderated_by`, and `moderation_source`, filtered by both message ID and active chat ID. The database trigger `set_community_message_moderation()` also checks moderator/owner authority against the message's actual `old.chat_id`, and resets edited community content to pending review. This trigger-side check is correctly scoped. However, the separate permissive message UPDATE policy contains the tautological moderator comparison, so a moderator of Community A may still be allowed by RLS to update content in Community B; the trigger then resets that content to pending. The policy must be scoped even though the trigger blocks cross-community moderation-field edits.
+
+The current database grants also expose broad UPDATE/INSERT column privileges on `community_reports` and `messages` to authenticated users. The moderation trigger protects moderation columns on messages, but there is no equivalent report trigger in the inspected trigger list. Before applying the RLS candidate, add a separate field-level review:
+- Reporters should not be able to create a report already marked reviewed/actioned or assign `reviewed_by` / `reviewed_at`.
+- Community moderators should only update the review fields and status on reports, not rewrite reporter, category, details or target IDs.
+- Join-request reviewers should only update approved review fields/status, not rewrite the requesting user or target community.
+- Review whether `community_reports` read access should include reporter details and report content for every member/moderator; preserve privacy and limit access to the intended reporter and same-community owner/moderator.
+
+The candidate SQL at `docs/sql/20261218_community_rls_scope_candidate.sql` only corrects community-row scoping. It is explicitly a review artifact with a final ROLLBACK, not a deployable migration. It must not be applied until the field-level controls and two-community role tests are complete.
+
+The app currently uses one global community record (lookup by `chat_type='community'`) and moderation UI calls the message update with both `id` and `chat_id`. That is useful context, but it does not replace server-side RLS or prove the future multi-community model is secure.
