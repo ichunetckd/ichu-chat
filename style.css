@@ -4414,3 +4414,36 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   min-height: 42px;
   touch-action: manipulation;
 }
+
+
+/* ICHU MEET - separate multi-participant video meeting experience */
+.ichu-meet-launch-card{display:flex;align-items:center;gap:13px;width:calc(100% - 30px);margin:8px 15px 13px;padding:15px;text-align:left;border:1px solid #d8e8e1;border-radius:15px;background:linear-gradient(120deg,#073f39,#0b7162);color:#fff;box-shadow:0 5px 16px #075e5420}
+.ichu-meet-launch-icon{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:#ffffff20;font-size:25px}
+.ichu-meet-launch-copy{display:flex;flex:1;min-width:0;flex-direction:column;gap:4px}
+.ichu-meet-launch-copy strong{font-size:15px;letter-spacing:.7px}
+.ichu-meet-launch-copy small{font-size:11px;color:#d5eee6;line-height:1.4}
+.ichu-meet-launch-arrow{font-size:22px}
+.ichu-meet-screen{position:fixed;inset:0;z-index:10000;display:flex;flex-direction:column;overflow:auto;background:#071b19;color:#fff}
+.ichu-meet-header{display:flex;align-items:center;gap:12px;min-height:62px;padding:8px 14px;background:#075e54}
+.ichu-meet-header .icon-btn{flex:0 0 42px}
+.ichu-meet-header h2{font-size:17px;letter-spacing:.8px}
+.ichu-meet-header small{display:block;margin-top:3px;color:#d5eee6;font-size:11px}
+.ichu-meet-lobby{width:min(100%,620px);margin:auto;padding:22px 18px 34px}
+.ichu-meet-hero{text-align:center;padding:20px 12px 24px}
+.ichu-meet-hero>span{display:grid;place-items:center;width:74px;height:74px;margin:0 auto 16px;border-radius:23px;background:#0b7162;font-size:38px}
+.ichu-meet-hero h1{font-size:25px;margin-bottom:9px}
+.ichu-meet-hero p{color:#c4d8d2;font-size:13px;line-height:1.6}
+.ichu-meet-lobby>.primary-btn{background:#d5b35d;color:#17211e;min-height:49px}
+.ichu-meet-join{margin-top:22px;padding:17px;border:1px solid #294943;border-radius:15px;background:#102a25}
+.ichu-meet-join label{display:block;margin-bottom:9px;font-size:13px;color:#e1eee9}
+.ichu-meet-join input{background:#fff;color:#14221e}
+.ichu-meet-join .secondary-btn{background:#e7f0ec;color:#075e54}
+.ichu-meet-trial-note{margin-top:18px;color:#a9c2b9;font-size:11px;line-height:1.6;text-align:center}
+.ichu-meet-room-panel{display:flex;flex:1;min-height:0;flex-direction:column}
+.ichu-meet-room-toolbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 10px;background:#102a25;font-size:11px}
+.ichu-meet-room-toolbar>span{min-width:0;overflow-wrap:anywhere;color:#d5e8e0}
+.ichu-meet-room-toolbar>div{display:flex;gap:6px;flex:0 0 auto}
+.ichu-meet-room-toolbar button{padding:8px 10px;border-radius:8px;background:#d5b35d;color:#17211e;font-size:11px;font-weight:700}
+.ichu-meet-frame{flex:1;min-height:0;width:100%;background:#000}
+.ichu-meet-frame iframe{display:block;width:100%;height:100%;min-height:360px;border:0}
+@media(max-width:480px){.ichu-meet-room-toolbar{align-items:flex-start;flex-direction:column}.ichu-meet-room-toolbar>div{width:100%}.ichu-meet-room-toolbar button{flex:1}.ichu-meet-frame iframe{min-height:calc(100dvh - 160px)}}
