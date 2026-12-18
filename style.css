@@ -4456,3 +4456,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .ichu-profile-share-actions{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:12px 0}
 .ichu-profile-share-actions button{flex:1 1 135px;min-height:42px}
 .member-profile-chat-btn{width:100%;margin-top:16px}
+
+
+/* ICHU SMS composer */
+#settingsSms .settings-accordion-body > label { display:block; margin:12px 0 6px; color:var(--wa-muted); font-size:13px; font-weight:650; }
+#settingsSms textarea { width:100%; min-height:100px; resize:vertical; padding:12px; border:1px solid #d9e0e3; border-radius:10px; background:#f7f8f8; color:var(--wa-text); font:inherit; }
+#settingsSms #ichuSmsStatus { display:block; margin-top:10px; color:var(--wa-muted); font-size:12px; line-height:1.5; }
