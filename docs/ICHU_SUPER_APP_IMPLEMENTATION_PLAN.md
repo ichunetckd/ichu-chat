@@ -123,3 +123,19 @@ The current database grants also expose broad UPDATE/INSERT column privileges on
 The candidate SQL at `docs/sql/20261218_community_rls_scope_candidate.sql` only corrects community-row scoping. It is explicitly a review artifact with a final ROLLBACK, not a deployable migration. It must not be applied until the field-level controls and two-community role tests are complete.
 
 The app currently uses one global community record (lookup by `chat_type='community'`) and moderation UI calls the message update with both `id` and `chat_id`. That is useful context, but it does not replace server-side RLS or prove the future multi-community model is secure.
+
+
+### Field-level authorization design — 2026-12-18
+
+A follow-up read-only review confirmed that the current browser `app.js` does not query or write `community_reports` or `community_join_requests`. The current global community path is open-join: it inserts the signed-in user into `chat_members`; the existing moderation UI only updates message moderation fields. The request/report tables therefore must not be treated as an already-integrated client feature.
+
+The live schema has the expected immutable identity/target fields plus review metadata and status constraints. The live column-privilege catalog shows `authenticated` has SELECT, INSERT and UPDATE on every column of both tables. Correctly scoped RLS alone would not prevent callers from rewriting those columns. No `anon` SELECT/INSERT/UPDATE/DELETE entries were observed in the inspected privilege view.
+
+Added `docs/security/COMMUNITY_FIELD_LEVEL_REMEDIATION.md` as a design-only rollout:
+- Verify there are no Edge Function or external consumers before considering temporary direct-client grant revocation.
+- Restore only narrow column grants when the feature is implemented.
+- Enforce caller identity, reviewer identity, immutable fields and valid state transitions in the database.
+- Preserve reporter privacy and prevent cross-community target mismatches.
+- Test direct Data API attempts with separate accounts in two isolated communities.
+
+No live SQL/grants/policies/triggers/schema/data/Auth/secrets changed. No report or join-request UI was added. The design is not a migration and does not make PR #3 merge-ready.
