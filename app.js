@@ -1,3 +1,4 @@
+/* ICHU CHAT: five supported UI locales use complete locale-specific labels. */
 
 /* =================================
    ICHU CHAT - FIXED APP ENGINE
