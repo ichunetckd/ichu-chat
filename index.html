@@ -89,6 +89,11 @@
         </nav>
 
         <div id="chatsTab" class="tab-content">
+          <button id="ichuMeetOpenBtn" class="ichu-meet-launch-card" type="button">
+            <span class="ichu-meet-launch-icon" aria-hidden="true">▣</span>
+            <span class="ichu-meet-launch-copy"><strong>ICHU MEET</strong><small>Video meetings · Create or join a meeting</small></span>
+            <span class="ichu-meet-launch-arrow" aria-hidden="true">→</span>
+          </button>
           <section id="homeStatusSection" class="home-status-section" aria-label="Status updates">
             <div class="home-status-heading"><b data-i18n="statusHeading">സ്റ്റാറ്റസുകൾ</b><button type="button" id="homeAddStatusBtn" aria-label="Add status">＋</button></div>
             <div id="homeStatusStrip" class="home-status-strip"></div>
@@ -193,6 +198,31 @@
         <button id="closePhotoViewer" class="photo-viewer-close" type="button" aria-label="Close">×</button>
         <img id="photoViewerImage" alt="Profile photo">
       </div>
+      <!-- ICHU MEET: separate multi-participant meeting space -->
+      <section id="ichuMeetScreen" class="ichu-meet-screen hidden" aria-label="ICHU MEET">
+        <header class="ichu-meet-header">
+          <button id="ichuMeetBackBtn" class="icon-btn" type="button" aria-label="Back">←</button>
+          <div><h2>ICHU MEET</h2><small id="ichuMeetSubtitle">Multi-participant video meetings</small></div>
+        </header>
+        <div id="ichuMeetLobby" class="ichu-meet-lobby">
+          <div class="ichu-meet-hero"><span>▣</span><h1 id="ichuMeetTitle">Meet beyond limits</h1><p id="ichuMeetHelp">Create a meeting and invite anyone with its link.</p></div>
+          <button id="ichuMeetCreateBtn" class="primary-btn" type="button">＋ Create instant meeting</button>
+          <div class="ichu-meet-join">
+            <label id="ichuMeetJoinLabel" for="ichuMeetRoomInput">Join with a meeting link or room code</label>
+            <input id="ichuMeetRoomInput" type="text" autocomplete="off" placeholder="Paste meeting link or enter room code">
+            <button id="ichuMeetJoinBtn" class="secondary-btn" type="button">Join meeting</button>
+          </div>
+          <p id="ichuMeetTrialNote" class="ichu-meet-trial-note">Free trial connection via Jitsi public service. This is for testing, not a permanent production service.</p>
+        </div>
+        <section id="ichuMeetRoomPanel" class="ichu-meet-room-panel hidden">
+          <div class="ichu-meet-room-toolbar">
+            <span id="ichuMeetRoomStatus" role="status">Connecting to meeting…</span>
+            <div><button id="ichuMeetCopyBtn" type="button">Copy link</button><button id="ichuMeetShareBtn" type="button">Share invite</button></div>
+          </div>
+          <div id="ichuMeetFrame" class="ichu-meet-frame"></div>
+        </section>
+      </section>
+
       <!-- ICHU COMMUNITY INTRO PAGE -->
       <section id="communityScreen" class="community-screen hidden">
         <div class="community-heading">
