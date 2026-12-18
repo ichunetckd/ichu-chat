@@ -731,6 +731,113 @@ function showTab(tab) {
   );
 }
 
+/* ICHU MEET - hosted Jitsi trial integration. Existing 1:1 calls remain untouched. */
+let ichuMeetApi = null;
+let ichuMeetRoomName = "";
+let ichuMeetRoomUrl = "";
+const ichuMeetWords = {
+  ml:{subtitle:"ഒന്നിലധികം ആളുകൾ പങ്കെടുക്കുന്ന വീഡിയോ മീറ്റിംഗ്",title:"പരിധികളില്ലാതെ കൂടിക്കാഴ്ച നടത്താം",help:"മീറ്റിംഗ് സൃഷ്ടിച്ച് ലിങ്ക് ഉപയോഗിച്ച് ആരെയും ക്ഷണിക്കാം.",create:"＋ ഉടൻ മീറ്റിംഗ് തുടങ്ങുക",joinLabel:"മീറ്റിംഗ് ലിങ്ക് അല്ലെങ്കിൽ റൂം കോഡ്",placeholder:"മീറ്റിംഗ് ലിങ്ക് പേസ്റ്റ് ചെയ്യുക അല്ലെങ്കിൽ കോഡ് നൽകുക",join:"മീറ്റിംഗിൽ ചേരുക",trial:"Jitsi-യുടെ പൊതുസേവനം ഉപയോഗിച്ചുള്ള സൗജന്യ പരീക്ഷണമാണ്. സ്ഥിരമായ പ്രൊഡക്ഷൻ സേവനമല്ല.",connecting:"മീറ്റിംഗുമായി ബന്ധിപ്പിക്കുന്നു…",copy:"ലിങ്ക് പകർത്തുക",share:"ക്ഷണിക്കുക",copied:"മീറ്റിംഗ് ലിങ്ക് പകർത്തി.",joined:"മീറ്റിംഗിൽ ചേർന്നു.",left:"മീറ്റിംഗ് അവസാനിച്ചു.",bad:"ശരിയായ മീറ്റിംഗ് ലിങ്കോ കോഡോ നൽകുക.",error:"മീറ്റിംഗ് തുറക്കാനായില്ല. നെറ്റ്‌വർക്ക് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക."},
+  en:{subtitle:"Multi-participant video meetings",title:"Meet beyond limits",help:"Create a meeting and invite anyone with its link.",create:"＋ Create instant meeting",joinLabel:"Join with a meeting link or room code",placeholder:"Paste meeting link or enter room code",join:"Join meeting",trial:"Free trial connection via Jitsi public service. This is for testing, not a permanent production service.",connecting:"Connecting to meeting…",copy:"Copy link",share:"Share invite",copied:"Meeting link copied.",joined:"You joined the meeting.",left:"Meeting ended.",bad:"Enter a valid meeting link or room code.",error:"Could not open the meeting. Check your connection and try again."},
+  ar:{subtitle:"اجتماعات فيديو متعددة المشاركين",title:"اجتمع بلا حدود",help:"أنشئ اجتماعاً وادعُ الآخرين عبر الرابط.",create:"＋ إنشاء اجتماع فوري",joinLabel:"انضم عبر رابط الاجتماع أو الرمز",placeholder:"الصق رابط الاجتماع أو أدخل الرمز",join:"انضم إلى الاجتماع",trial:"تجربة مجانية عبر خدمة Jitsi العامة. للاختبار فقط وليست خدمة إنتاج دائمة.",connecting:"جارٍ الاتصال بالاجتماع…",copy:"نسخ الرابط",share:"مشاركة الدعوة",copied:"تم نسخ رابط الاجتماع.",joined:"انضممت إلى الاجتماع.",left:"انتهى الاجتماع.",bad:"أدخل رابطاً أو رمز اجتماع صحيحاً.",error:"تعذر فتح الاجتماع. تحقق من الاتصال وحاول مجدداً."},
+  hi:{subtitle:"कई प्रतिभागियों वाली वीडियो मीटिंग",title:"बिना सीमाओं के मिलें",help:"मीटिंग बनाएँ और लिंक से किसी को भी आमंत्रित करें।",create:"＋ तुरंत मीटिंग बनाएँ",joinLabel:"मीटिंग लिंक या रूम कोड से जुड़ें",placeholder:"मीटिंग लिंक पेस्ट करें या कोड डालें",join:"मीटिंग में शामिल हों",trial:"Jitsi सार्वजनिक सेवा के साथ निःशुल्क परीक्षण। केवल परीक्षण के लिए, स्थायी सेवा नहीं।",connecting:"मीटिंग से जुड़ रहा है…",copy:"लिंक कॉपी करें",share:"निमंत्रण साझा करें",copied:"मीटिंग लिंक कॉपी हो गया।",joined:"आप मीटिंग में शामिल हो गए।",left:"मीटिंग समाप्त हुई।",bad:"सही मीटिंग लिंक या कोड दर्ज करें।",error:"मीटिंग नहीं खुली। कनेक्शन जाँचें और फिर प्रयास करें।"},
+  ur:{subtitle:"متعدد شرکاء کی ویڈیو میٹنگ",title:"بلا حدود ملاقات کریں",help:"میٹنگ بنائیں اور لنک کے ذریعے کسی کو بھی مدعو کریں۔",create:"＋ فوری میٹنگ بنائیں",joinLabel:"میٹنگ لنک یا روم کوڈ سے شامل ہوں",placeholder:"میٹنگ لنک پیسٹ کریں یا کوڈ درج کریں",join:"میٹنگ میں شامل ہوں",trial:"Jitsi عوامی سروس کے ذریعے مفت آزمائش۔ صرف ٹیسٹ کے لیے، مستقل سروس نہیں۔",connecting:"میٹنگ سے رابطہ ہو رہا ہے…",copy:"لنک کاپی کریں",share:"دعوت شیئر کریں",copied:"میٹنگ لنک کاپی ہوگیا۔",joined:"آپ میٹنگ میں شامل ہوگئے۔",left:"میٹنگ ختم ہوگئی۔",bad:"درست میٹنگ لنک یا کوڈ درج کریں۔",error:"میٹنگ نہیں کھل سکی۔ کنکشن چیک کرکے دوبارہ کوشش کریں۔"}
+};
+function renderIchuMeetLanguage(){
+  const w=ichuMeetWords[appLanguage]||ichuMeetWords.en;
+  const set=(id,value)=>{const el=$(id);if(el)el.textContent=value;};
+  set("ichuMeetSubtitle",w.subtitle);set("ichuMeetTitle",w.title);set("ichuMeetHelp",w.help);
+  set("ichuMeetCreateBtn",w.create);set("ichuMeetJoinLabel",w.joinLabel);set("ichuMeetJoinBtn",w.join);
+  set("ichuMeetTrialNote",w.trial);set("ichuMeetRoomStatus",w.connecting);
+  set("ichuMeetCopyBtn",w.copy);set("ichuMeetShareBtn",w.share);
+  if($("ichuMeetRoomInput"))$("ichuMeetRoomInput").placeholder=w.placeholder;
+  const screen=$("ichuMeetScreen");if(screen)screen.dir=appLanguage==="ar"||appLanguage==="ur"?"rtl":"ltr";
+}
+function openIchuMeetPage(){
+  if(!me)return note("ICHU MEET ഉപയോഗിക്കാൻ ആദ്യം ലോഗിൻ ചെയ്യുക.");
+  visible("homeScreen",false);visible("settingsScreen",false);visible("communityScreen",false);
+  visible("chatScreen",false);visible("bottomNav",false);visible("ichuMeetScreen",true);
+  visible("ichuMeetLobby",true);visible("ichuMeetRoomPanel",false);renderIchuMeetLanguage();
+}
+function closeIchuMeetPage(){
+  if(ichuMeetApi){try{ichuMeetApi.dispose();}catch(error){console.warn("ICHU MEET dispose:",error);}ichuMeetApi=null;}
+  const frame=$("ichuMeetFrame");if(frame)frame.replaceChildren();
+  visible("ichuMeetScreen",false);visible("ichuMeetRoomPanel",false);visible("ichuMeetLobby",true);
+  visible("homeScreen",true);visible("bottomNav",true);ichuMeetRoomName="";ichuMeetRoomUrl="";
+}
+function loadIchuJitsiApi(){
+  if(window.JitsiMeetExternalAPI)return Promise.resolve();
+  if(window.__ichuJitsiApiPromise)return window.__ichuJitsiApiPromise;
+  window.__ichuJitsiApiPromise=new Promise((resolve,reject)=>{
+    const script=document.createElement("script");script.src="https://meet.jit.si/external_api.js";script.async=true;
+    script.onload=()=>window.JitsiMeetExternalAPI?resolve():reject(new Error("Jitsi API unavailable"));
+    script.onerror=()=>reject(new Error("Jitsi API download failed"));
+    document.head.appendChild(script);
+  }).catch(error=>{window.__ichuJitsiApiPromise=null;throw error;});
+  return window.__ichuJitsiApiPromise;
+}
+function normalizeIchuMeetRoom(value){
+  let room=String(value||"").trim();
+  if(/^https?:\/\//i.test(room)){
+    try{const url=new URL(room);if(url.hostname!=="meet.jit.si")return "";room=decodeURIComponent(url.pathname.split("/").filter(Boolean)[0]||"");}catch(_){return "";}
+  }
+  return /^[A-Za-z0-9_-]{6,80}$/.test(room)?room:"";
+}
+async function startIchuMeeting(roomName){
+  if(!me)return note("ICHU MEET ഉപയോഗിക്കാൻ ആദ്യം ലോഗിൻ ചെയ്യുക.");
+  const room=normalizeIchuMeetRoom(roomName);if(!room)return note((ichuMeetWords[appLanguage]||ichuMeetWords.en).bad);
+  ichuMeetRoomName=room;ichuMeetRoomUrl="https://meet.jit.si/"+encodeURIComponent(room);
+  visible("ichuMeetLobby",false);visible("ichuMeetRoomPanel",true);
+  const status=$("ichuMeetRoomStatus");if(status)status.textContent=(ichuMeetWords[appLanguage]||ichuMeetWords.en).connecting;
+  const frame=$("ichuMeetFrame");if(frame)frame.replaceChildren();
+  try{
+    await loadIchuJitsiApi();
+    const lang=({ml:"ml",en:"en",ar:"ar",hi:"hi",ur:"ur"})[appLanguage]||"en";
+    ichuMeetApi=new window.JitsiMeetExternalAPI("meet.jit.si",{
+      roomName:room,parentNode:frame,width:"100%",height:"100%",lang,
+      userInfo:{displayName:me.full_name||me.phone||"ICHU CHAT member"},
+      configOverwrite:{startWithAudioMuted:true,startWithVideoMuted:true,prejoinPageEnabled:true,disableDeepLinking:true},
+      interfaceConfigOverwrite:{TILE_VIEW_MAX_COLUMNS:4,SHOW_JITSI_WATERMARK:true,SHOW_WATERMARK_FOR_GUESTS:true}
+    });
+    ichuMeetApi.addEventListener("videoConferenceJoined",()=>{
+      if(status)status.textContent=(ichuMeetWords[appLanguage]||ichuMeetWords.en).joined;
+    });
+    ichuMeetApi.addEventListener("readyToClose",()=>{
+      const w=ichuMeetWords[appLanguage]||ichuMeetWords.en;
+      if(status)status.textContent=w.left;
+      if(ichuMeetApi){try{ichuMeetApi.dispose();}catch(_){}ichuMeetApi=null;}
+      if(frame)frame.replaceChildren();
+      visible("ichuMeetRoomPanel",false);visible("ichuMeetLobby",true);
+    });
+  }catch(error){
+    console.error("ICHU MEET launch:",error);
+    if(status)status.textContent=(ichuMeetWords[appLanguage]||ichuMeetWords.en).error;
+    visible("ichuMeetRoomPanel",false);visible("ichuMeetLobby",true);
+    note((ichuMeetWords[appLanguage]||ichuMeetWords.en).error);
+  }
+}
+function createIchuMeeting(){
+  const bytes=new Uint8Array(16);crypto.getRandomValues(bytes);
+  const suffix=Array.from(bytes,b=>b.toString(36).padStart(2,"0")).join("").slice(0,22).toUpperCase();
+  startIchuMeeting("ICHU-MEET-"+suffix);
+}
+function joinIchuMeetingFromInput(){
+  const room=normalizeIchuMeetRoom($("ichuMeetRoomInput")?.value);
+  if(!room)return note((ichuMeetWords[appLanguage]||ichuMeetWords.en).bad);
+  startIchuMeeting(room);
+}
+async function copyIchuMeetingInvite(){
+  if(!ichuMeetRoomUrl)return;
+  try{await navigator.clipboard.writeText(ichuMeetRoomUrl);}
+  catch(_){const field=document.createElement("textarea");field.value=ichuMeetRoomUrl;document.body.appendChild(field);field.select();document.execCommand("copy");field.remove();}
+  note((ichuMeetWords[appLanguage]||ichuMeetWords.en).copied);
+}
+async function shareIchuMeetingInvite(){
+  if(!ichuMeetRoomUrl)return;
+  const payload={title:"ICHU MEET",text:"Join my ICHU MEET video meeting",url:ichuMeetRoomUrl};
+  try{if(navigator.share)await navigator.share(payload);else await copyIchuMeetingInvite();}
+  catch(error){if(error?.name!=="AbortError")await copyIchuMeetingInvite();}
+}
+
 /* PWA notification clicks are routed into the same safe chat-opening handler as APK notifications. */
 if ("serviceWorker" in navigator) {
   navigator.serviceWorker.addEventListener("message", event => {
@@ -4681,6 +4788,14 @@ document.addEventListener("click", async e => {
 });
 
 /* BUTTONS */
+$("ichuMeetOpenBtn")?.addEventListener("click",openIchuMeetPage);
+$("ichuMeetBackBtn")?.addEventListener("click",closeIchuMeetPage);
+$("ichuMeetCreateBtn")?.addEventListener("click",createIchuMeeting);
+$("ichuMeetJoinBtn")?.addEventListener("click",joinIchuMeetingFromInput);
+$("ichuMeetCopyBtn")?.addEventListener("click",copyIchuMeetingInvite);
+$("ichuMeetShareBtn")?.addEventListener("click",shareIchuMeetingInvite);
+$("ichuMeetRoomInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();joinIchuMeetingFromInput();}});
+
 
 $("closeMemberProfileBtn")?.addEventListener("click", () => visible("memberProfileModal", false));
 $("memberProfileModal")?.addEventListener("click", event => {
