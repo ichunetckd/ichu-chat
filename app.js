@@ -5482,3 +5482,31 @@ async function enablePushNotifications() {
 }
 
 $("enablePushBtn")?.addEventListener("click", enablePushNotifications);
+
+
+/* ICHU CHAT: free, user-confirmed SMS composer (no SMS gateway). */
+$("ichuSmsComposeBtn")?.addEventListener("click", () => {
+  const phone = String($("ichuSmsPhone")?.value || "").trim();
+  const message = String($("ichuSmsMessage")?.value || "").trim();
+  const status = $("ichuSmsStatus");
+  const digits = phone.replace(/[^0-9+]/g, "");
+  if (!digits || digits.replace(/\D/g, "").length < 6) {
+    if (status) status.textContent = "ശരിയായ മൊബൈൽ നമ്പർ നൽകുക.";
+    $("ichuSmsPhone")?.focus();
+    return;
+  }
+  if (!message) {
+    if (status) status.textContent = "അയയ്ക്കാനുള്ള സന്ദേശം എഴുതുക.";
+    $("ichuSmsMessage")?.focus();
+    return;
+  }
+  const ua = navigator.userAgent || "";
+  if (!/Android|iPhone|iPad|iPod/i.test(ua)) {
+    if (status) status.textContent = "SMS ആപ്പ് തുറക്കാൻ ഈ സൗകര്യം മൊബൈൽ ഫോണിൽ ഉപയോഗിക്കുക.";
+    return;
+  }
+  const separator = /iPhone|iPad|iPod/i.test(ua) ? "&" : "?";
+  const smsUrl = "sms:" + digits + separator + "body=" + encodeURIComponent(message);
+  if (status) status.textContent = "ഫോണിലെ SMS ആപ്പ് തുറക്കുന്നു. അയയ്ക്കുന്നതിന് മുമ്പ് സന്ദേശം പരിശോധിച്ച് Send അമർത്തുക.";
+  window.location.href = smsUrl;
+});
