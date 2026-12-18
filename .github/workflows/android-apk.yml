@@ -65,7 +65,7 @@ jobs:
           node --check app.js
           node --check sw.js
 
-      - name: Run ICHU CHAT UI regression checks
+      - name: Run ICHU CHAT UI regression checks (final)
         run: node scripts/check-i18n.mjs
 
       - name: Package the complete website runtime and local assets
