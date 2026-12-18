@@ -41,16 +41,15 @@ assert.ok(htmlKeys.size > 0, "No translation keys found in index.html");
 const primary = objectBody("const languageText = {");
 const fallback = objectBody("const languageFallbackText = {");
 const languages = ["ml", "en", "ar", "hi", "ur"];
-const englishFallback = localeKeys(fallback, "en");
-const malayalamFallback = localeKeys(fallback, "ml");
 for (const language of languages) {
   const keys = localeKeys(primary, language);
+  const supplemental = localeKeys(fallback, language);
   for (const key of htmlKeys) {
-    assert.ok(keys.has(key) || englishFallback.has(key) || (language === "ml" && malayalamFallback.has(key)),
-      "Missing " + language + " translation/fallback for data-i18n key: " + key);
+    assert.ok(keys.has(key) || supplemental.has(key),
+      "Missing native " + language + " translation for data-i18n key: " + key);
   }
 }
 const ids = [...html.matchAll(/\bid="([^"]+)"/g)].map(m => m[1]);
 const duplicates = ids.filter((id, i) => ids.indexOf(id) !== i);
 assert.deepEqual([...new Set(duplicates)], [], "Duplicate HTML IDs found");
-console.log("PASS: " + htmlKeys.size + " UI translation keys resolve for ml/en/ar/hi/ur; " + ids.length + " HTML IDs are unique.");
+console.log("PASS: " + htmlKeys.size + " UI translation keys have native locale entries for ml/en/ar/hi/ur; " + ids.length + " HTML IDs are unique.");
