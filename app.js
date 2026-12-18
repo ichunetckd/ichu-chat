@@ -363,7 +363,6 @@ const languageFallbackText = {
     audienceLanguage:"ഭാഷ", audienceState:"സംസ്ഥാനം", audienceDistrict:"ജില്ല", audienceCity:"നഗരം / പ്രദേശം",
     audienceValuePlaceholder:"ലക്ഷ്യ രാജ്യം / ഭാഷ / സ്ഥലം",
     audienceHint:"തിരഞ്ഞെടുത്ത വിഭാഗത്തിലുള്ള അംഗങ്ങൾക്കു മാത്രമേ ഈ സന്ദേശം കാണാനാകൂ."
-  }
   },
   ar: {
     calls:"المكالمات",statusHeading:"تحديثات الحالة",statusMediaHelp:"صورة أو فيديو أو نص · لمدة 24 ساعة",writeStatus:"اكتب حالة",coloredBackground:"خلفية ملونة",photoStatus:"صورة",cameraGallery:"الكاميرا / المعرض",videoStatus:"فيديو",shareVideo:"مشاركة فيديو",recentStatuses:"آخر تحديثات الحالة",newStatus:"حالة جديدة",statusHint:"تختفي حالتك بعد 24 ساعة.",statusPreview:"معاينة الحالة",statusPlaceholder:"اكتب شيئاً...",captionOptional:"وصف (اختياري)",captionPlaceholder:"أضف وصفاً",cancel:"إلغاء",publishStatus:"نشر الحالة",
