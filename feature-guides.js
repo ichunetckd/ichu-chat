@@ -79,8 +79,30 @@
       settings:["ترتیبات","زبان، رازداری، اطلاعات اور اکاؤنٹ کنٹرول سنبھالیں۔","Settings کھولیں، حصہ منتخب کریں اور تبدیلی محفوظ کرنے سے پہلے دیکھیں۔","اطلاعات یا رابطوں کی اجازت صرف ضرورت کے وقت مانگی جائے گی۔","ترتیبات کے لیے الگ فیس نہیں۔","مضبوط پاس ورڈ استعمال کریں اور نامعلوم لنکس نہ کھولیں۔"]
     }
   };
-  const ids = ["welcome","chats","groups","status","calls","community","meet","profile","settings"];
-  const labels = {ml:["ആമുഖം","ചാറ്റുകൾ","ഗ്രൂപ്പുകൾ","സ്റ്റാറ്റസ്","കോളുകൾ","കമ്മ്യൂണിറ്റി","മീറ്റിംഗ്","പ്രൊഫൈൽ","ക്രമീകരണങ്ങൾ"],en:["Introduction","Chats","Groups","Status","Calls","Community","Meetings","Profile","Settings"],ar:["مقدمة","المحادثات","المجموعات","الحالة","المكالمات","المجتمع","الاجتماعات","الملف الشخصي","الإعدادات"],hi:["परिचय","चैट","समूह","स्टेटस","कॉल","कम्युनिटी","मीटिंग","प्रोफ़ाइल","सेटिंग्स"],ur:["تعارف","چیٹس","گروپس","اسٹیٹس","کالز","کمیونٹی","میٹنگز","پروفائل","ترتیبات"]};
+  const extraCopy = {
+    ml: {
+      poll:["പോൾ / വോട്ടെടുപ്പ്","ചാറ്റിലോ ഗ്രൂപ്പിലോ ഒരു ചോദ്യം നൽകി അംഗങ്ങളിൽ നിന്ന് അഭിപ്രായം ശേഖരിക്കാം.","Attachment മെനുവിൽ Poll തിരഞ്ഞെടുക്കുക. ചോദ്യം എഴുതി കുറഞ്ഞത് രണ്ട് ഉത്തരങ്ങൾ നൽകുക; Poll അയയ്ക്കുക. ഓരോ അംഗത്തിനും ഒരു വോട്ട് രേഖപ്പെടുത്താം.","പോൾ സൃഷ്ടിക്കാനും വോട്ട് ചെയ്യാനും പ്രത്യേക ഉപകരണ അനുമതി വേണ്ട.","സാധാരണ ഇന്റർനെറ്റ് ഡാറ്റ മാത്രം ഉപയോഗിക്കും.","പോൾ കാണുന്ന ചാറ്റിലെ അംഗങ്ങൾക്ക് ചോദ്യം, ഉത്തരങ്ങൾ, വോട്ടിന്റെ ഫലം എന്നിവ കാണാം. രഹസ്യ വോട്ടെടുപ്പായി ഇതിനെ കണക്കാക്കരുത്."],
+      attachments:["ഫോട്ടോ, ഫയൽ, ലിങ്ക്, ലൊക്കേഷൻ","ചാറ്റിൽ ചിത്രങ്ങൾ, വീഡിയോകൾ, ഡോക്യുമെന്റുകൾ, ലിങ്കുകൾ, ലൊക്കേഷൻ, കോൺടാക്ട് എന്നിവ പങ്കിടാം.","📎 അമർത്തി ആവശ്യമായ ഇനം തിരഞ്ഞെടുക്കുക. അയയ്ക്കുന്നതിന് മുമ്പ് ഫയലും സ്വീകരിക്കുന്ന ചാറ്റും പരിശോധിക്കുക.","ക്യാമറ, ഗാലറി, ലൊക്കേഷൻ അല്ലെങ്കിൽ കോൺടാക്ട് അനുമതി തിരഞ്ഞെടുത്ത പ്രവർത്തനത്തിന് അനുസരിച്ച് ചോദിക്കാം. ആവശ്യമില്ലെങ്കിൽ അനുമതി നൽകരുത്.","ഫയലുകളും മീഡിയയും അയയ്ക്കുമ്പോൾ ഇന്റർനെറ്റ് ഡാറ്റയും സ്റ്റോറേജ് ഉപയോഗവും ഉണ്ടാകും.","ലൊക്കേഷൻ/കോൺടാക്ട് പങ്കിടുന്നത് ശ്രദ്ധയോടെ ചെയ്യുക. വിശ്വസനീയരായ ആളുകൾക്കു മാത്രം സ്വകാര്യ ഫയലുകൾ അയയ്ക്കുക."]
+    },
+    en: {
+      poll:["Polls & voting","Ask a question in a chat or group and collect members' choices.","Tap the attachment menu and choose Poll. Enter a question and at least two options, then send it. Each member can cast one vote.","No device permission is required to create or vote in a poll.","Uses ordinary internet data.","Members who can see the chat can see the poll, options and results. Do not treat this as a confidential ballot."],
+      attachments:["Photos, files, links & location","Share images, videos, documents, links, location or a contact in a chat.","Tap 📎, choose an item and review the file and recipient chat before sending.","Camera, gallery, location or contacts permission may be requested depending on the action. Deny access when it is not needed.","Uploads use internet data and storage.","Share location and contacts carefully. Send private files only to people you trust."]
+    },
+    ar: {
+      poll:["استطلاعات الرأي والتصويت","اطرح سؤالاً في محادثة أو مجموعة واجمع اختيارات الأعضاء.","اضغط قائمة المرفقات واختر Poll، ثم أدخل السؤال وخيارين على الأقل وأرسل الاستطلاع. يمكن لكل عضو التصويت مرة واحدة.","لا يلزم إذن من الجهاز لإنشاء الاستطلاع أو التصويت.","يستخدم بيانات الإنترنت العادية.","يمكن لأعضاء المحادثة رؤية السؤال والخيارات والنتائج. لا تعتبره اقتراعاً سرياً."],
+      attachments:["الصور والملفات والروابط والموقع","شارك الصور والفيديو والمستندات والروابط والموقع أو جهة اتصال في المحادثة.","اضغط 📎 واختر العنصر وراجع الملف والمحادثة المستلمة قبل الإرسال.","قد يُطلب إذن الكاميرا أو المعرض أو الموقع أو جهات الاتصال حسب الإجراء. ارفض الإذن إذا لم تكن هناك حاجة إليه.","تستخدم عمليات الرفع بيانات الإنترنت والتخزين.","شارك الموقع وجهات الاتصال بحذر، وأرسل الملفات الخاصة للأشخاص الموثوقين فقط."]
+    },
+    hi: {
+      poll:["पोल और मतदान","चैट या समूह में सवाल पूछें और सदस्यों की पसंद जानें।","अटैचमेंट मेनू में Poll चुनें। सवाल और कम-से-कम दो विकल्प लिखकर भेजें। हर सदस्य एक बार वोट दे सकता है।","पोल बनाने या वोट देने के लिए डिवाइस अनुमति आवश्यक नहीं है।","सामान्य इंटरनेट डेटा उपयोग होगा।","चैट के सदस्य पोल और परिणाम देख सकते हैं। इसे गोपनीय मतदान न मानें।"],
+      attachments:["फोटो, फ़ाइल, लिंक और लोकेशन","चैट में फोटो, वीडियो, दस्तावेज़, लिंक, लोकेशन या संपर्क साझा करें।","📎 दबाएँ, आइटम चुनें और भेजने से पहले फ़ाइल व प्राप्तकर्ता चैट जाँचें।","कार्य के अनुसार कैमरा, गैलरी, लोकेशन या संपर्क अनुमति माँगी जा सकती है। ज़रूरत न हो तो अनुमति न दें।","अपलोड में इंटरनेट डेटा और स्टोरेज उपयोग होगा।","लोकेशन और संपर्क सावधानी से साझा करें। निजी फ़ाइलें केवल भरोसेमंद लोगों को भेजें।"]
+    },
+    ur: {
+      poll:["پول اور ووٹنگ","چیٹ یا گروپ میں سوال پوچھیں اور اراکین کی رائے حاصل کریں۔","اٹیچمنٹ مینو میں Poll منتخب کریں۔ سوال اور کم از کم دو اختیارات لکھ کر بھیجیں۔ ہر رکن ایک بار ووٹ دے سکتا ہے۔","پول بنانے یا ووٹ دینے کے لیے ڈیوائس کی اجازت ضروری نہیں۔","عام انٹرنیٹ ڈیٹا استعمال ہوگا۔","چیٹ کے اراکین پول اور نتائج دیکھ سکتے ہیں۔ اسے خفیہ ووٹنگ نہ سمجھیں۔"],
+      attachments:["تصاویر، فائلیں، لنکس اور مقام","چیٹ میں تصاویر، ویڈیوز، دستاویزات، لنکس، مقام یا رابطہ شیئر کریں۔","📎 دبائیں، آئٹم منتخب کریں اور بھیجنے سے پہلے فائل اور وصول کنندہ چیٹ دیکھ لیں۔","عمل کے مطابق کیمرہ، گیلری، مقام یا رابطوں کی اجازت مانگی جا سکتی ہے۔ ضرورت نہ ہو تو اجازت نہ دیں۔","اپ لوڈ میں انٹرنیٹ ڈیٹا اور اسٹوریج استعمال ہوگا۔","مقام اور رابطے احتیاط سے شیئر کریں۔ نجی فائلیں صرف قابل اعتماد افراد کو بھیجیں۔"]
+    }
+  };
+  const ids = ["welcome","chats","groups","status","calls","community","meet","profile","settings","poll","attachments"];
+  const labels = {ml:["ആമുഖം","ചാറ്റുകൾ","ഗ്രൂപ്പുകൾ","സ്റ്റാറ്റസ്","കോളുകൾ","കമ്മ്യൂണിറ്റി","മീറ്റിംഗ്","പ്രൊഫൈൽ","ക്രമീകരണങ്ങൾ","പോൾ","അറ്റാച്ച്മെന്റുകൾ"],en:["Introduction","Chats","Groups","Status","Calls","Community","Meetings","Profile","Settings","Polls","Attachments"],ar:["مقدمة","المحادثات","المجموعات","الحالة","المكالمات","المجتمع","الاجتماعات","الملف الشخصي","الإعدادات","استطلاعات","مرفقات"],hi:["परिचय","चैट","समूह","स्टेटस","कॉल","कम्युनिटी","मीटिंग","प्रोफ़ाइल","सेटिंग्स","पोल","अटैचमेंट"],ur:["تعارف","چیٹس","گروپس","اسٹیٹس","کالز","کمیونٹی","میٹنگز","پروفائل","ترتیبات","پول","فائلیں اور میڈیا"]};
   function make(tag, cls, value) {
     const el = document.createElement(tag);
     if (cls) el.className = cls;
@@ -94,7 +116,7 @@
   function showGuide(id, options) {
     const fromHelp = !!(options && options.fromHelp);
     const language = lang();
-    const words = copy[language] || copy.en;
+    const words = { ...(copy[language] || copy.en), ...(extraCopy[language] || extraCopy.en) };
     const item = words[id] || words.welcome;
     closeModal();
     const overlay = make("div","ichu-guide-overlay");
@@ -153,7 +175,7 @@
   }
   function showHelp() {
     const language = lang();
-    const words = copy[language] || copy.en;
+    const words = { ...(copy[language] || copy.en), ...(extraCopy[language] || extraCopy.en) };
     closeModal();
     const overlay = make("div","ichu-guide-overlay");
     overlay.setAttribute("role","dialog");
@@ -184,6 +206,8 @@
     if (chat) return chat.dataset.type === "group" ? "groups" : (chat.dataset.type === "public" || chat.dataset.type === "community" ? "community" : "chats");
     const statusAction = target.closest("[data-open-status]");
     if (statusAction) return "status";
+    const attachment = target.closest("[data-attach-action]");
+    if (attachment) return attachment.dataset.attachAction === "poll" ? "poll" : "attachments";
     const map = {
       settingsBtn:"settings",ichuMeetOpenBtn:"meet",publicChatBtn:"community",
       createGroupBtn:"groups",addStatusBtn:"status",homeAddStatusBtn:"status"
