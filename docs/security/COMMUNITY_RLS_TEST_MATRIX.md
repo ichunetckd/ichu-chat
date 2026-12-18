@@ -56,3 +56,33 @@ Use distinct authenticated accounts. Never reuse the same account as owner/moder
 ## Exit criteria
 
 Do not merge or apply policy changes until all tests above pass with two communities and separate accounts, Supabase security checks are re-run, and normal chat/community regression tests pass on Android Chrome and installed PWA.
+
+
+## Field-level authorization tests (added 2026-12-18)
+
+The current browser client does not yet use `community_reports` or `community_join_requests`. Do not enable their client workflows until these checks pass.
+
+### Insert integrity
+- Join requester submits another user's `user_id`: rejected or database replaces it with `auth.uid()`.
+- Join requester supplies `status='approved'`, `reviewed_by`, `reviewed_at`, or forged `created_at`: rejected/overridden; stored row is pending with database-owned timestamps and null reviewer metadata.
+- Reporter submits another user's `reporter_id`, non-open status, or reviewer metadata: rejected/overridden; stored row belongs to `auth.uid()`, starts open, and has null review metadata.
+- A report target message does not belong to the submitted `chat_id`: rejected.
+
+### Update integrity
+- Requester changes only their own pending request to cancelled: allowed if cancellation is part of the product flow.
+- Requester attempts to approve/reject their own request: rejected.
+- Owner/moderator changes a request status in their own community: allowed; reviewer identity/time are set by the database.
+- Owner/moderator attempts to change request `user_id`, `chat_id`, `message`, `id`, or `created_at`: rejected.
+- Reporter attempts to set their report to actioned/dismissed or set review metadata: rejected.
+- Same-community moderator reviews a report: allowed; reviewer identity/time are database-owned.
+- Moderator attempts to rewrite report `reporter_id`, target IDs, category, details, `id`, or `created_at`: rejected.
+- A moderator in Community A attempts any review in Community B: rejected.
+
+### Least-privilege checks
+- Verify `anon` has no read/write access.
+- Verify direct authenticated table grants include only the intended columns and operations for the feature's current stage.
+- Verify an unauthorized column update fails even when the actor can select the row.
+- Verify table-level grants do not silently override the intended column restrictions.
+- Verify no overlapping permissive RLS policy restores broader access.
+
+These tests must be executed through the Data API as distinct authenticated test users, not inferred from UI behavior.
