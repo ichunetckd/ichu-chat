@@ -78,3 +78,13 @@ Use separate test accounts and two isolated communities. Run direct Data API cal
 - No Edge Function, including `clever-task`, changed.
 - No client report/join-request UI was added.
 - This design does not authorize merging PR #3 or deploying to `main`.
+
+
+## 6. Additional trigger and live-row checks (read-only, 2026-12-18)
+
+- The live database currently has zero rows in `community_reports`, `community_join_requests`, and `community_moderators`; it has one `chat_type='community'` chat. This reduces existing-row migration risk but does not prove there are no external consumers.
+- Trigger inspection found no table triggers on `community_reports` or `community_join_requests`. The existing `messages` table has a moderation guard trigger and a reply-validation trigger, plus a separate push-notification trigger.
+- The moderation guard resets community message inserts and content edits to pending review. For moderation-only updates it checks chat creator or a moderator row scoped to the message's old chat ID. This is useful defense-in-depth, but it does not replace the too-broad RLS policy already documented.
+- Because no moderator rows currently exist, the cross-community moderator test requires controlled test fixtures in a staging project; current production data cannot demonstrate the boundary.
+
+Do not infer that the empty report/request tables can safely be repurposed or that new client UI is safe. Add database-side validation and run direct Data API tests before first use.
