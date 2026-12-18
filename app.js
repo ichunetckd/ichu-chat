@@ -540,7 +540,7 @@ async function translateMessage(button) {
   const lang = ["ml","en","ar","hi","ur"].includes(appLanguage) ? appLanguage : "en";
   const label = (languageText[lang] || languageText.en).translate;
   let result = message.querySelector(".ichu-translation-result");
-  if (result && result.dataset.done === "true") {
+  if (result?.dataset.done === "true") {
     result.remove();
     button.textContent = label;
     return;
@@ -552,29 +552,61 @@ async function translateMessage(button) {
     result.className = "ichu-translation-result";
     content.after(result);
   }
-  result.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid currentColor;white-space:pre-wrap;overflow-wrap:anywhere;font-size:0.94em";
+  result.style.cssText = "display:block;margin-top:9px;padding:9px 11px;border:1px solid rgba(190,150,65,.35);border-left:3px solid #c79b3b;border-radius:8px;background:rgba(199,155,59,.08);white-space:pre-wrap;overflow-wrap:anywhere;font-size:.94em;line-height:1.5";
   result.textContent = lang === "ml" ? "പരിഭാഷപ്പെടുത്തുന്നു…" : "Translating…";
   button.disabled = true;
-  const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), 12000);
-  try {
-    const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + lang + "&dt=t&q=" + encodeURIComponent(original);
-    const response = await fetch(url, {signal:controller.signal});
-    if (!response.ok) throw new Error("Translation unavailable");
+
+  const makeGoogleUrl = () => "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + lang + "&dt=t&q=" + encodeURIComponent(original);
+  const makeMemoryUrl = () => "https://api.mymemory.translated.net/get?q=" + encodeURIComponent(original) + "&langpair=autodetect%7C" + lang;
+
+  async function tryGoogle(signal) {
+    const response = await fetch(makeGoogleUrl(), { signal, cache: "no-store" });
+    if (!response.ok) throw new Error("Google translation HTTP " + response.status);
     const data = await response.json();
-    const translated = Array.isArray(data?.[0]) ? data[0].map(p => p?.[0] || "").join("") : "";
-    if (!translated) throw new Error("No translation");
+    const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || "").join("").trim() : "";
+    if (!translated) throw new Error("Google returned no translated text");
+    return translated;
+  }
+
+  async function tryMyMemory(signal) {
+    const response = await fetch(makeMemoryUrl(), { signal, cache: "no-store" });
+    if (!response.ok) throw new Error("MyMemory translation HTTP " + response.status);
+    const data = await response.json();
+    const translated = String(data?.responseData?.translatedText || "").trim();
+    if (!translated || data?.responseStatus && Number(data.responseStatus) !== 200) {
+      throw new Error("MyMemory returned no translated text");
+    }
+    return translated;
+  }
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 18000);
+  try {
+    let translated = "";
+    let firstError = null;
+    try {
+      translated = await tryGoogle(controller.signal);
+    } catch (error) {
+      firstError = error;
+      translated = await tryMyMemory(controller.signal);
+    }
+    if (!translated || translated.toLocaleLowerCase() === original.toLocaleLowerCase()) {
+      result.textContent = lang === "ml"
+        ? "ഈ സന്ദേശം തിരഞ്ഞെടുത്ത ഭാഷയിലായിരിക്കാം, അല്ലെങ്കിൽ വിവർത്തനം ലഭിച്ചില്ല."
+        : "This message may already be in the selected language, or no translation was returned.";
+      result.dataset.done = "false";
+      button.textContent = label;
+      return;
+    }
     result.textContent = "✦ " + translated;
     result.dataset.done = "true";
     button.textContent = lang === "ml" ? "മൂല സന്ദേശം" : "Show original";
-  } catch (_) {
-    result.textContent = lang === "ml" ? "പരിഭാഷ ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കാം അല്ലെങ്കിൽ Google Translate തുറക്കാം. " : "Translation unavailable. Retry or open Google Translate. ";
-    const link = document.createElement("a");
-    link.href = "https://translate.google.com/?sl=auto&tl=" + lang + "&text=" + encodeURIComponent(original) + "&op=translate";
-    link.target = "_blank";
-    link.rel = "noopener noreferrer";
-    link.textContent = "Google Translate";
-    result.appendChild(link);
+  } catch (error) {
+    console.warn("ICHU CHAT translation failed:", error?.message || error);
+    result.textContent = lang === "ml"
+      ? "ഇപ്പോൾ പരിഭാഷ ലഭ്യമല്ല. ഇന്റർനെറ്റ് പരിശോധിച്ച് വീണ്ടും ശ്രമിക്കുക."
+      : "Translation is unavailable right now. Check your internet connection and try again.";
+    result.dataset.done = "false";
     button.textContent = label;
   } finally {
     clearTimeout(timer);
