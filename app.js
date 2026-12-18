@@ -537,36 +537,47 @@ async function translateMessage(button) {
   const message = button.closest(".message");
   const content = message?.querySelector(".message-content");
   if (!content) return;
-  if (content.dataset.translated === "true") {
-    content.innerHTML = content.dataset.originalHtml || "";
-    content.dataset.translated = "false";
-    button.textContent = appLanguage === "ml" ? "പരിഭാഷ" : appLanguage === "ar" ? "ترجمة" : appLanguage === "hi" ? "अनुवाद" : appLanguage === "ur" ? "ترجمہ" : "Translate";
+  const lang = ["ml","en","ar","hi","ur"].includes(appLanguage) ? appLanguage : "en";
+  const label = (languageText[lang] || languageText.en).translate;
+  let result = message.querySelector(".ichu-translation-result");
+  if (result && result.dataset.done === "true") {
+    result.remove();
+    button.textContent = label;
     return;
   }
   const original = content.textContent.trim();
   if (!original) return;
-  const labels = {ml:"പരിഭാഷപ്പെടുത്തുന്നു…",en:"Translating…",ar:"جارٍ الترجمة…",hi:"अनुवाद हो रहा है…",ur:"ترجمہ ہو رہا ہے…"};
-  const oldLabel = button.textContent;
+  if (!result) {
+    result = document.createElement("div");
+    result.className = "ichu-translation-result";
+    content.after(result);
+  }
+  result.style.cssText = "margin-top:8px;padding-top:8px;border-top:1px solid currentColor;white-space:pre-wrap;overflow-wrap:anywhere;font-size:0.94em";
+  result.textContent = lang === "ml" ? "പരിഭാഷപ്പെടുത്തുന്നു…" : "Translating…";
   button.disabled = true;
-  button.textContent = labels[appLanguage] || labels.en;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 12000);
   try {
-    const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" +
-      encodeURIComponent(appLanguage || "ml") + "&dt=t&q=" + encodeURIComponent(original);
-    const response = await fetch(url, { method: "GET", mode: "cors", credentials: "omit" });
-    if (!response.ok) throw new Error("Translation service unavailable");
+    const url = "https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=" + lang + "&dt=t&q=" + encodeURIComponent(original);
+    const response = await fetch(url, {signal:controller.signal});
+    if (!response.ok) throw new Error("Translation unavailable");
     const data = await response.json();
-    const translated = Array.isArray(data?.[0]) ? data[0].map(part => part?.[0] || "").join("") : "";
-    if (!translated) throw new Error("No translation returned");
-    content.dataset.originalHtml = content.innerHTML;
-    content.innerHTML = '<div class="message-translation-label">✦ ' +
-      (appLanguage === "ml" ? "പരിഭാഷ" : appLanguage === "ar" ? "الترجمة" : appLanguage === "hi" ? "अनुवाद" : appLanguage === "ur" ? "ترجمہ" : "Translation") +
-      '</div><div class="message-translated-text">' + esc(translated) + '</div>';
-    content.dataset.translated = "true";
-    button.textContent = appLanguage === "ml" ? "മൂല സന്ദേശം" : appLanguage === "ar" ? "الأصل" : appLanguage === "hi" ? "मूल संदेश" : appLanguage === "ur" ? "اصل پیغام" : "Show original";
-  } catch (error) {
-    note(appLanguage === "ml" ? "ഇപ്പോൾ പരിഭാഷ ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കുക." : "Translation is temporarily unavailable. Please try again.");
-    button.textContent = oldLabel;
+    const translated = Array.isArray(data?.[0]) ? data[0].map(p => p?.[0] || "").join("") : "";
+    if (!translated) throw new Error("No translation");
+    result.textContent = "✦ " + translated;
+    result.dataset.done = "true";
+    button.textContent = lang === "ml" ? "മൂല സന്ദേശം" : "Show original";
+  } catch (_) {
+    result.textContent = lang === "ml" ? "പരിഭാഷ ലഭിച്ചില്ല. വീണ്ടും ശ്രമിക്കാം അല്ലെങ്കിൽ Google Translate തുറക്കാം. " : "Translation unavailable. Retry or open Google Translate. ";
+    const link = document.createElement("a");
+    link.href = "https://translate.google.com/?sl=auto&tl=" + lang + "&text=" + encodeURIComponent(original) + "&op=translate";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Google Translate";
+    result.appendChild(link);
+    button.textContent = label;
   } finally {
+    clearTimeout(timer);
     button.disabled = false;
   }
 }
