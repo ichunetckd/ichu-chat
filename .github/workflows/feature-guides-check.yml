@@ -1,0 +1,29 @@
+name: ICHU feature guide validation
+
+on:
+  push:
+    branches:
+      - development/super-app-foundation
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Check JavaScript syntax
+        run: |
+          node --check app.js
+          node --check feature-guides.js
+      - name: Check localization and HTML IDs
+        run: node scripts/check-i18n.mjs
