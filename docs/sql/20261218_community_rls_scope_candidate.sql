@@ -1,7 +1,13 @@
 -- ICHU CHAT Community RLS scope remediation candidate
--- REVIEW ONLY. NOT APPLIED TO SUPABASE.
+-- REVIEW ONLY. NOT APPLIED TO SUPABASE. NOT READY FOR DEPLOYMENT.
 -- Do not execute until the complete access model is reviewed and tests run with
 -- separate accounts across at least two communities.
+--
+-- IMPORTANT: This only scopes row access by community_id. It does NOT yet
+-- restrict which columns authenticated users may change in join requests or
+-- reports. Add and test field-level controls before turning this into a real
+-- migration. In particular, reporters must not self-approve reports, and
+-- reviewers must not rewrite reporter/target/content fields.
 --
 -- Goal: replace tautological alias self-comparisons with correlations to the
 -- protected row's chat_id. This file intentionally does not change grants,
