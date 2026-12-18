@@ -290,6 +290,11 @@ function visible(id, yes) {
 }
 
 /* PERSONAL LANGUAGE + MESSAGE TRANSLATION */
+Object.assign(languageText.ml, {"profileQrTitle":"എന്റെ ICHU പ്രൊഫൈൽ QR","profileQrHelp":"ഈ QR കോഡോ പ്രൊഫൈൽ ലിങ്കോ പങ്കിട്ട് ICHU CHAT-ൽ നിങ്ങളെ കണ്ടെത്താൻ മറ്റുള്ളവരെ അനുവദിക്കാം.","profileShare":"പ്രൊഫൈൽ ഷെയർ ചെയ്യുക","profileCopy":"പ്രൊഫൈൽ ലിങ്ക് പകർത്തുക","profileQrPrivacy":"ഷെയർ ചെയ്യുന്ന ലിങ്കിൽ നിങ്ങളുടെ ഫോൺ നമ്പർ ഉൾപ്പെടില്ല.","profileLinkCopied":"പ്രൊഫൈൽ ലിങ്ക് പകർത്തി.","profileCopyFailed":"ലിങ്ക് പകർത്താനായില്ല.","profileShareMessage":"എന്റെ ICHU CHAT പ്രൊഫൈൽ കാണൂ.","profileOwnLink":"ഇത് നിങ്ങളുടെ സ്വന്തം പ്രൊഫൈൽ ലിങ്കാണ്."});
+Object.assign(languageText.en, {"profileQrTitle":"My ICHU Profile QR","profileQrHelp":"Share this QR code or profile link so others can find you on ICHU CHAT.","profileShare":"Share profile","profileCopy":"Copy profile link","profileQrPrivacy":"Your phone number is not included in the shared link.","profileLinkCopied":"Profile link copied.","profileCopyFailed":"Could not copy the profile link.","profileShareMessage":"View my ICHU CHAT profile.","profileOwnLink":"This is your own profile link."});
+Object.assign(languageText.ar, {"profileQrTitle":"رمز QR لملفي في ICHU","profileQrHelp":"شارك رمز QR أو رابط الملف الشخصي ليتمكن الآخرون من العثور عليك في ICHU CHAT.","profileShare":"مشاركة الملف الشخصي","profileCopy":"نسخ رابط الملف الشخصي","profileQrPrivacy":"رقم هاتفك غير موجود في الرابط المشترك.","profileLinkCopied":"تم نسخ رابط الملف الشخصي.","profileCopyFailed":"تعذر نسخ الرابط.","profileShareMessage":"شاهد ملفي الشخصي على ICHU CHAT.","profileOwnLink":"هذا رابط ملفك الشخصي."});
+Object.assign(languageText.hi, {"profileQrTitle":"मेरा ICHU प्रोफ़ाइल QR","profileQrHelp":"यह QR कोड या प्रोफ़ाइल लिंक साझा करें ताकि दूसरे आपको ICHU CHAT पर ढूँढ सकें।","profileShare":"प्रोफ़ाइल साझा करें","profileCopy":"प्रोफ़ाइल लिंक कॉपी करें","profileQrPrivacy":"साझा लिंक में आपका फ़ोन नंबर शामिल नहीं है।","profileLinkCopied":"प्रोफ़ाइल लिंक कॉपी हो गया।","profileCopyFailed":"लिंक कॉपी नहीं हो सका।","profileShareMessage":"मेरा ICHU CHAT प्रोफ़ाइल देखें।","profileOwnLink":"यह आपका अपना प्रोफ़ाइल लिंक है।"});
+Object.assign(languageText.ur, {"profileQrTitle":"میرا ICHU پروفائل QR","profileQrHelp":"یہ QR کوڈ یا پروفائل لنک شیئر کریں تاکہ دوسرے آپ کو ICHU CHAT پر تلاش کر سکیں۔","profileShare":"پروفائل شیئر کریں","profileCopy":"پروفائل لنک کاپی کریں","profileQrPrivacy":"شیئر کیے گئے لنک میں آپ کا فون نمبر شامل نہیں ہے۔","profileLinkCopied":"پروفائل لنک کاپی ہو گیا۔","profileCopyFailed":"لنک کاپی نہیں ہو سکا۔","profileShareMessage":"میرا ICHU CHAT پروفائل دیکھیں۔","profileOwnLink":"یہ آپ کا اپنا پروفائل لنک ہے۔"});
 const languageNames = { ml:"മലയാളം", en:"English", ar:"العربية", hi:"हिन्दी", ur:"اردو" };
 const languageText = {
   ml:{languageTitle:"🌐 ഭാഷ തിരഞ്ഞെടുക്കുക",languageHelp:"ആപ്പിൽ നിങ്ങൾക്ക് ഇഷ്ടമുള്ള ഭാഷ തിരഞ്ഞെടുക്കുക.",chooseLanguage:"ആപ്പിന്റെ ഭാഷ",translationNote:"സന്ദേശം വിവർത്തനം ചെയ്യാൻ Translate അമർത്തുക. സന്ദേശം Google Translate-ലേക്ക് പോകും.",translate:"വിവർത്തനം",settings:"ക്രമീകരണങ്ങൾ",chats:"ചാറ്റുകൾ",groups:"ഗ്രൂപ്പുകൾ",status:"സ്റ്റാറ്റസ്",profile:"പ്രൊഫൈൽ",logout:"പുറത്തുകടക്കുക",message:"സന്ദേശം",welcomeTitle:"ICHU CHAT-ലേക്ക് സ്വാഗതം",authSubtitle:"നിങ്ങളുടെ സ്വന്തം ചാറ്റ് ലോകം",nameLabel:"പേര്",namePlaceholder:"നിങ്ങളുടെ പേര്",phoneLabel:"ഫോൺ നമ്പർ",phonePlaceholder:"ഫോൺ നമ്പർ",passwordLabel:"പാസ്‌വേഡ്",passwordPlaceholder:"പാസ്‌വേഡ്",login:"ലോഗിൻ",homeSubtitle:"എല്ലാവരുമായും ബന്ധം നിലനിർത്തൂ.",communityTitle:"🌍 ICHU COMMUNITY",privateChats:"സ്വകാര്യ ചാറ്റുകൾ",searchPhonePlaceholder:"ഫോൺ നമ്പർ ഉപയോഗിച്ച് തിരയുക",pickContact:"കോൺടാക്ട്",search:"തിരയുക",myGroups:"എന്റെ ഗ്രൂപ്പുകൾ",createGroup:"ഗ്രൂപ്പ് സൃഷ്ടിക്കുക",statusUpdates:"സ്റ്റാറ്റസ് അപ്‌ഡേറ്റുകൾ",addStatus:"സ്റ്റാറ്റസ് ചേർക്കുക",myProfile:"എന്റെ പ്രൊഫൈൽ",changePhoto:"ഫോട്ടോ മാറ്റുക",removePhoto:"ഫോട്ടോ നീക്കം ചെയ്യുക",photoSizeLimit:"JPG, PNG അല്ലെങ്കിൽ WebP · പരമാവധി 3 MB",uploadingPhoto:"ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യുന്നു...",photoUploaded:"പ്രൊഫൈൽ ഫോട്ടോ അപ്‌ഡേറ്റ് ചെയ്തു",photoRemoved:"പ്രൊഫൈൽ ഫോട്ടോ നീക്കം ചെയ്തു",photoUploadError:"ഫോട്ടോ അപ്‌ലോഡ് ചെയ്യാനായില്ല",settingsSubtitle:"ICHU CHAT ക്രമീകരണങ്ങൾ",addNumberTitle:"നമ്പർ ചേർക്കുക",addNumberHelp:"ICHU CHAT അക്കൗണ്ടുള്ള ഫോൺ നമ്പർ നൽകി സ്വകാര്യ ചാറ്റ് തുടങ്ങാം.",groupManagement:"ഗ്രൂപ്പ് നിയന്ത്രണം",groupManagementHelp:"പുതിയ ഗ്രൂപ്പ് സൃഷ്ടിക്കാം. നിലവിലുള്ള ഗ്രൂപ്പുകൾ താഴെ കാണാം.",removeChatsTitle:"ചാറ്റുകൾ / ഗ്രൂപ്പുകൾ നീക്കം ചെയ്യുക",createAccount:"പുതിയ അക്കൗണ്ട് സൃഷ്ടിക്കുക",memberPhonePlaceholder:"അംഗത്തിന്റെ ഫോൺ നമ്പർ",communitySub:"ICHUNETCKD-യുടെ പ്രത്യേക വേദി",communityKicker:"ICHU CHAT-ന്റെ പ്രത്യേക സൗകര്യം",communityHero:"ഒരുമിച്ച് സംസാരിക്കാം",communityDesc:"ആശയങ്ങൾ പങ്കുവെക്കാനും പൊതുവായ വിഷയങ്ങൾ ചർച്ച ചെയ്യാനുമുള്ള പ്രത്യേക വേദി.",communityDiscussions:"പൊതുചർച്ചകൾ",communityDiscussionsHelp:"എല്ലാവർക്കും ഉപകാരപ്പെടുന്ന വിഷയങ്ങൾ പങ്കുവെക്കാം.",announcements:"പൊതുവായ അറിയിപ്പുകൾ",announcementsHelp:"പ്രധാനപ്പെട്ട വിവരങ്ങളും അറിയിപ്പുകളും പങ്കിടാം.",memberIdeas:"അംഗങ്ങളുടെ ആശയങ്ങൾ",memberIdeasHelp:"മറ്റുള്ളവരുമായി ആശയങ്ങൾ കൈമാറാം.",communityChoice:"ചേരണോ വേണ്ടയോ എന്നത് നിങ്ങളുടെ ഇഷ്ടം",communityChoiceHelp:"ചേരാത്തവർക്കും സ്വകാര്യ ചാറ്റുകളും ഗ്രൂപ്പുകളും ഉപയോഗിക്കാം.",joinCommunity:"ICHU COMMUNITY-യിൽ ചേരുക →",backToChats:"ഇപ്പോൾ വേണ്ട · ചാറ്റുകളിലേക്ക് മടങ്ങുക",communityInfo:"ICHU COMMUNITY · പൊതുചർച്ചാ വേദി",privateChatInfo:"ICHU CHAT · സ്വകാര്യ ചാറ്റ്",checking:"സ്ഥിതി പരിശോധിക്കുന്നു...",openCommunity:"ICHU COMMUNITY തുറക്കുക →",noPrivate:"സ്വകാര്യ ചാറ്റുകളില്ല",noGroups:"ഗ്രൂപ്പുകളില്ല",noStatuses:"പുതിയ സ്റ്റാറ്റസ് ഇല്ല",enterPhone:"ഫോൺ നമ്പർ നൽകുക",memberNotFound:"അംഗത്തെ കണ്ടെത്താനായില്ല",ownNumber:"ഇത് നിങ്ങളുടെ സ്വന്തം നമ്പറാണ്",groupNamePrompt:"ഗ്രൂപ്പിന്റെ പേര് നൽകുക",groupNumbersPrompt:"അംഗങ്ങളുടെ ഫോൺ നമ്പറുകൾ കോമ ഉപയോഗിച്ച് വേർതിരിച്ച് നൽകുക",groupOnly:"ഈ സൗകര്യം ഗ്രൂപ്പ് ചാറ്റുകളിൽ മാത്രമാണ്",loadingMembers:"അംഗങ്ങളെ ലോഡ് ചെയ്യുന്നു...",noMembers:"അംഗങ്ങളില്ല.",namesUnavailable:"പേരുകൾ ലഭിച്ചില്ല",you:"നിങ്ങൾ",phone:"ഫോൺ",username:"യൂസർനെയിം",addStatusPrompt:"നിങ്ങളുടെ സ്റ്റാറ്റസ് എഴുതുക",statusAdded:"സ്റ്റാറ്റസ് ചേർത്തു",loading:"ലോഡ് ചെയ്യുന്നു...",noChatsGroups:"ചാറ്റുകളോ ഗ്രൂപ്പുകളോ ഇല്ല.",remove:"നീക്കം ചെയ്യുക",group:"ഗ്രൂപ്പ്",privateChat:"സ്വകാര്യ ചാറ്റ്",removeConfirm:"ഈ ചാറ്റ് നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് നീക്കം ചെയ്യണോ?",removedFromList:"നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് നീക്കി",leaveConfirm:"ICHU COMMUNITY-യിൽ നിന്ന് പുറത്തുകടക്കണോ? പിന്നീട് വീണ്ടും ചേരാം.",leftCommunity:"ICHU COMMUNITY-യിൽ നിന്ന് പുറത്തുകടന്നു.",createAccountPrompt:"പേര് നൽകി വീണ്ടും Create Account അമർത്തുക",passwordHint:"പേരും ശരിയായ ഫോൺ നമ്പറും കുറഞ്ഞത് 6 അക്ഷരമുള്ള പാസ്‌വേഡും നൽകുക",phonePassword:"ഫോൺ നമ്പറും പാസ്‌വേഡും നൽകുക",validPhone:"ശരിയായ ഫോൺ നമ്പർ നൽകുക",createAccount:"പുതിയ അക്കൗണ്ട് സൃഷ്ടിക്കുക",translate:"വിവർത്തനം",mute:"അറിയിപ്പുകൾ നിശ്ശബ്ദമാക്കുക",unmute:"അറിയിപ്പുകൾ വീണ്ടും ഓണാക്കുക",muted:"ഈ ചാറ്റിന്റെ അറിയിപ്പുകൾ ഈ ഉപകരണത്തിൽ നിശ്ശബ്ദമാക്കി",unmuted:"ഈ ചാറ്റിന്റെ അറിയിപ്പുകൾ വീണ്ടും ഓണാക്കി",statusChecking:"സ്ഥിതി പരിശോധിക്കുന്നു...",communityCardHelp:"പ്രത്യേക പൊതുചർച്ചാ വേദി · അറിയാൻ ഇവിടെ അമർത്തുക →",chatInfoMenu:"ℹ️ ചാറ്റ് വിവരം",muteMenu:"🔕 അറിയിപ്പുകൾ നിശ്ശബ്ദമാക്കുക",exitChatMenu:"↩️ ചാറ്റിൽ നിന്ന് പുറത്തുകടക്കുക",groupMembers:"ഗ്രൂപ്പ് അംഗങ്ങൾ",close:"അടയ്ക്കുക",add:"ചേർക്കുക",leaveGroup:"ഗ്രൂപ്പ് വിടുക",removeChatsHelp:"Remove അമർത്തിയാൽ നിങ്ങളുടെ ലിസ്റ്റിൽ നിന്ന് മാത്രം മാറും. മറ്റുള്ളവരുടെ സന്ദേശങ്ങൾ ഡിലീറ്റ് ചെയ്യില്ല.",versionRights:"പതിപ്പ് 1.0.12 · © 2026 ICHUNETCKD. എല്ലാ അവകാശങ്ങളും സംരക്ഷിതം.",reactionAdded:"റിയാക്ഷൻ ചേർത്തു",hello:"ഹലോ",listUnavailable:"ലിസ്റ്റ് ലഭിച്ചില്ല",publicCommunity:"പൊതുസമൂഹം",groupChat:"ഗ്രൂപ്പ് ചാറ്റ്",privateChatSubtitle:"സ്വകാര്യ ചാറ്റ്",member:"അംഗം",memberName:"ICHU CHAT അംഗം"},
@@ -1034,6 +1039,23 @@ window.ichuHandleNativeShare = payload => {
   }
 };
 
+
+async function openSharedProfileFromUrl() {
+  if (!me || typeof window === "undefined") return;
+  const params = new URLSearchParams(window.location.search);
+  const profileId = params.get("ichu_profile");
+  if (!profileId || !/^[0-9a-f-]{36}$/i.test(profileId)) return;
+  params.delete("ichu_profile");
+  const query = params.toString();
+  const cleanUrl = window.location.pathname + (query ? "?" + query : "") + window.location.hash;
+  window.history.replaceState({}, "", cleanUrl);
+  if (profileId === me.id) {
+    note(t("profileOwnLink"));
+    return;
+  }
+  await openMemberProfile(profileId);
+}
+
 async function showApp() {
   visible("authScreen", !me);
   visible("installAppCard", !me);
@@ -1062,6 +1084,7 @@ async function showApp() {
       await openIncomingSharePicker(payload);
     }
     if (pendingNativeNotification) await processNativeNotification();
+    await openSharedProfileFromUrl();
   }
 }
 
@@ -2866,7 +2889,8 @@ async function openMemberProfile(profileId) {
     <div class="member-profile-details">
       <div><small>യൂസർനെയിം</small><b>${esc(data.username || "ലഭ്യമല്ല")}</b></div>
       <div><small>അംഗമായ തീയതി</small><b>${esc(joined)}</b></div>
-    </div>`;
+    </div>
+    <button type="button" class="primary-btn member-profile-chat-btn" data-member-profile-chat="${esc(data.id)}" data-member-profile-name="${esc(name)}" data-member-profile-username="${esc(data.username || "")}">${esc(t("connectChat"))}</button>`;
 }
 
 function updateActiveChatPresence() {
@@ -3663,7 +3687,54 @@ async function loadProfile() {
       <button id="removePhotoBtn" type="button" class="secondary-btn" data-profile-remove-photo data-i18n="removePhoto" ${data?.avatar_url ? "" : "disabled"}>🗑️ ${esc(t("removePhoto"))}</button>
       <small data-i18n="photoSizeLimit">${esc(t("photoSizeLimit"))}</small>
     </div>
+    <section class="ichu-profile-share">
+      <h4 data-i18n="profileQrTitle">My ICHU Profile QR</h4>
+      <p data-i18n="profileQrHelp">Share this QR or profile link so people can find you on ICHU CHAT.</p>
+      <img class="ichu-profile-qr" src="https://api.qrserver.com/v1/create-qr-code/?size=220x220&margin=10&data=${encodeURIComponent("https://ichunetckd.github.io/ichu-chat/?ichu_profile=" + me.id)}" alt="ICHU CHAT profile QR code" loading="lazy">
+      <div class="ichu-profile-share-actions">
+        <button id="profileShareBtn" type="button" class="primary-btn" data-i18n="profileShare">Share profile</button>
+        <button id="profileCopyBtn" type="button" class="secondary-btn" data-i18n="profileCopy">Copy profile link</button>
+      </div>
+      <small data-i18n="profileQrPrivacy">Your phone number is not included in the shared link.</small>
+    </section>
   `;
+}
+
+
+const ICHU_PROFILE_BASE_URL = "https://ichunetckd.github.io/ichu-chat/";
+function getMyProfileLink() {
+  return ICHU_PROFILE_BASE_URL + "?ichu_profile=" + encodeURIComponent(me.id);
+}
+async function copyMyProfileLink() {
+  if (!me) return;
+  const link = getMyProfileLink();
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(link);
+    else {
+      const field = document.createElement("textarea");
+      field.value = link;
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      if (!copied) throw new Error("Copy unavailable");
+    }
+    note(t("profileLinkCopied"));
+  } catch (error) {
+    note(t("profileCopyFailed"));
+  }
+}
+async function shareMyProfile() {
+  if (!me) return;
+  const link = getMyProfileLink();
+  try {
+    if (navigator.share) await navigator.share({title:"ICHU CHAT profile", text:t("profileShareMessage"), url:link});
+    else await copyMyProfileLink();
+  } catch (error) {
+    if (error?.name !== "AbortError") await copyMyProfileLink();
+  }
 }
 
 let profileCropImage = null;
@@ -4797,6 +4868,13 @@ $("ichuMeetShareBtn")?.addEventListener("click",shareIchuMeetingInvite);
 $("ichuMeetRoomInput")?.addEventListener("keydown",event=>{if(event.key==="Enter"){event.preventDefault();joinIchuMeetingFromInput();}});
 
 
+$("memberProfileContent")?.addEventListener("click", async event => {
+  const button = event.target?.closest?.("[data-member-profile-chat]");
+  if (!button || !me) return;
+  const member = {id:button.dataset.memberProfileChat,full_name:button.dataset.memberProfileName,username:button.dataset.memberProfileUsername};
+  visible("memberProfileModal", false);
+  await openMemberPrivateChat(member);
+});
 $("closeMemberProfileBtn")?.addEventListener("click", () => visible("memberProfileModal", false));
 $("memberProfileModal")?.addEventListener("click", event => {
   if (event.target?.id === "memberProfileModal") visible("memberProfileModal", false);
@@ -4821,6 +4899,10 @@ $("registerBtn")?.addEventListener("click", register);
 $("cancelRegisterBtn")?.addEventListener("click", cancelRegistration);
 $("logoutBtn")?.addEventListener("click", logout);
 $("profilePhotoInput")?.addEventListener("change", e => openProfileCropper(e.target.files?.[0]));
+$("profileInfo")?.addEventListener("click", event => {
+  if (event.target?.closest?.("#profileShareBtn")) shareMyProfile();
+  if (event.target?.closest?.("#profileCopyBtn")) copyMyProfileLink();
+});
 initProfileCropper();
 $("chatHeaderAvatar")?.addEventListener("click", () => {
   const url = $("chatHeaderAvatar")?.dataset.viewPhoto;
