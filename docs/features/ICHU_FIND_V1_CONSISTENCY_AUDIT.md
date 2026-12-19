@@ -41,7 +41,7 @@ All values above remain recommendations in `ICHU_FIND_V1_PRODUCT_DECISIONS_PROPO
 
 ## Verification status
 
-This is a documentation comparison only. It is not a penetration test, SQL validation, or runtime test. The GitHub workflow query for the current PR head returned no workflow run, so there is no new CI result to report. Earlier successful runs apply only to their recorded commits.
+This is a documentation comparison only. It is not a penetration test, SQL validation, or runtime test. GitHub Actions workflow `ICHU feature guide validation` run #72 (run ID `50464597910`) completed with conclusion `success` for the current PR head commit `2a6cc70fb2c306502878efd241872b32e91e3d0d` (queried 2026-12-19). This confirms that workflow's automated checks only; it does not validate Supabase RLS/SQL, runtime behavior, moderation, or Android/PWA flows.
 
 ## Current implementation status
 
