@@ -186,15 +186,39 @@ async function loadChatHeaderAvatar(chatId, type) {
 
 
 
+// Use each viewer's device time zone. Database timestamps remain UTC/timestamptz.
+function ichuTimeZone() {
+  try { return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined; }
+  catch (_) { return undefined; }
+}
+
+function ichuFormatDate(value, options = {}, locale) {
+  if (!value) return "";
+  const date = value instanceof Date ? value : new Date(value);
+  if (Number.isNaN(date.getTime())) return "";
+  try {
+    return new Intl.DateTimeFormat(locale || undefined, {
+      ...options,
+      timeZone: ichuTimeZone()
+    }).format(date);
+  } catch (_) {
+    return date.toLocaleString(locale || undefined, options);
+  }
+}
+
 function formatChatTime(value) {
   if (!value) return "";
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return "";
   const today = new Date();
-  const sameDay = date.toDateString() === today.toDateString();
+  const zone = ichuTimeZone();
+  const dayKey = d => new Intl.DateTimeFormat("en-CA", {
+    year: "numeric", month: "2-digit", day: "2-digit", timeZone: zone
+  }).format(d);
+  const sameDay = dayKey(date) === dayKey(today);
   return sameDay
-    ? date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
-    : date.toLocaleDateString([], { day: "2-digit", month: "short" });
+    ? ichuFormatDate(date, { hour: "2-digit", minute: "2-digit" })
+    : ichuFormatDate(date, { day: "2-digit", month: "short" });
 }
 
 function formatLastSeen(value) {
@@ -210,7 +234,7 @@ function formatLastSeen(value) {
     const n = Math.floor(seconds / 3600);
     return appLanguage === "ml" ? n + " മണിക്കൂർ മുമ്പ് കണ്ടു" : "Last seen " + n + " hr ago";
   }
-  return (appLanguage === "ml" ? "അവസാനം കണ്ടത് " : "Last seen ") + new Date(value).toLocaleString();
+  return (appLanguage === "ml" ? "അവസാനം കണ്ടത് " : "Last seen ") + ichuFormatDate(value, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
 }
 
 async function updateLastSeen() {
@@ -2034,7 +2058,7 @@ async function loadMessages() {
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
       <div class="message-body">
         <div class="message-bubble">
-          <small class="message-meta">${esc(name)} · ${new Date(m.created_at).toLocaleTimeString()} ${m.edited_at ? "· edited" : ""} ${readState}</small>
+          <small class="message-meta">${esc(name)} · ${ichuFormatDate(m.created_at, { hour: "2-digit", minute: "2-digit" })} ${m.edited_at ? "· edited" : ""} ${readState}</small>
           ${contextMarkup}
           <div class="message-content">${body}</div>
           ${translationControl}
@@ -2880,7 +2904,7 @@ async function openMemberProfile(profileId) {
     return;
   }
   const name = data.full_name || data.username || t("memberName");
-  const joined = data.created_at ? new Date(data.created_at).toLocaleDateString() : "—";
+  const joined = data.created_at ? ichuFormatDate(data.created_at, { year: "numeric", month: "short", day: "2-digit" }) : "—";
   const avatar = avatarMarkup(data.avatar_url, name, "member-profile-avatar");
   content.innerHTML = `
     <div class="member-profile-identity">${avatar}
@@ -3584,7 +3608,7 @@ async function loadStatuses() {
       <span class="status-avatar-ring">${avatarMarkup(person?.avatar_url, name)}</span>
       <span class="status-copy"><b>${esc(name)} ${status.user_id === me.id ? `<small>· ${esc(t("yourStatus"))}</small>` : ""}</b>
       ${preview}
-      <small>${new Date(status.created_at).toLocaleString()}</small></span>
+      <small>${ichuFormatDate(status.created_at, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" })}</small></span>
     </button>`;
   }));
   $("statusList").innerHTML = rendered.join("") || `<div class="status-empty"><div>◉</div><b>${esc(t("noStatusNow"))}</b><span>${esc(t("startStatusHint"))}</span></div>`;
@@ -3620,7 +3644,7 @@ async function openStatusViewer(statusId) {
   const viewer = $("statusViewerContent");
   if (!viewer) return;
   const isMine = status.user_id === me.id;
-  const time = new Date(status.created_at).toLocaleString();
+  const time = ichuFormatDate(status.created_at, { year: "numeric", month: "short", day: "2-digit", hour: "2-digit", minute: "2-digit" });
   let content = "";
   if (status.status_type === "image" && status.mediaUrl) {
     content = `<img class="status-view-media" src="${esc(status.mediaUrl)}" alt="Status photo">`;
@@ -4490,7 +4514,7 @@ async function loadCallHistory() {
     meta.textContent = (outgoing ? "↗ " : "↙ ") + direction + " · " + (row.call_type === "video" ? callHistoryText("video") : callHistoryText("voice")) + " · " + state;
     const date = document.createElement("small");
     const stamp = new Date(row.started_at);
-    date.textContent = isNaN(stamp.getTime()) ? "" : stamp.toLocaleString(dateLocale, {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+    date.textContent = isNaN(stamp.getTime()) ? "" : ichuFormatDate(stamp, {day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"}, dateLocale);
     if (row.duration_seconds > 0) date.textContent += " · " + callHistoryText("duration") + ": " + formatCallDuration(row.duration_seconds);
     details.append(name, meta, date);
     item.append(icon, details);
