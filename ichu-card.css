@@ -1,0 +1,22 @@
+.ichu-card-modal{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:16px;background:#071b19b8;overflow-y:auto}
+.ichu-card-modal.hidden{display:none!important}
+.ichu-card-panel{position:relative;width:min(100%,460px);max-height:92vh;overflow-y:auto;padding:24px 20px 20px;border-radius:20px;background:#fff;box-shadow:0 18px 60px #0004}
+.ichu-card-panel .share-site-close{position:absolute;top:10px;right:12px}
+.ichu-card-eyebrow{color:#8a6b25;font-size:10px;font-weight:800;letter-spacing:1.2px}
+.ichu-card-panel h2{margin:7px 0;color:#075e54;font-size:25px}
+.ichu-card-intro{margin-bottom:16px;color:#667781;font-size:13px;line-height:1.5}
+.ichu-card-panel label{display:block;margin:12px 0 6px;color:#53645d;font-size:12px;font-weight:700}
+.ichu-card-panel input,.ichu-card-panel textarea{width:100%;border:1px solid #d9e3df;border-radius:10px;padding:11px 12px;background:#f8faf9;color:#172b26;font:inherit}
+.ichu-card-panel textarea{resize:vertical}
+.ichu-card-preview{margin:18px 0 12px;padding:20px;border:1px solid #d8e8df;border-radius:16px;background:linear-gradient(145deg,#075e54,#093b36);color:#fff;text-align:center;overflow-wrap:anywhere}
+.ichu-card-mark{display:grid;place-items:center;width:42px;height:42px;margin:0 auto 10px;border-radius:13px;background:#ffffff20;font-size:25px;font-weight:800}
+.ichu-card-preview b,.ichu-card-preview small{display:block}
+.ichu-card-preview b{font-size:19px}
+.ichu-card-preview small{margin-top:6px;color:#d7eee6;font-size:11px}
+.ichu-card-preview p{margin-top:9px;color:#fff;font-size:13px}
+.ichu-card-preview .ichu-card-brand{margin-top:17px;padding-top:10px;border-top:1px solid #ffffff35;letter-spacing:.5px}
+.ichu-card-privacy{color:#667781;font-size:11px;line-height:1.55}
+.ichu-card-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}
+.ichu-card-actions button{margin:0;min-width:0}
+#ichuCardStatus{display:block;min-height:18px;margin-top:10px;color:#075e54;font-size:12px}
+@media(max-width:380px){.ichu-card-actions{grid-template-columns:1fr}}

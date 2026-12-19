@@ -14,6 +14,8 @@
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
   <link rel="stylesheet" href="style.css?v=20261218-ichu-profileqr1">
+  <link rel="stylesheet" href="feature-guides.css?v=1">
+  <link rel="stylesheet" href="ichu-card.css?v=1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 
@@ -89,6 +91,11 @@
         </nav>
 
         <div id="chatsTab" class="tab-content">
+          <button id="ichuCardOpenBtn" class="ichu-meet-launch-card ichu-card-launch" type="button">
+            <span class="ichu-meet-launch-icon" aria-hidden="true">🪪</span>
+            <span class="ichu-meet-launch-copy"><strong>ICHU CARD</strong><small>നിങ്ങളുടെ ഡിജിറ്റൽ പരിചയ കാർഡ് · Share your profile</small></span>
+            <span class="ichu-meet-launch-arrow" aria-hidden="true">→</span>
+          </button>
           <button id="ichuMeetOpenBtn" class="ichu-meet-launch-card" type="button">
             <span class="ichu-meet-launch-icon" aria-hidden="true">▣</span>
             <span class="ichu-meet-launch-copy"><strong>ICHU MEET</strong><small>Video meetings · Create or join a meeting</small></span>
@@ -565,6 +572,25 @@
   </div>
   <div id="toast" class="toast"></div>
 
+  <section id="ichuCardModal" class="ichu-card-modal hidden" role="dialog" aria-modal="true" aria-labelledby="ichuCardTitle">
+    <div class="ichu-card-panel">
+      <button id="ichuCardCloseBtn" class="share-site-close" type="button" aria-label="Close">×</button>
+      <p class="ichu-card-eyebrow">ICHUNETCKD · DIGITAL IDENTITY</p>
+      <h2 id="ichuCardTitle">ICHU CARD</h2>
+      <p class="ichu-card-intro">നിങ്ങളുടെ ഡിജിറ്റൽ പരിചയ കാർഡ് തയ്യാറാക്കി പങ്കുവെക്കാം.</p>
+      <label for="ichuCardName">പേര്</label><input id="ichuCardName" maxlength="80" autocomplete="name" placeholder="നിങ്ങളുടെ പേര്">
+      <label for="ichuCardPhone">ഫോൺ നമ്പർ (ഐച്ഛികം)</label><input id="ichuCardPhone" type="tel" maxlength="20" autocomplete="tel" placeholder="ഫോൺ നമ്പർ">
+      <label for="ichuCardAbout">ചെറിയ പരിചയം (ഐച്ഛികം)</label><textarea id="ichuCardAbout" maxlength="180" rows="3" placeholder="നിങ്ങളെക്കുറിച്ച് കുറച്ച് എഴുതാം"></textarea>
+      <div class="ichu-card-preview" id="ichuCardPreview">
+        <span class="ichu-card-mark">I</span><b id="ichuCardPreviewName">ICHU CHAT അംഗം</b>
+        <small id="ichuCardPreviewPhone"></small><p id="ichuCardPreviewAbout">Connect Beyond Limits</p>
+        <small class="ichu-card-brand">A Product of ICHUNETCKD</small>
+      </div>
+      <p class="ichu-card-privacy">ഈ കാർഡ് ഈ ഫോണിൽ മാത്രം സേവ് ചെയ്യും. പങ്കിടുമ്പോൾ നിങ്ങൾ തിരഞ്ഞെടുത്ത വിവരങ്ങൾ മാത്രമേ അയയ്ക്കൂ. ഫോൺ നമ്പർ നൽകുന്നത് നിർബന്ധമല്ല.</p>
+      <div class="ichu-card-actions"><button id="ichuCardSaveBtn" class="secondary-btn" type="button">ഈ ഫോണിൽ സേവ് ചെയ്യുക</button><button id="ichuCardShareBtn" class="primary-btn" type="button">പങ്കുവെക്കുക</button></div>
+      <small id="ichuCardStatus" role="status" aria-live="polite"></small>
+    </div>
+  </section>
   <section id="shareSiteModal" class="share-site-modal hidden" role="dialog" aria-modal="true" aria-labelledby="shareSiteTitle">
     <div class="share-site-card">
       <button id="closeShareSiteBtn" class="share-site-close" type="button" aria-label="Close">×</button>
@@ -585,7 +611,9 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261218-ichu-profileqr1"></script>
+<script defer src="feature-guides.js?v=2"></script>
+<script defer src="ichu-card.js?v=1"></script>
+<script defer src="app.js?v=20261218-guide1"></script>
 
 
 </body>
