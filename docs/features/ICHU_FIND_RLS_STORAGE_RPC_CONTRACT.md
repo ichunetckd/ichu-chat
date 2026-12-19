@@ -195,3 +195,32 @@ function. A new isolated endpoint must be separately reviewed and approved.
 
 Until an isolated test environment and all release gates are available, keep
 this feature as documentation only. No production changes are authorized.
+
+
+## Canonical v1 alignment (supersedes conflicting earlier wording)
+
+The canonical objects are `public.find_listings`, `public.find_contact_requests`,
+`public.find_listing_reports`, `private.ichu_find_moderators`, and
+`private.ichu_find_moderation_audit`.
+
+Stored states are fixed: listings `pending/published/resolved/closed/removed`;
+contact requests `pending/accepted/declined/cancelled/closed`; reports
+`open/reviewing/actioned/dismissed`. “Needs changes” is a presentation label
+for a pending listing with a safe owner-visible `owner_review_note`; “Rejected”
+maps to removed with a safe owner-facing note. Contact expiry is computed from
+server-managed `expires_at`, not a stored expired state.
+
+The listing record includes optional `event_date date` and nullable
+`owner_review_note text`; contact requests include server-managed
+`expires_at timestamptz`. Browse is signed-in-only; “public” means visible to
+authenticated ICHU members only. Community moderators never inherit FIND
+permissions; only the dedicated private registry grants FIND moderator access.
+
+The proposed write-operation inventory is: `create_listing`,
+`update_own_listing`, `create_contact_request`,
+`transition_contact_request`, `create_listing_report`,
+`moderator_review_listing`, `moderator_review_report`, and
+`admin_manage_moderator`. Read operations remain RLS-protected queries or
+narrowly scoped read endpoints, not implied RPCs. Media upload is deferred
+unless safe processing and EXIF removal are verified within the free-only
+constraint. No production changes are authorized.
