@@ -90,18 +90,29 @@ Security principles:
 -- Moderator registry and audit are proposals only. The schema must not be
 -- exposed to anon/authenticated clients; no direct client grants or policies.
 --
--- CREATE SCHEMA ichu_find_private;
--- CREATE TABLE ichu_find_private.moderators (
+-- Canonical moderator objects: private.ichu_find_moderators and
+-- private.ichu_find_moderation_audit (see MODERATOR_AUTHORITY.md).
+-- Do not expose schema "private" through the Supabase Data API.
+--
+-- CREATE SCHEMA IF NOT EXISTS private;
+-- CREATE TABLE private.ichu_find_moderators (
 --   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
+--   role text NOT NULL CHECK (role IN ('moderator', 'admin')),
 --   active boolean NOT NULL DEFAULT true,
---   appointed_at timestamptz NOT NULL DEFAULT now(),
---   appointed_by uuid REFERENCES auth.users(id)
+--   created_at timestamptz NOT NULL DEFAULT now(),
+--   created_by uuid REFERENCES auth.users(id),
+--   revoked_at timestamptz,
+--   revoked_by uuid REFERENCES auth.users(id),
+--   reason text
 -- );
--- CREATE TABLE ichu_find_private.moderation_audit (
---   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+-- CREATE TABLE private.ichu_find_moderation_audit (
+--   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 --   actor_id uuid NOT NULL REFERENCES auth.users(id),
---   listing_id uuid REFERENCES public.find_listings(id) ON DELETE SET NULL,
---   action text NOT NULL,
+--   action text NOT NULL CHECK (action IN
+--     ('approve', 'reject', 'hide', 'restore', 'resolve_report',
+--      'appoint_moderator', 'revoke_moderator')),
+--   target_type text NOT NULL CHECK (target_type IN ('listing', 'report', 'moderator')),
+--   target_id uuid NOT NULL,
 --   reason text NOT NULL CHECK (char_length(btrim(reason)) BETWEEN 3 AND 500),
 --   created_at timestamptz NOT NULL DEFAULT now()
 -- );
@@ -130,7 +141,7 @@ Security principles:
 --   INSERT: reporter_id=auth.uid(); reject reports on own listing.
 --   UPDATE/DELETE: no client access; moderation is audited server-side.
 --
--- ichu_find_private:
+-- private.ichu_find_moderators / private.ichu_find_moderation_audit:
 --   No anon/authenticated usage or table grants. Server-side functions verify
 --   active moderator status, validate allowed actions and append audit records
 --   atomically. Never trust a client-supplied role or UUID.
@@ -154,3 +165,8 @@ Security principles:
 -- - Final category allowlist and trusted write/moderation endpoint.
 -- - Retention/deletion rules and appeal workflow.
 -- - Isolated test environment, storage policies, grants, rate limits and audit.
+
+-- REPORT MODERATION ACCESS
+-- Ordinary clients read only their own reports. Moderator report queues are
+-- fetched only by a protected server-side endpoint after checking the active
+-- moderator registry; do not add a broad client SELECT policy for moderators.
