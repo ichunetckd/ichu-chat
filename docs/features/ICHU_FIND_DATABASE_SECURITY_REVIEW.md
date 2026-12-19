@@ -166,3 +166,31 @@ reporter identity to listing owners and must audit moderation actions.
 - No secrets or service-role keys in client code.
 - CI, Android Chrome, installed PWA, and existing-chat regression checks pass.
 - Production migration is proposed separately for explicit review; this document alone does not authorize deployment.
+
+
+## Canonical v1 contract override
+
+This section supersedes any conflicting earlier wording. Canonical objects:
+`public.find_listings`, `public.find_contact_requests`,
+`public.find_listing_reports`, `private.ichu_find_moderators`, and
+`private.ichu_find_moderation_audit`.
+
+Listing fields include optional `event_date date` and nullable safe
+owner-visible `owner_review_note text`. Contact requests include server-managed
+`expires_at timestamptz`. Stored states are listing
+`pending/published/resolved/closed/removed`, contact
+`pending/accepted/declined/cancelled/closed`, report
+`open/reviewing/actioned/dismissed`. “Needs changes” is a presentation label
+for pending plus review note; “Rejected” maps to removed plus a safe note.
+Contact expiry is computed from expires_at, not stored as an expired state.
+
+Browse is authenticated-member-only. “Public” means visible to signed-in
+ICHU members, not anonymous visitors. Community moderators have no ICHU FIND
+authority; only the dedicated private registry grants it.
+
+Canonical write operations: create_listing, update_own_listing,
+create_contact_request, transition_contact_request, create_listing_report,
+moderator_review_listing, moderator_review_report, admin_manage_moderator.
+Reads are RLS-protected queries or narrowly scoped read endpoints. Photo
+upload is deferred unless secure processing and EXIF removal are verified
+within the free-only constraint. This remains documentation only.
