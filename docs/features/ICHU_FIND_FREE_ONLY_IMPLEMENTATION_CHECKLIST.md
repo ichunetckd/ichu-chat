@@ -101,3 +101,12 @@ A production release requires all of the following:
 ## 7. Current status
 
 At the time this checklist was added, ICHU FIND remains documentation-only on the development branch. No production database objects, Storage buckets, policies, RPCs, Edge Functions, or UI have been created or deployed. A paid Supabase branch was not created; the free-only constraint means backend implementation must wait until an isolated no-cost test path is verified.
+
+
+## 8. Latest automated validation record
+
+- Current PR head at validation: `2a6cc70fb2c306502878efd241872b32e91e3d0d`.
+- GitHub Actions workflow: `ICHU feature guide validation`.
+- Run: #72 (`50464597910`), completed with `success` on 2026-12-19.
+- This is limited to the workflow's automated checks. It is not evidence of a live backend, SQL/RLS security, end-to-end feature behavior, or Android/PWA manual testing.
+- Recheck CI after any subsequent commit; a successful earlier run does not validate later changes.
