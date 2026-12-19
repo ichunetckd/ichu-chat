@@ -1,130 +1,156 @@
 /*
 ICHU FIND — DATABASE SCHEMA / RLS REVIEW DRAFT
 STATUS: REVIEW ONLY. DO NOT RUN OR DEPLOY.
-Target: Supabase PostgreSQL. This file is documentation for human review,
-not a migration. No production database changes have been made.
+This is illustrative documentation, not a migration. No database objects have
+been created and no SQL in this file has been executed.
+
+SOURCE OF TRUTH:
+docs/features/ICHU_FIND_DATABASE_SECURITY_REVIEW.md
+This draft intentionally uses the same table names, columns and status values
+as that review. Any future change must update both documents together.
 
 Security principles:
-- Public listings expose only broad area text supplied by the owner; never GPS,
-  exact street address, phone number, or private contact details.
+- Public listings expose only optional broad locality text; never GPS, exact
+  street address, phone number, email address or private contact details.
 - Contact requests and reports are private to their participants.
-- Moderators are held in a separate private registry; do not reuse
-  community_moderators or profile metadata.
-- No client-controlled role flags. Moderator operations require separately
-  reviewed server-side authorization and audit functions.
-- All user-facing text/media must pass validation and moderation before publish.
-- Storage bucket/policies, grants, indexes, retention, rate limits and RPCs
-  require separate review before implementation.
-
-Preconditions to verify before any future migration:
-1. Confirm schema/table names do not collide with existing objects.
-2. Confirm auth.uid() and RLS behavior under anon/authenticated/service roles.
-3. Decide whether public listing reads should be anonymous or signed-in only.
-4. Add strict size/type limits and abuse rate limits at the API boundary.
-5. Test every policy with at least two ordinary users, an anon user,
-   a listing owner, a reporter, and an authorized moderator.
-6. Never run this draft directly in production.
+- Moderator authority lives in a dedicated private schema, not profile metadata
+  or chat-scoped community_moderators.
+- Clients cannot set moderation state, reviewer identity or audit records.
+- No production migration, grants, bucket, policy, trigger, RPC or Edge Function
+  is authorized by this draft.
 */
 
--- Illustrative schema only; do not execute.
--- CREATE SCHEMA IF NOT EXISTS ichu_find_private;
-
--- Publicly visible listing fields only. Keep contact information out of this table.
--- CREATE TABLE public.ichu_find_listings (
+-- Illustrative only. Do not uncomment/run without isolated-project review.
+--
+-- CREATE TABLE public.find_listings (
 --   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
 --   owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
 --   listing_type text NOT NULL CHECK (listing_type IN ('lost', 'found')),
---   title text NOT NULL CHECK (char_length(title) BETWEEN 3 AND 100),
---   description text NOT NULL CHECK (char_length(description) BETWEEN 5 AND 2000),
---   category text NOT NULL CHECK (char_length(category) BETWEEN 2 AND 60),
---   broad_area text NOT NULL CHECK (char_length(broad_area) BETWEEN 2 AND 100),
---   country_code text CHECK (country_code IS NULL OR country_code ~ '^[A-Z]{2}$'),
---   language_code text,
+--   category text NOT NULL,
+--   title text NOT NULL CHECK (char_length(btrim(title)) BETWEEN 1 AND 100),
+--   description text NOT NULL CHECK (char_length(btrim(description)) BETWEEN 1 AND 1500),
+--   area_label text CHECK (area_label IS NULL OR char_length(btrim(area_label)) <= 80),
+--   media_path text,
 --   status text NOT NULL DEFAULT 'pending'
---     CHECK (status IN ('pending', 'published', 'resolved', 'rejected', 'removed')),
+--     CHECK (status IN ('pending', 'published', 'resolved', 'closed', 'removed')),
+--   expires_at timestamptz NOT NULL,
 --   created_at timestamptz NOT NULL DEFAULT now(),
 --   updated_at timestamptz NOT NULL DEFAULT now(),
---   expires_at timestamptz NOT NULL DEFAULT (now() + interval '30 days')
+--   reviewed_at timestamptz,
+--   reviewed_by uuid REFERENCES auth.users(id),
+--   CHECK (expires_at > created_at)
 -- );
+--
+-- CREATE INDEX find_listings_public_browse_idx
+--   ON public.find_listings (status, expires_at, created_at DESC);
+-- CREATE INDEX find_listings_owner_idx
+--   ON public.find_listings (owner_id, created_at DESC);
+-- CREATE INDEX find_listings_filter_idx
+--   ON public.find_listings (listing_type, category, status, expires_at);
 
--- Private, participant-only contact requests. Do not expose this table publicly.
--- CREATE TABLE public.ichu_find_contact_requests (
+-- Contact requests are visible only to requester and listing owner.
+--
+-- CREATE TABLE public.find_contact_requests (
 --   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
---   listing_id uuid NOT NULL REFERENCES public.ichu_find_listings(id) ON DELETE CASCADE,
+--   listing_id uuid NOT NULL REFERENCES public.find_listings(id) ON DELETE CASCADE,
 --   requester_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
 --   owner_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
---   message text NOT NULL CHECK (char_length(message) BETWEEN 1 AND 1000),
---   state text NOT NULL DEFAULT 'open'
---     CHECK (state IN ('open', 'replied', 'closed', 'blocked')),
+--   message text CHECK (message IS NULL OR char_length(btrim(message)) <= 500),
+--   status text NOT NULL DEFAULT 'pending'
+--     CHECK (status IN ('pending', 'accepted', 'declined', 'cancelled', 'closed')),
 --   created_at timestamptz NOT NULL DEFAULT now(),
+--   updated_at timestamptz NOT NULL DEFAULT now(),
 --   CHECK (requester_id <> owner_id)
 -- );
+--
+-- CREATE UNIQUE INDEX find_contact_requests_one_pending_idx
+--   ON public.find_contact_requests (listing_id, requester_id)
+--   WHERE status = 'pending';
 
--- Private abuse reports. Report details must never be part of public listing reads.
--- CREATE TABLE public.ichu_find_reports (
+-- Reports are private; reporter can read only their own report.
+--
+-- CREATE TABLE public.find_listing_reports (
 --   id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
---   listing_id uuid REFERENCES public.ichu_find_listings(id) ON DELETE SET NULL,
+--   listing_id uuid NOT NULL REFERENCES public.find_listings(id) ON DELETE CASCADE,
 --   reporter_id uuid NOT NULL REFERENCES auth.users(id) ON DELETE CASCADE,
---   reason text NOT NULL CHECK (reason IN
---     ('scam', 'unsafe', 'personal_information', 'wrong_category', 'spam', 'other')),
---   details text CHECK (details IS NULL OR char_length(details) <= 1500),
---   state text NOT NULL DEFAULT 'open'
---     CHECK (state IN ('open', 'reviewing', 'actioned', 'dismissed')),
---   created_at timestamptz NOT NULL DEFAULT now()
+--   category text NOT NULL CHECK (category IN
+--     ('scam', 'unsafe', 'personal_information', 'misleading', 'harassment', 'other')),
+--   details text CHECK (details IS NULL OR char_length(details) <= 1000),
+--   status text NOT NULL DEFAULT 'open'
+--     CHECK (status IN ('open', 'reviewing', 'actioned', 'dismissed')),
+--   created_at timestamptz NOT NULL DEFAULT now(),
+--   reviewed_at timestamptz,
+--   reviewed_by uuid REFERENCES auth.users(id)
 -- );
+--
+-- CREATE UNIQUE INDEX find_listing_reports_one_open_idx
+--   ON public.find_listing_reports (listing_id, reporter_id)
+--   WHERE status IN ('open', 'reviewing');
 
--- Private moderator registry: no client-facing INSERT/UPDATE/DELETE policies.
--- Prefer a non-exposed schema and narrowly scoped server-side functions.
+-- Moderator registry and audit are proposals only. The schema must not be
+-- exposed to anon/authenticated clients; no direct client grants or policies.
+--
+-- CREATE SCHEMA ichu_find_private;
 -- CREATE TABLE ichu_find_private.moderators (
 --   user_id uuid PRIMARY KEY REFERENCES auth.users(id) ON DELETE CASCADE,
 --   active boolean NOT NULL DEFAULT true,
 --   appointed_at timestamptz NOT NULL DEFAULT now(),
 --   appointed_by uuid REFERENCES auth.users(id)
 -- );
-
--- Append-only moderation audit; writes only through a separately reviewed
--- server-side function. Do not grant direct client writes.
 -- CREATE TABLE ichu_find_private.moderation_audit (
 --   id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
 --   actor_id uuid NOT NULL REFERENCES auth.users(id),
---   listing_id uuid REFERENCES public.ichu_find_listings(id) ON DELETE SET NULL,
+--   listing_id uuid REFERENCES public.find_listings(id) ON DELETE SET NULL,
 --   action text NOT NULL,
---   reason text NOT NULL CHECK (char_length(reason) BETWEEN 3 AND 500),
+--   reason text NOT NULL CHECK (char_length(btrim(reason)) BETWEEN 3 AND 500),
 --   created_at timestamptz NOT NULL DEFAULT now()
 -- );
 
--- RLS intent (policy pseudocode; validate before translating into executable SQL):
+-- RLS POLICY INTENT — NOT EXECUTABLE SQL
 --
--- ichu_find_listings:
---   SELECT: published listings only (or signed-in users only, decision pending).
---   INSERT: authenticated user; owner_id = auth.uid(); status forced to pending.
---   UPDATE: owner_id = auth.uid(); only own listing; cannot self-publish,
---           change owner_id, or set privileged states.
---   DELETE: owner may request removal; moderator removal uses audited server path.
+-- find_listings:
+--   SELECT: signed-in members see published, unexpired rows; owner additionally
+--           sees own rows in every state.
+--   INSERT: trusted write path sets owner_id=auth.uid(), status='pending',
+--           expiry within the server-defined maximum; ignore client review fields.
+--   UPDATE: owner may edit own pending/closed/resolved content only. Editing a
+--           published item sends it back to pending through trusted code.
+--   DELETE: no direct client delete in v1; close instead.
 --
--- ichu_find_contact_requests:
---   SELECT: requester_id = auth.uid() OR owner_id = auth.uid().
---   INSERT: requester_id = auth.uid(); owner_id must match listing owner;
---           listing must be published; requester cannot contact self.
---   UPDATE: only participants, and only permitted state transitions.
---   DELETE: no client delete; retention/deletion handled by reviewed policy.
+-- find_contact_requests:
+--   SELECT: requester_id=auth.uid() OR owner_id=auth.uid().
+--   INSERT: requester_id=auth.uid(); derive owner_id from listing; listing must
+--           be published and unexpired; requester cannot be listing owner.
+--   UPDATE: requester may cancel pending; owner may accept/decline pending;
+--           either participant may close accepted. Enforce transitions atomically.
+--   DELETE: no direct client delete.
 --
--- ichu_find_reports:
---   SELECT: reporter_id = auth.uid() for own reports only.
---   INSERT: reporter_id = auth.uid(); rate-limited server-side.
---   UPDATE/DELETE: no client access; moderation through audited server path.
+-- find_listing_reports:
+--   SELECT: reporter_id=auth.uid() only.
+--   INSERT: reporter_id=auth.uid(); reject reports on own listing.
+--   UPDATE/DELETE: no client access; moderation is audited server-side.
 --
--- ichu_find_private.*:
---   No anon/authenticated schema usage or table grants.
---   Server-side functions must verify active moderator membership from this
---   registry, validate allowed actions, and append audit records atomically.
+-- ichu_find_private:
+--   No anon/authenticated usage or table grants. Server-side functions verify
+--   active moderator status, validate allowed actions and append audit records
+--   atomically. Never trust a client-supplied role or UUID.
 
--- Required adversarial tests before implementation:
--- A cannot read B's private contact request or report.
--- A cannot change B's listing, owner_id, or status to published.
--- A cannot create a contact request pretending to be B.
--- An anonymous user cannot read pending/rejected/removed listings.
--- A normal user cannot query moderator registry or write audit records.
--- A community moderator without an ICHU FIND appointment has no FIND powers.
--- Expired listings are not displayed even if status remains published.
--- Listing text and uploaded media cannot reveal exact location/contact data.
+-- REQUIRED TESTS BEFORE ANY IMPLEMENTATION
+-- 1. Anonymous users cannot create or read any listing.
+-- 2. A cannot create a listing as B or read B's pending listing.
+-- 3. A cannot publish, remove, or edit B's listing or change review fields.
+-- 4. Expired listings are excluded from browse results.
+-- 5. A cannot read, accept, decline or cancel B's contact request.
+-- 6. Requester cannot forge owner_id; owner cannot contact themselves.
+-- 7. Reporter cannot read another report or alter report review status.
+-- 8. Listing owner cannot report own listing.
+-- 9. Ordinary users cannot query moderator registry or write audit records.
+-- 10. A community moderator has no ICHU FIND authority unless separately appointed.
+-- 11. Private media cannot be read by guessing another owner's object path.
+-- 12. Existing chats, groups, status, calls and Community behavior remain unchanged.
+--
+-- Open decisions before implementation:
+-- - Whether browse is signed-in-only (this draft assumes yes).
+-- - Final category allowlist and trusted write/moderation endpoint.
+-- - Retention/deletion rules and appeal workflow.
+-- - Isolated test environment, storage policies, grants, rate limits and audit.
