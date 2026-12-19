@@ -129,3 +129,22 @@ objects or authorize deployment.
 5. Obtain separate explicit approval before any production migration or deployment.
 
 This file is a test plan only. It is not executable SQL and does not authorize production changes.
+
+
+## Canonical v1 status and authority assertions
+
+These assertions supersede conflicting status wording in earlier test cases.
+Listing states are exactly `pending`, `published`, `resolved`, `closed`,
+`removed`; contact states are exactly `pending`, `accepted`, `declined`,
+`cancelled`, `closed`; report states are exactly `open`, `reviewing`,
+`actioned`, `dismissed`. “Needs changes” is pending plus a safe owner-visible
+review note; “Rejected” maps to removed plus a safe note. Expiry is derived
+from `find_contact_requests.expires_at`, never an expired stored state.
+
+Add field tests for optional `find_listings.event_date`, nullable
+`find_listings.owner_review_note`, and server-controlled
+`find_contact_requests.expires_at`. Verify clients cannot forge or alter
+these fields. Browse must require authentication. Community-only moderators
+must fail every FIND moderator endpoint; only the dedicated private registry
+can authorize FIND moderation. These tests remain unexecuted until a free,
+isolated test project is available.
