@@ -99,23 +99,27 @@ Constraints:
 - DELETE: no direct client delete in v1.
 
 ### find_listing_reports
-- SELECT: reporter only, plus explicitly authorized moderators.
+- SELECT: reporter only through ordinary client access. Moderators access the queue only through a protected server-side endpoint that verifies the active registry; do not grant direct client table reads.
 - INSERT: reporter_id=auth.uid(); listing must exist and not belong to reporter.
 - UPDATE/DELETE: no client access in v1; trusted moderation path only.
 
-## Moderator authorization — unresolved decision
+## Moderator authorization — selected design (not implemented)
 
-Do not use:
-- user-editable profile metadata,
-- a client-supplied `is_admin` flag,
-- `community_moderators` rows from an unrelated chat,
-- a hardcoded user UUID in frontend code.
+Use the dedicated database-backed registry selected in
+`ICHU_FIND_MODERATOR_AUTHORITY.md`:
+- `private.ichu_find_moderators`
+- `private.ichu_find_moderation_audit`
 
-Before enabling public listings, choose and implement one:
-1. A dedicated global moderator table in a private, non-exposed schema, with tightly controlled management and server-side checks; or
-2. A verified JWT app_metadata role managed only by a trusted administrative process, with a clear revocation/token-refresh procedure.
+The schema is not exposed through the Supabase Data API. No direct
+SELECT/INSERT/UPDATE/DELETE grants are given to `anon` or `authenticated`.
+A narrowly scoped protected server-side endpoint checks the active moderator
+record and performs moderation plus audit insertion atomically.
 
-Until then, keep new listings pending and limit moderation to a controlled server-only process.
+Do not use profile metadata, client-supplied role flags, chat-scoped
+`community_moderators`, or hardcoded frontend UUIDs. Moderator registry
+management is admin-only. Until the protected server-side path is implemented
+and tested, all member listings remain pending and no moderation console is
+released.
 
 ## Storage design
 
@@ -144,6 +148,14 @@ Until then, keep new listings pending and limit moderation to a controlled serve
 13. Listing owner cannot report own listing.
 14. Unauthorized user cannot read private media or guess another owner's object path.
 15. Existing ICHU CHAT private chats, groups, status, calls, and Community flows are unchanged.
+
+## Report queue access
+
+Ordinary authenticated clients may read only their own reports. Moderators do
+not receive a direct client-side SELECT policy on the reports table. A
+protected server-side moderation endpoint may retrieve the moderation queue
+only after verifying the active moderator registry; it must not expose
+reporter identity to listing owners and must audit moderation actions.
 
 ## Release gates
 
