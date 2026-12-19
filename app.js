@@ -196,14 +196,21 @@ function ichuFormatDate(value, options = {}, locale) {
   if (!value) return "";
   const date = value instanceof Date ? value : new Date(value);
   if (Number.isNaN(date.getTime())) return "";
+  // Use English day-period markers so every device shows literal AM / PM.
+  const hasClockTime = Boolean(options.hour || options.minute || options.second);
+  const displayLocale = hasClockTime ? "en-US" : (locale || undefined);
   try {
-    return new Intl.DateTimeFormat(locale || undefined, {
+    return new Intl.DateTimeFormat(displayLocale, {
       ...options,
       hour12: true,
       timeZone: ichuTimeZone()
     }).format(date);
   } catch (_) {
-    return date.toLocaleString(locale || undefined, options);
+    return date.toLocaleString(displayLocale, {
+      ...options,
+      hour12: true,
+      timeZone: ichuTimeZone()
+    });
   }
 }
 
