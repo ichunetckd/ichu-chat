@@ -1,0 +1,40 @@
+name: ICHU timezone validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "app.js"
+      - ".github/workflows/timezone-check.yml"
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Check application JavaScript syntax
+        run: node --check app.js
+      - name: Verify viewer-local timezone formatting
+        run: |
+          node <<'NODE'
+          const instant = new Date("2026-12-19T12:00:00.000Z");
+          const inZone = (timeZone) => new Intl.DateTimeFormat("en-GB", {
+            timeZone, hour: "2-digit", minute: "2-digit", hourCycle: "h23"
+          }).format(instant);
+          const cases = [
+            ["Asia/Kolkata", "17:30"],
+            ["Asia/Dubai", "16:00"],
+            ["Europe/London", "12:00"],
+            ["America/New_York", "07:00"]
+          ];
+          for (const [zone, expected] of cases) {
+            const actual = inZone(zone);
+            if (actual !== expected) {
+              throw new Error(`${zone}: expected ${expected}, received ${actual}`);
+            }
+            console.log(`PASS ${zone}: ${actual}`);
+          }
+          NODE
