@@ -105,15 +105,24 @@ All tests must assert both the response and the resulting database state. A deni
 - Error messages do not reveal another member's private listing, contact request, report, or moderator status.
 - All server-side operations derive actor identity from the authenticated session, never from a caller-supplied actor UUID.
 
-## Known design discrepancy to resolve before writing executable migrations
+## Schema alignment decision
 
-The current schema draft proposes `ichu_find_private.moderators` and `ichu_find_private.moderation_audit`, while the moderator-authority document proposes `private.ichu_find_moderators` and `private.ichu_find_moderation_audit`, with different columns and audit structure. These are not interchangeable. Choose one canonical schema and update both documents before any executable SQL is authored.
+The canonical moderator objects across the design are now:
+- `private.ichu_find_moderators` with user_id, role, active, created_at,
+  created_by, revoked_at, revoked_by, and internal reason.
+- `private.ichu_find_moderation_audit` with actor_id, allowlisted action,
+  target_type, target_id, reason, and created_at.
 
-The security review also says reports may be visible to explicitly authorized moderators, while the SQL draft's RLS intent currently says reporter-only reads. Align this with the protected moderation endpoint design before implementation.
+The ordinary client report policy is reporter-only. Moderators retrieve the
+report queue only through a protected server-side endpoint that checks the
+active registry; no direct client SELECT policy is proposed. The SQL draft,
+security review, and moderator authority document must remain aligned with
+these decisions. This is a documentation alignment only; it does not create
+objects or authorize deployment.
 
 ## Execution gates
 
-1. Resolve the schema discrepancies above.
+1. Re-review the aligned object names, columns, and report-queue access model.
 2. Review exact RLS policies, grants, RPC/Edge Function privilege boundaries, and Storage policies.
 3. Run all tests in an isolated project with ANON, A, B, C, M, M2, and G identities.
 4. Capture test results and verify no side effects on existing ICHU CHAT features.
