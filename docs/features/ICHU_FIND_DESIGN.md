@@ -52,7 +52,7 @@ A safe lost-and-found board inside ICHU CHAT. Members can publish an item they l
 - Public listing reads are restricted to `status='published'` and `expires_at > now()`; owner can read their own listings in every state.
 - Insert derives `owner_id` from `auth.uid()`; clients cannot set moderation state, reviewer, timestamps, or another owner's ID.
 - Update is owner-scoped with both `USING` and `WITH CHECK`; owner may edit content or close their own listing, but cannot self-publish, alter moderation metadata, or extend expiry beyond the configured maximum.
-- Moderation is restricted to owner/moderators of the ICHU CHAT community or a dedicated authorized role; never trust client metadata or user-editable profile metadata for moderator status.
+- Moderation is restricted to the dedicated ICHU FIND moderator registry in the private schema. Community moderator membership does not grant ICHU FIND authority. Never trust client metadata or user-editable profile metadata for moderator status.
 - Contact requests are visible only to requester and listing owner. No direct phone number, email, or precise location is exposed.
 - Reports are visible only to reporter and authorized moderators. Review fields are database-owned.
 - Validate listing/media references server-side; enforce rate limits and anti-spam limits for listings, contact requests, and reports.
