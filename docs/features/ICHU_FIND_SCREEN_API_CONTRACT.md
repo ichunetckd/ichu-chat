@@ -195,3 +195,33 @@ Do not resolve these differences by running a migration or changing production o
 ## 8. Implementation status
 
 This document is an API and UI data contract proposal only. No endpoints, tables, buckets, policies, RPCs, UI, or migrations have been created or deployed. The free-only requirement remains in force. Production work requires a separate explicit approval after a safe, no-cost test environment and all security decisions are verified.
+
+
+## 9. Canonical v1 contract override
+
+This section supersedes conflicting status/field/operation wording above.
+Canonical objects: `public.find_listings`, `public.find_contact_requests`,
+`public.find_listing_reports`, `private.ichu_find_moderators`, and
+`private.ichu_find_moderation_audit`.
+
+Stored states: listing = `pending`, `published`, `resolved`, `closed`,
+`removed`; contact request = `pending`, `accepted`, `declined`,
+`cancelled`, `closed`; report = `open`, `reviewing`, `actioned`,
+`dismissed`. “Needs changes” is a UI label for pending plus safe
+`owner_review_note`; “Rejected” maps to removed plus a safe owner-visible
+note. Contact expiry is computed from server-managed `expires_at`, never an
+expired stored status. Listing fields include optional `event_date date` and
+nullable `owner_review_note text`; contact requests include
+`expires_at timestamptz`.
+
+Browse is authenticated-member-only (“public” means signed-in ICHU members).
+Only the dedicated private ICHU FIND moderator registry authorizes moderators;
+Community moderator membership grants no FIND authority.
+
+Canonical write operations: `create_listing`, `update_own_listing`,
+`create_contact_request`, `transition_contact_request`,
+`create_listing_report`, `moderator_review_listing`,
+`moderator_review_report`, `admin_manage_moderator`. Read operations are
+RLS-protected queries or narrowly scoped read endpoints, not automatically
+RPCs. Media upload is deferred unless secure processing and EXIF removal can
+be verified within the free-only constraint. This remains a proposal only.
