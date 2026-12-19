@@ -148,3 +148,26 @@ Do not enable this feature for real members until all are true:
 ## 12. Current implementation status
 
 This is a workflow specification only. The ICHU FIND design, security review, moderator authority, UI specification, schema draft, security test plan, and RLS/Storage/RPC contract are documentation on the development branch. No ICHU FIND production tables, buckets, policies, RPCs, or UI have been created or deployed.
+
+
+## 13. Canonical v1 status and privacy mapping
+
+This section supersedes any conflicting status wording above. Stored listing
+states are `pending`, `published`, `resolved`, `closed`, and `removed`.
+“Needs changes” is displayed to the owner while the stored state remains
+pending and a safe `owner_review_note` is present. “Rejected” is displayed
+for a removed listing with a safe owner-facing note. Contact request stored
+states are `pending`, `accepted`, `declined`, `cancelled`, and `closed`;
+expiry is computed from server-managed `expires_at`, not stored as “expired”.
+Report states are `open`, `reviewing`, `actioned`, and `dismissed`.
+
+Browse requires sign-in. “Public listing” means visible to authenticated
+ICHU members only, never anonymous internet visitors. Only separately
+appointed ICHU FIND moderators in the dedicated private registry can review
+FIND content; Community moderator status grants no FIND authority.
+
+V1 listing data includes optional approximate `event_date` and a safe,
+owner-visible `owner_review_note`. Contact requests have server-managed
+`expires_at`. Photo upload is omitted from v1 unless a secure, free image
+processing and EXIF-removal path is verified; no public bucket or unsafe
+unprocessed image path is allowed. No paid dependency may be introduced.
