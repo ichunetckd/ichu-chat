@@ -199,6 +199,7 @@ function ichuFormatDate(value, options = {}, locale) {
   try {
     return new Intl.DateTimeFormat(locale || undefined, {
       ...options,
+      hour12: true,
       timeZone: ichuTimeZone()
     }).format(date);
   } catch (_) {
