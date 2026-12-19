@@ -1,4 +1,4 @@
-const CACHE_NAME = "ichu-chat-shell-v9";
+const CACHE_NAME = "ichu-chat-shell-v10";
 const SHELL_FILES = [
   "./", "./index.html", "./app.js", "./style.css",
   "./manifest.webmanifest", "./icon.svg", "./samastha-banner.webp"
