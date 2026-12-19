@@ -170,3 +170,49 @@ Security principles:
 -- Ordinary clients read only their own reports. Moderator report queues are
 -- fetched only by a protected server-side endpoint after checking the active
 -- moderator registry; do not add a broad client SELECT policy for moderators.
+
+
+/*
+CANONICAL V1 ALIGNMENT — supersedes any conflicting earlier wording above.
+Still REVIEW ONLY. Do not execute or deploy.
+
+Canonical table names:
+  public.find_listings
+  public.find_contact_requests
+  public.find_listing_reports
+  private.ichu_find_moderators
+  private.ichu_find_moderation_audit
+
+Canonical v1 fields to include in any future reviewed migration:
+  find_listings.event_date date NULL
+  find_listings.owner_review_note text NULL
+  find_contact_requests.expires_at timestamptz NOT NULL
+
+Canonical stored states (exact values):
+  listing: pending, published, resolved, closed, removed
+  contact request: pending, accepted, declined, cancelled, closed
+  report: open, reviewing, actioned, dismissed
+
+“Needs changes” and “Rejected” are owner-facing presentation outcomes, not
+stored listing states. Needs changes remains pending with a safe
+owner_review_note; rejected maps to removed with a safe owner-facing note.
+Contact expiry is computed from server-managed expires_at; do not store an
+'expired' state. Browse is authenticated-member-only; “public” means visible
+to signed-in ICHU members, not anonymous internet users.
+
+The only moderator authority is the dedicated private registry. Community
+moderator membership never grants ICHU FIND permissions. Keep private schema
+out of the Supabase Data API and deny direct client access.
+
+Proposed write operations: create_listing, update_own_listing,
+create_contact_request, transition_contact_request, create_listing_report,
+moderator_review_listing, moderator_review_report, admin_manage_moderator.
+Browse/detail/my-list reads are RLS-protected queries or narrowly scoped
+read endpoints; they are not automatically RPCs. Implementation remains
+pending isolated free-tier security testing and separate approval.
+
+Media upload is deferred in v1 unless a secure processing and EXIF-stripping
+path is verified to fit the free-only constraint. No bucket is created.
+No SQL has been run; no production objects or existing ICHU CHAT behavior
+may be changed by this draft.
+*/
