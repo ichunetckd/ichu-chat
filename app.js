@@ -5441,17 +5441,18 @@ async function syncPushButtonState() {
       serviceWorkerRegistration: registration
     });
     if (!token) throw new Error("Token unavailable");
-    const { data, error } = await db.from("push_subscriptions")
-      .select("id").eq("user_id", me.id).eq("fcm_token", token).maybeSingle();
+    // Refresh this device's current FCM token on every signed-in app start.
+    // This recovers automatically when Firebase rotates a token.
+    const { error } = await db.from("push_subscriptions").upsert({
+      user_id: me.id,
+      fcm_token: token,
+      device_name: (navigator.userAgent || "Android device").slice(0, 180),
+      updated_at: new Date().toISOString()
+    }, { onConflict: "user_id,fcm_token" });
     if (error) throw error;
 
-    if (data) {
-      button.textContent = "✅ അറിയിപ്പുകൾ ഓൺ ആണ്";
-      if (status) status.textContent = "ഈ ഫോണിൽ Incoming Call Alerts രജിസ്റ്റർ ചെയ്തിട്ടുണ്ട്.";
-    } else {
-      button.textContent = "🔔 അറിയിപ്പുകൾ വീണ്ടും രജിസ്റ്റർ ചെയ്യുക";
-      if (status) status.textContent = "അനുമതി ലഭിച്ചിട്ടുണ്ട്. ഈ ഫോണിന്റെ അറിയിപ്പ് രജിസ്ട്രേഷൻ പൂർത്തിയാക്കുക.";
-    }
+    button.textContent = "✅ അറിയിപ്പുകൾ ഓൺ ആണ്";
+    if (status) status.textContent = "ഈ ഫോണിന്റെ അറിയിപ്പ് രജിസ്ട്രേഷൻ പുതുക്കി.";
   } catch (error) {
     console.warn("ICHU push status check:", error.message);
     button.textContent = "🔔 അറിയിപ്പുകൾ വീണ്ടും ക്രമീകരിക്കുക";
