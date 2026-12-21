@@ -1743,7 +1743,7 @@ function ichuRestoreCachedMessages(chatId) {
       button.disabled = true;
       button.setAttribute("aria-disabled", "true");
     });
-    box.scrollTop = box.scrollHeight;
+    box.scrollTop = 0;
     return true;
   } catch (error) {
     console.warn("Offline message restore:", error);
@@ -1807,8 +1807,8 @@ async function loadMessages() {
   }
   if (activeChat !== chatId || loadToken !== messageLoadToken) return;
 
-  // Fetch the newest 200 messages, then display them oldest-to-newest.
-  let data = (recentRows || []).reverse();
+  // Fetch the newest 200 messages and keep newest-first order for top-first reading.
+  let data = recentRows || [];
 
   // Global community audience targeting: always keep worldwide posts visible,
   // and show location/language-targeted posts only to matching members.
@@ -2062,7 +2062,7 @@ async function loadMessages() {
     const readState = m.sender_id === me.id
       ? `<span class="message-read-state" title="${readCount ? readCount + " read" : deliveredCount ? deliveredCount + " delivered" : "Sent"}">${deliveredCount ? "✓✓" : "✓"}</span>`
       : "";
-    return `<div class="message ${m.sender_id === me.id ? "mine" : ""} ${messageIndex === messageRows.length - 1 ? "latest-message" : ""}" data-message-search="${esc(m.message_type === "text" ? m.content : m.message_type + " " + String(m.content || "").split("/").pop())}">
+    return `<div class="message ${m.sender_id === me.id ? "mine" : ""} ${messageIndex === 0 ? "latest-message" : ""}" data-message-search="${esc(m.message_type === "text" ? m.content : m.message_type + " " + String(m.content || "").split("/").pop())}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
       <div class="message-body">
         <div class="message-bubble">
@@ -2081,7 +2081,7 @@ async function loadMessages() {
   if (activeChat !== chatId || loadToken !== messageLoadToken) return;
   box.innerHTML = rendered.join("");
   ichuCacheMessages(chatId, box.innerHTML);
-  box.scrollTop = box.scrollHeight;
+  box.scrollTop = 0;
   filterChatMessages();
 }
 
