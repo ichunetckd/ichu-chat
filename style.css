@@ -4462,3 +4462,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #settingsSms .settings-accordion-body > label { display:block; margin:12px 0 6px; color:var(--wa-muted); font-size:13px; font-weight:650; }
 #settingsSms textarea { width:100%; min-height:100px; resize:vertical; padding:12px; border:1px solid #d9e0e3; border-radius:10px; background:#f7f8f8; color:var(--wa-text); font:inherit; }
 #settingsSms #ichuSmsStatus { display:block; margin-top:10px; color:var(--wa-muted); font-size:12px; line-height:1.5; }
+
+/* Unread message emphasis */
+#chatList > .chat-list-row.has-unread { background: rgba(212, 164, 55, 0.09); }
+#chatList > .chat-list-row.has-unread .chat-list-name { font-weight: 800; }
+#chatList > .chat-list-row.has-unread .chat-list-preview { color: var(--text-primary, #202938); font-weight: 650; }
+#chatList > .chat-list-row .unread-count { flex: 0 0 auto; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #16864a; color: #fff; font-size: 11px; line-height: 1; font-weight: 800; }
