@@ -2988,6 +2988,23 @@ async function loadChats() {
   }));
   const latestByChat = Object.fromEntries(latestRows);
 
+  // Unread count: incoming messages without a read receipt for this account.
+  const incomingResult = await db.from("messages").select("id,chat_id,created_at")
+    .in("chat_id", chatIds).neq("sender_id", me.id)
+    .order("created_at", { ascending: false }).limit(500);
+  const unreadByChat = {};
+  if (!incomingResult.error && incomingResult.data?.length) {
+    const incomingIds = incomingResult.data.map(row => row.id);
+    const receiptResult = await db.from("message_receipts").select("message_id,status")
+      .eq("user_id", me.id).in("message_id", incomingIds);
+    if (!receiptResult.error) {
+      const readIds = new Set((receiptResult.data || []).filter(r => r.status === "read").map(r => r.message_id));
+      for (const message of incomingResult.data) {
+        if (!readIds.has(message.id)) unreadByChat[message.chat_id] = (unreadByChat[message.chat_id] || 0) + 1;
+      }
+    } else console.warn("Unread message lookup:", receiptResult.error.message);
+  } else if (incomingResult.error) console.warn("Unread messages:", incomingResult.error.message);
+
   box.innerHTML = (chats || []).map(c => {
     const person = byChat[c.id];
     const title = person?.full_name || person?.username || c.title || "Private Chat";
@@ -2996,14 +3013,20 @@ async function loadChats() {
       ? (latest.sender_id === me.id ? t("you") + ": " : "") + latest.content
       : t("privateChatSubtitle");
     const isOnline = !!person?.id && onlineUserIds.has(person.id);
-    return `<button class="chat-list-row" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private" data-member-id="${esc(person?.id || "")}">
+    const unread = unreadByChat[c.id] || 0;
+    return { chat: c, person, title, latest, preview, isOnline, unread };
+  }).sort((a, b) => {
+    if (!!a.unread !== !!b.unread) return a.unread ? -1 : 1;
+    return new Date(b.latest?.created_at || 0) - new Date(a.latest?.created_at || 0);
+  }).map(({chat:c,person,title,latest,preview,isOnline,unread}) =>
+    `<button class="chat-list-row${unread ? ' has-unread' : ''}" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private" data-member-id="${esc(person?.id || "")}">
       <span class="chat-avatar-wrap">${avatarMarkup(person?.avatar_url, title)}${isOnline ? '<i class="online-dot" aria-label="Online"></i>' : ''}</span>
       <span class="chat-list-copy">
         <span class="chat-list-top"><span class="chat-list-name" data-member-profile="${esc(person?.id || "")}" role="button" tabindex="0" aria-label="View member profile">${esc(title)}</span><time class="chat-list-time">${esc(formatChatTime(latest?.created_at))}</time></span>
         <span class="chat-list-preview">${esc(preview)}</span>
       </span>
-    </button>`;
-  }).join("") || t("noPrivate");
+      ${unread ? `<span class="unread-count" aria-label="${unread} unread messages">${unread > 99 ? '99+' : unread}</span>` : ''}
+    </button>`).join("") || t("noPrivate");
 }
 
 function normalizeContactPhone(value) {
@@ -4082,6 +4105,10 @@ document.addEventListener("touchstart", unlockCallTone, { once: true, passive: t
 
 function startIncomingRingtone() {
   try {
+    // Native Android plays the phone's selected default ringtone.
+    if (window.AndroidCallAudio?.startIncomingRingtone) {
+      if (window.AndroidCallAudio.startIncomingRingtone()) return;
+    }
     unlockCallTone();
     if (!callToneContext || callToneContext.state !== "running" || callToneSource) return;
     const sampleRate = callToneContext.sampleRate;
@@ -4160,6 +4187,7 @@ function startCallProgressTone() {
   }
 }
 function stopIncomingRingtone() {
+  try { window.AndroidCallAudio?.stopIncomingRingtone?.(); } catch (_) {}
   try { if (callToneSource) callToneSource.stop(); } catch (_) {}
   try { callToneSource?.disconnect(); callToneGain?.disconnect(); } catch (_) {}
   callToneSource = null;
