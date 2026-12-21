@@ -1933,7 +1933,7 @@ async function loadMessages() {
     }
   }
 
-  const rendered = await Promise.all((data || []).map(async m => {
+  const rendered = await Promise.all((data || []).map(async (m, messageIndex) => {
     const sender = bySender[m.sender_id];
     const name = m.sender_id === me.id ? t("you") : (sender?.full_name || t("member"));
     let body = m.message_type === "text" ? linkifyMessageText(m.content) : esc(m.content);
@@ -2062,7 +2062,7 @@ async function loadMessages() {
     const readState = m.sender_id === me.id
       ? `<span class="message-read-state" title="${readCount ? readCount + " read" : deliveredCount ? deliveredCount + " delivered" : "Sent"}">${deliveredCount ? "✓✓" : "✓"}</span>`
       : "";
-    return `<div class="message ${m.sender_id === me.id ? "mine" : ""}" data-message-search="${esc(m.message_type === "text" ? m.content : m.message_type + " " + String(m.content || "").split("/").pop())}">
+    return `<div class="message ${m.sender_id === me.id ? "mine" : ""} ${messageIndex === messageRows.length - 1 ? "latest-message" : ""}" data-message-search="${esc(m.message_type === "text" ? m.content : m.message_type + " " + String(m.content || "").split("/").pop())}">
       ${avatarMarkup(sender?.avatar_url, name, "message-avatar")}
       <div class="message-body">
         <div class="message-bubble">
