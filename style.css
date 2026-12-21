@@ -4468,3 +4468,25 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 #chatList > .chat-list-row.has-unread .chat-list-name { font-weight: 800; }
 #chatList > .chat-list-row.has-unread .chat-list-preview { color: var(--text-primary, #202938); font-weight: 650; }
 #chatList > .chat-list-row .unread-count { flex: 0 0 auto; min-width: 21px; height: 21px; padding: 0 6px; border-radius: 999px; display: inline-flex; align-items: center; justify-content: center; background: #16864a; color: #fff; font-size: 11px; line-height: 1; font-weight: 800; }
+
+
+/* Clearly distinguish the newest message in either direction. */
+.messages .message.latest-message .message-bubble {
+  border: 2px solid #168b78;
+  box-shadow: 0 0 0 3px #168b781c, 0 4px 14px #075e5426;
+}
+.messages .message.mine.latest-message .message-bubble {
+  background: #c9f3df;
+  border-color: #087f68;
+}
+.messages .message:not(.mine).latest-message .message-bubble {
+  background: #fff8d9;
+  border-color: #d6a52c;
+}
+.messages .message.latest-message .message-meta::after {
+  content: "  • NEW";
+  color: #087f68;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .35px;
+}
