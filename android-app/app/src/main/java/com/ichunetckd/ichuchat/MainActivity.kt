@@ -3,6 +3,8 @@ package com.ichunetckd.ichuchat
 import android.Manifest
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
+import android.media.Ringtone
+import android.media.RingtoneManager
 import android.app.Activity
 import android.app.DownloadManager
 import android.app.NotificationChannel
@@ -485,6 +487,44 @@ class MainActivity : AppCompatActivity() {
         }
     }
     inner class CallAudioBridge {
+        @Volatile private var incomingRingtone: Ringtone? = null
+
+        @JavascriptInterface
+        fun startIncomingRingtone(): Boolean {
+            return try {
+                runOnUiThread {
+                    try {
+                        if (incomingRingtone?.isPlaying == true) return@runOnUiThread
+                        val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+                        if (ringtoneUri != null) {
+                            incomingRingtone = RingtoneManager.getRingtone(this@MainActivity, ringtoneUri)
+                            incomingRingtone?.play()
+                        }
+                    } catch (error: Exception) {
+                        android.util.Log.e("ICHU_CALL_AUDIO", "Could not play system ringtone", error)
+                    }
+                }
+                true
+            } catch (error: Exception) {
+                android.util.Log.e("ICHU_CALL_AUDIO", "System ringtone unavailable", error)
+                false
+            }
+        }
+
+        @JavascriptInterface
+        fun stopIncomingRingtone(): Boolean {
+            return try {
+                runOnUiThread {
+                    try { incomingRingtone?.stop() } catch (_: Exception) {}
+                    incomingRingtone = null
+                }
+                true
+            } catch (error: Exception) {
+                android.util.Log.e("ICHU_CALL_AUDIO", "Could not stop system ringtone", error)
+                false
+            }
+        }
+
         private fun audioManager(): AudioManager =
             getSystemService(AUDIO_SERVICE) as AudioManager
 
