@@ -24,6 +24,9 @@ jobs:
           const fs = require("node:fs");
           const app = fs.readFileSync("app.js", "utf8");
           const html = fs.readFileSync("index.html", "utf8");
+          const liveStart = app.indexOf("/* ICHU LIVE preview labels");
+          const liveEnd = app.indexOf("function applyLanguage", liveStart);
+          const liveSection = app.slice(liveStart, liveEnd);
           const locales = ["ml", "en", "ar", "hi", "ur"];
           const keys = [
             "live", "liveEyebrow", "liveTitle", "liveIntro",
@@ -33,11 +36,11 @@ jobs:
           ];
           for (const locale of locales) {
             const marker = `Object.assign(languageText.${locale},{`;
-            const start = app.indexOf(marker);
-            if (start < 0) throw new Error(`Missing translation block for ${locale}`);
-            const end = app.indexOf("});", start);
-            if (end < 0) throw new Error(`Unclosed translation block for ${locale}`);
-            const block = app.slice(start, end);
+            const start = liveSection.indexOf(marker);
+            if (start < 0) throw new Error(`Missing LIVE translation block for ${locale}`);
+            const end = liveSection.indexOf("});", start);
+            if (end < 0) throw new Error(`Unclosed LIVE translation block for ${locale}`);
+            const block = liveSection.slice(start, end);
             for (const key of keys) {
               if (!new RegExp(`(?:^|[,\\s{])${key}:`).test(block)) {
                 throw new Error(`Missing ${key} translation for ${locale}`);
