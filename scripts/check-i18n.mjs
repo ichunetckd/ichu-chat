@@ -41,11 +41,31 @@ assert.ok(htmlKeys.size > 0, "No translation keys found in index.html");
 const primary = objectBody("const languageText = {");
 const fallback = objectBody("const languageFallbackText = {");
 const languages = ["ml", "en", "ar", "hi", "ur"];
+
+function assignedLocaleKeys(language) {
+  const keys = new Set();
+  const pattern = new RegExp(
+    "Object\\\\.assign\\\\(languageText\\\\." + language + "\\\\s*,\\\\s*\\\\{",
+    "g"
+  );
+  for (const match of app.matchAll(pattern)) {
+    const open = app.indexOf("{", match.index);
+    const close = matchingBrace(app, open);
+    assert.ok(close > open, "Unclosed supplemental translation object for " + language);
+    const body = app.slice(open + 1, close);
+    for (const key of body.matchAll(/(?:^|,)\\s*([A-Za-z_$][\\w$]*)\\s*:/g)) {
+      keys.add(key[1]);
+    }
+  }
+  return keys;
+}
+
 for (const language of languages) {
   const keys = localeKeys(primary, language);
   const supplemental = localeKeys(fallback, language);
+  const assigned = assignedLocaleKeys(language);
   for (const key of htmlKeys) {
-    assert.ok(keys.has(key) || supplemental.has(key),
+    assert.ok(keys.has(key) || supplemental.has(key) || assigned.has(key),
       "Missing native " + language + " translation for data-i18n key: " + key);
   }
 }
