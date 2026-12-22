@@ -159,3 +159,23 @@ Observed results:
 The database session returned NULL for the `pgrst.db_schemas` and related PostgREST runtime settings. Therefore this SQL inspection does **not** establish the configured Data API exposed-schema list. Do not conclude that `private` is or is not exposed based on these NULL settings. Verify the Data API exposed schemas in the Supabase project settings before any release decision.
 
 This check is catalog evidence only; it did not invoke any function through HTTP/PostgREST and did not change privileges, schema settings, functions, or data.
+
+
+## Follow-up: Security Advisor table ACL inspection (2026-12-22)
+
+Read-only catalog inspection of the two INFO findings found:
+
+| Table | RLS | Policies | Client ACL observation |
+|---|---:|---:|---|
+| `public.message_push_deliveries` | Enabled | 0 | `anon` and `authenticated` have TRUNCATE, REFERENCES, and TRIGGER ACL entries; no ordinary SELECT/INSERT/UPDATE/DELETE entries. |
+| `public.test_ichu` | Enabled | 0 | `anon` and `authenticated` have TRUNCATE, REFERENCES, and TRIGGER ACL entries; no ordinary SELECT/INSERT/UPDATE/DELETE entries. |
+
+Both tables are owned by `postgres`. The inspection found no user-defined triggers attached to either table. This does not prove there is no server-side code path or privileged function that can access them.
+
+Interpretation and safe handling:
+- The no-policy INFO finding is consistent with RLS denying ordinary row access, but the broad TRUNCATE ACL remains a separate hardening concern because TRUNCATE bypasses RLS.
+- Do not add a permissive policy to `message_push_deliveries` merely to silence the advisor. First trace the trusted message-push delivery path and determine whether client roles need any access at all.
+- `test_ichu` appears to be a test-named table, but its purpose and retention requirements have not been confirmed. Do not drop it or grant access based on its name.
+- No DDL, grants, policies, rows, or Auth settings were changed.
+
+The leaked-password-protection advisor warning remains a separate Auth hardening decision. It was not changed because it may affect existing password sign-in behavior and requires explicit review.
