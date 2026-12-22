@@ -8,6 +8,7 @@ on:
       - "index.html"
       - "ichu-live-state.js"
       - "tests/ichu-live-state.test.js"
+      - "scripts/check-i18n.mjs"
       - ".github/workflows/timezone-check.yml"
 
 jobs:
