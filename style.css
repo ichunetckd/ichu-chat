@@ -4490,3 +4490,46 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   font-weight: 800;
   letter-spacing: .35px;
 }
+
+
+/* ICHU LIVE preview — isolated styles; no existing chat or navigation rules overridden. */
+#liveTab{padding:16px 14px 28px;overflow-y:auto}
+.ichu-live-hero{position:relative;overflow:hidden;display:flex;flex-direction:column;align-items:flex-start;gap:10px;padding:24px 20px;border-radius:22px;background:linear-gradient(135deg,#082d3c,#075e68 58%,#123b55);color:#fff;box-shadow:0 12px 30px #082d3c22}
+.ichu-live-globe{font-size:34px;line-height:1}
+.ichu-live-kicker{font-size:10px;font-weight:800;letter-spacing:2px;opacity:.78}
+.ichu-live-hero h2{font-size:27px;line-height:1.1;letter-spacing:.3px}
+.ichu-live-hero p{max-width:34ch;font-size:13px;line-height:1.55;color:#e1f4f4}
+.ichu-live-preview-tag{display:inline-flex;align-items:center;border:1px solid #ffffff55;border-radius:999px;padding:6px 10px;font-size:10px;font-weight:700;color:#f4e7b7;background:#ffffff12}
+.ichu-live-section-heading{margin:22px 2px 12px;font-size:15px;font-weight:800;color:var(--wa-text)}
+.ichu-live-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+.ichu-live-tile{min-width:0;padding:15px 13px;border:1px solid #dce7eb;border-radius:17px;background:var(--wa-white);box-shadow:0 5px 16px #183b5b08}
+.ichu-live-tile>span{font-size:22px}
+.ichu-live-tile h3{margin:9px 0 5px;font-size:14px;color:var(--wa-text)}
+.ichu-live-tile p{min-height:42px;font-size:11px;line-height:1.45;color:var(--wa-muted)}
+.ichu-live-tile small{display:inline-block;margin-top:10px;padding:4px 8px;border-radius:999px;background:#eef5f5;color:#08756e;font-size:10px;font-weight:700}
+.ichu-live-safety-note{margin:16px 2px 0;padding:12px 13px;border-radius:13px;background:#f0f5f6;color:#52656d;font-size:11px;line-height:1.55}
+[dir="rtl"] .ichu-live-hero{align-items:flex-start}
+@media(max-width:360px){.ichu-live-grid{gap:8px}.ichu-live-tile{padding:12px 10px}}
+
+/* ICHU LIVE World Feed preview — real-data-only empty state, no demo posts. */
+.ichu-live-feed{margin-top:20px;padding:16px 14px;border:1px solid #dce7eb;border-radius:19px;background:var(--wa-white);box-shadow:0 6px 20px #183b5b08}
+.ichu-live-feed-heading{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ichu-live-feed-eyebrow{font-size:9px;font-weight:800;letter-spacing:1.3px;color:var(--wa-muted)}
+.ichu-live-feed-heading h3{margin-top:4px;font-size:18px;color:var(--wa-text)}
+.ichu-live-feed-status{padding:5px 8px;border-radius:999px;background:#f2f4f5;color:#68777d;font-size:10px;font-weight:700}
+.ichu-live-feed-tabs{display:flex;gap:8px;margin:15px 0 13px;border-bottom:1px solid #e7edef}
+.ichu-live-feed-tabs button{padding:9px 12px;border:0;border-bottom:2px solid transparent;background:transparent;color:var(--wa-muted);font-size:12px;font-weight:700}
+.ichu-live-feed-tabs button.active{border-bottom-color:#087f68;color:var(--wa-text)}
+.ichu-live-feed-tabs button:disabled{opacity:1}
+.ichu-live-compose-preview{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid #e7edef;border-radius:14px;background:#fbfcfc}
+.ichu-live-compose-avatar{display:grid;place-items:center;flex:0 0 34px;width:34px;height:34px;border-radius:50%;background:#e8f0ef;color:#08756e;font-weight:800}
+.ichu-live-compose-copy{min-width:0;flex:1}
+.ichu-live-compose-copy strong{display:block;font-size:12px;color:var(--wa-text)}
+.ichu-live-compose-copy p{margin-top:4px;font-size:10px;line-height:1.45;color:var(--wa-muted)}
+.ichu-live-compose-preview>button{padding:7px 11px;border:0;border-radius:9px;background:#e7ecee;color:#68777d;font-size:10px;font-weight:800}
+.ichu-live-empty{display:flex;flex-direction:column;align-items:center;gap:8px;padding:28px 14px 18px;text-align:center}
+.ichu-live-empty>span{font-size:28px}
+.ichu-live-empty strong{font-size:13px;color:var(--wa-text)}
+.ichu-live-empty p{max-width:34ch;font-size:11px;line-height:1.55;color:var(--wa-muted)}
+[dir="rtl"] .ichu-live-feed-heading{flex-direction:row}
+@media(max-width:360px){.ichu-live-feed{padding:13px 11px}.ichu-live-compose-preview{gap:7px;padding:9px}}

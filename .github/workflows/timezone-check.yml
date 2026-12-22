@@ -5,7 +5,13 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "index.html"
+      - "ichu-live-state.js"
+      - "tests/ichu-live-state.test.js"
+      - "scripts/check-i18n.mjs"
       - ".github/workflows/timezone-check.yml"
+      - ".github/workflows/android-apk.yml"
+      - "tests/app-regressions.test.js"
 
 jobs:
   validate:
@@ -17,6 +23,108 @@ jobs:
           node-version: 20
       - name: Check application JavaScript syntax
         run: node --check app.js
+      - name: Run app behavior and release-safety regression tests
+        run: node --test tests/app-regressions.test.js
+      - name: Run full five-language UI translation regression checks
+        run: node scripts/check-i18n.mjs
+
+      - name: Check ICHU LIVE state helper syntax
+        run: node --check ichu-live-state.js
+      - name: Verify ICHU LIVE helper is available offline
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const sw = fs.readFileSync("sw.js", "utf8");
+          if (!sw.includes('"./ichu-live-state.js"')) {
+            throw new Error("Service worker does not precache ICHU LIVE state helper");
+          }
+          if (html.indexOf("ichu-live-state.js") < 0 ||
+              html.indexOf("ichu-live-state.js") > html.indexOf("app.js?v=")) {
+            throw new Error("ICHU LIVE state helper must load before app.js");
+          }
+          if (!/const CACHE_NAME = "ichu-chat-shell-v(?:1[3-9]|[2-9][0-9]+)";/.test(sw)) {
+            throw new Error("Service worker shell cache version was not advanced");
+          }
+          console.log("PASS ICHU LIVE helper precache and script order");
+          NODE
+      - name: Test ICHU LIVE feed state transitions
+        run: node --test tests/ichu-live-state.test.js
+      - name: Verify navigation and ICHU LIVE translations
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const app = fs.readFileSync("app.js", "utf8");
+          const html = fs.readFileSync("index.html", "utf8");
+          const locales = ["ml", "en", "ar", "hi", "ur"];
+          const keys = [
+            "live", "liveEyebrow", "liveTitle", "liveIntro", "livePreview",
+            "liveExplore", "liveForYou", "liveForYouHelp", "liveWorld",
+            "liveWorldHelp", "liveRooms", "liveRoomsHelp", "liveEvents",
+            "liveEventsHelp", "liveComingSoon", "liveSafety",
+            "liveFeedEyebrow", "liveFeedTitle", "liveFeedOffline",
+            "liveFeedForYou", "liveFeedWorld", "liveFeedComposeTitle",
+            "liveFeedComposeHelp", "liveFeedPost", "liveFeedEmptyTitle",
+            "liveFeedEmptyHelp"
+          ];
+          for (const locale of locales) {
+            const blockPattern = new RegExp(
+              "Object\\.assign\\(languageText\\." + locale + ",\\{[^}]*\\}\\);",
+              "g"
+            );
+            const translationBlocks = [...app.matchAll(blockPattern)].map(match => match[0]);
+            const combined = translationBlocks.join("\\n");
+            if (!combined) throw new Error("Missing ICHU LIVE translation blocks for " + locale);
+            for (const key of keys) {
+              if (!new RegExp("\\b" + key + ":").test(combined)) {
+                throw new Error("Missing " + key + " translation for " + locale);
+              }
+            }
+            console.log("PASS " + locale + ": " + keys.length + " ICHU LIVE labels");
+          }
+          for (const key of ["liveTitle", "liveIntro", "liveForYou", "liveWorld", "liveRooms", "liveEvents", "liveSafety"]) {
+            if (!html.includes('data-i18n="' + key + '"')) {
+              throw new Error("Missing HTML translation binding: " + key);
+            }
+          }
+          console.log("PASS ICHU LIVE HTML translation bindings");
+          NODE
+      - name: Verify ICHU LIVE safety copy in all five locales
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const app = fs.readFileSync("app.js", "utf8");
+          const locales = ["ml", "en", "ar", "hi", "ur"];
+          const marker = "/* ICHU LIVE safety copy";
+          const start = app.indexOf(marker);
+          const end = app.indexOf("function applyLanguage", start);
+          if (start < 0 || end < 0) throw new Error("ICHU LIVE safety localization section not found");
+          const section = app.slice(start, end);
+          const dictionaries = {};
+          for (const locale of locales) {
+            const line = section.split("\n").find(value =>
+              value.startsWith(`Object.assign(languageText.${locale},{`)
+            );
+            if (!line) throw new Error(`Missing safety copy for ${locale}`);
+            const json = line.slice(line.indexOf("{"), line.lastIndexOf(");"));
+            dictionaries[locale] = JSON.parse(json);
+            for (const [key, value] of Object.entries(dictionaries[locale])) {
+              if (typeof value !== "string" || !value.trim()) {
+                throw new Error(`Empty or invalid ${locale} translation: ${key}`);
+              }
+            }
+          }
+          const expected = Object.keys(dictionaries.en).sort();
+          if (expected.length !== 35) throw new Error(`Expected 35 safety keys, found ${expected.length}`);
+          for (const locale of locales) {
+            const actual = Object.keys(dictionaries[locale]).sort();
+            if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+              throw new Error(`Safety translation keys differ for ${locale}`);
+            }
+            console.log(`PASS ${locale}: ${actual.length} complete safety strings`);
+          }
+          console.log("PASS ICHU LIVE safety localization parity");
+          NODE
       - name: Verify viewer-local timezone formatting
         run: |
           node <<'NODE'

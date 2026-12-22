@@ -16,20 +16,22 @@ android {
         versionName = "1.0.12"
     }
 
+    // Release credentials are optional while configuring debug builds.
+    // The release workflow supplies all four values; never commit signing material.
     signingConfigs {
         create("release") {
-            storeFile = file(requireNotNull(System.getenv("ICHU_RELEASE_STORE_FILE")) {
-                "ICHU_RELEASE_STORE_FILE is missing"
-            })
-            storePassword = requireNotNull(System.getenv("ICHU_RELEASE_STORE_PASSWORD")) {
-                "ICHU_RELEASE_STORE_PASSWORD is missing"
-            }
-            keyAlias = requireNotNull(System.getenv("ICHU_RELEASE_KEY_ALIAS")) {
-                "ICHU_RELEASE_KEY_ALIAS is missing"
-            }
-            keyPassword = requireNotNull(System.getenv("ICHU_RELEASE_KEY_PASSWORD")) {
-                "ICHU_RELEASE_KEY_PASSWORD is missing"
-            }
+            System.getenv("ICHU_RELEASE_STORE_FILE")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { storeFile = file(it) }
+            System.getenv("ICHU_RELEASE_STORE_PASSWORD")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { storePassword = it }
+            System.getenv("ICHU_RELEASE_KEY_ALIAS")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { keyAlias = it }
+            System.getenv("ICHU_RELEASE_KEY_PASSWORD")
+                ?.takeIf { it.isNotBlank() }
+                ?.let { keyPassword = it }
         }
     }
 

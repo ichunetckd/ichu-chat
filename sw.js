@@ -1,7 +1,7 @@
-const CACHE_NAME = "ichu-chat-shell-v11";
+const CACHE_NAME = "ichu-chat-shell-v13";
 const SHELL_FILES = [
   "./", "./index.html", "./app.js", "./style.css",
-  "./manifest.webmanifest", "./icon.svg", "./samastha-banner.webp"
+  "./manifest.webmanifest", "./icon.svg", "./samastha-banner.webp", "./ichu-live-state.js"
 ];
 
 self.addEventListener("install", event => {

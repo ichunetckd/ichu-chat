@@ -25,7 +25,7 @@ on:
       - "*.mp4"
 
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: ichu-chat-android-apk
@@ -33,8 +33,18 @@ concurrency:
 
 jobs:
   build:
+    if: github.ref == 'refs/heads/main'
+    permissions:
+      contents: write
     runs-on: ubuntu-latest
     steps:
+      - name: Block APK release workflow outside main
+        shell: bash
+        run: |
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "Release APK workflow is restricted to the main branch. No signing or publishing will run."
+            exit 1
+          fi
       - name: Checkout source
         uses: actions/checkout@v4
 
@@ -128,6 +138,7 @@ jobs:
           retention-days: 30
 
       - name: Publish direct APK download
+        if: github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ichu-chat-v${{ steps.app_version.outputs.name }}

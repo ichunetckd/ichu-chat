@@ -13,7 +13,7 @@
   <meta name="apple-mobile-web-app-title" content="ICHU CHAT">
   <link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>
   <link rel="preconnect" href="https://vgnxiqsyupcqdojbwrlq.supabase.co" crossorigin>
-  <link rel="stylesheet" href="style.css?v=20261219-localtime1">
+  <link rel="stylesheet" href="style.css?v=20261222-ichulive1">
   <script defer src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 
@@ -81,13 +81,6 @@
           <span class="chatgpt-side-mark" aria-hidden="true">✳</span>
           <span>ChatGPT</span>
         </a>
-        <nav class="quick-actions whatsapp-tabs" aria-label="Main navigation">
-          <button data-tab="chats" class="active"><span data-i18n="chats">Chats</span></button>
-          <button data-tab="groups"><span data-i18n="groups">Groups</span></button>
-          <button data-tab="status"><span data-i18n="status">Status</span></button>
-          <button data-tab="calls"><span data-i18n="calls">കോളുകൾ</span></button>
-        </nav>
-
         <div id="chatsTab" class="tab-content">
           <button id="ichuMeetOpenBtn" class="ichu-meet-launch-card" type="button">
             <span class="ichu-meet-launch-icon" aria-hidden="true">▣</span>
@@ -151,6 +144,62 @@
           <div id="callHistoryList" class="call-history-list" aria-live="polite">
             <div class="call-history-empty">കോൾ ഹിസ്റ്ററി ലോഡ് ചെയ്യുന്നു…</div>
           </div>
+        </div>
+
+        <div id="liveTab" class="tab-content hidden" aria-labelledby="liveTabTitle">
+          <section class="ichu-live-hero">
+            <div class="ichu-live-globe" aria-hidden="true">🌍</div>
+            <div class="ichu-live-kicker" data-i18n="liveEyebrow">CONNECT BEYOND LIMITS</div>
+            <h2 id="liveTabTitle" data-i18n="liveTitle">ICHU LIVE</h2>
+            <p data-i18n="liveIntro">Discover conversations, communities and events around the world.</p>
+            <span class="ichu-live-preview-tag" data-i18n="livePreview">Preview · Not connected yet</span>
+          </section>
+          <div class="ichu-live-section-heading" data-i18n="liveExplore">Explore ICHU LIVE</div>
+          <div class="ichu-live-grid">
+            <article class="ichu-live-tile">
+              <span aria-hidden="true">✨</span>
+              <h3 data-i18n="liveForYou">For You</h3>
+              <p data-i18n="liveForYouHelp">Discover topics selected by your interests.</p>
+              <small data-i18n="liveComingSoon">Coming soon</small>
+            </article>
+            <article class="ichu-live-tile">
+              <span aria-hidden="true">🌐</span>
+              <h3 data-i18n="liveWorld">World</h3>
+              <p data-i18n="liveWorldHelp">Explore public conversations by country and language.</p>
+              <small data-i18n="liveComingSoon">Coming soon</small>
+            </article>
+            <article class="ichu-live-tile">
+              <span aria-hidden="true">🎙️</span>
+              <h3 data-i18n="liveRooms">Live Rooms</h3>
+              <p data-i18n="liveRoomsHelp">Join live voice discussions with other members.</p>
+              <small data-i18n="liveComingSoon">Coming soon</small>
+            </article>
+            <article class="ichu-live-tile">
+              <span aria-hidden="true">📅</span>
+              <h3 data-i18n="liveEvents">Events</h3>
+              <p data-i18n="liveEventsHelp">Find online and local community events.</p>
+              <small data-i18n="liveComingSoon">Coming soon</small>
+            </article>
+          </div>
+          <section class="ichu-live-feed" aria-labelledby="ichuLiveFeedTitle">
+            <div class="ichu-live-feed-heading">
+              <div><span class="ichu-live-feed-eyebrow" data-i18n="liveFeedEyebrow">PUBLIC DISCUSSIONS</span><h3 id="ichuLiveFeedTitle" data-i18n="liveFeedTitle">World Feed</h3></div>
+              <span class="ichu-live-feed-status" data-i18n="liveFeedOffline">Not connected</span>
+            </div>
+            <div class="ichu-live-feed-tabs" role="group" aria-label="Feed views">
+              <button type="button" class="active" disabled aria-current="page" data-i18n="liveFeedForYou">For You</button>
+              <button type="button" disabled data-i18n="liveFeedWorld">World</button>
+            </div>
+            <div class="ichu-live-compose-preview" aria-disabled="true">
+              <div class="ichu-live-compose-avatar" aria-hidden="true">I</div>
+              <div class="ichu-live-compose-copy"><strong data-i18n="liveFeedComposeTitle">Share with the world</strong><p data-i18n="liveFeedComposeHelp">Posting will be enabled after the secure feed service is connected.</p></div>
+              <button type="button" disabled data-i18n="liveFeedPost">Post</button>
+            </div>
+            <div class="ichu-live-empty" role="status" aria-live="polite">
+              <span aria-hidden="true">🌍</span><strong data-i18n="liveFeedEmptyTitle">Your world feed is being prepared</strong><p data-i18n="liveFeedEmptyHelp">Real public posts will appear here after the feed is securely connected. No sample posts are shown.</p>
+            </div>
+          </section>
+          <p class="ichu-live-safety-note" data-i18n="liveSafety">Your privacy comes first. Nearby discovery and live media will require your choice and permission.</p>
         </div>
 
       </div>
@@ -547,11 +596,12 @@
       </section>
 
       <!-- BOTTOM NAVIGATION -->
-      <nav id="bottomNav" class="bottom-nav">
-        <button data-tab="chats">💬<span>Chats</span></button>
-        <button data-tab="groups">👥<span>Groups</span></button>
-        <button data-tab="status">⭕<span>Status</span></button>
-        <button data-tab="calls">☎<span>Calls</span></button>
+      <nav id="bottomNav" class="bottom-nav" aria-label="Main navigation">
+        <button data-tab="chats">💬<span data-i18n="chats">Chats</span></button>
+        <button data-tab="groups">👥<span data-i18n="groups">Groups</span></button>
+        <button data-tab="status">⭕<span data-i18n="status">Status</span></button>
+        <button data-tab="calls">☎<span data-i18n="calls">Calls</span></button>
+        <button data-tab="live" aria-label="ICHU LIVE">🌍<span data-i18n="live">LIVE</span></button>
       </nav>
 
     </section>
@@ -585,7 +635,8 @@
 
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-app-compat.js"></script>
 <script defer src="https://www.gstatic.com/firebasejs/10.13.2/firebase-messaging-compat.js"></script>
-<script defer src="app.js?v=20261219-pushsync1"></script>
+<script defer src="ichu-live-state.js?v=20261222-1"></script>
+<script defer src="app.js?v=20261222-ichulive2"></script>
 
 
 </body>
