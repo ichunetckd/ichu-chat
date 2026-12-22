@@ -94,3 +94,24 @@ The project's Supabase Security Advisor was also read on 2026-12-22:
 - `public.message_push_deliveries`: RLS enabled but no policies exist (INFO). This generally means client access is denied unless access is intentionally provided through a trusted server-side path; verify its intended use before changing it.
 - `public.test_ichu`: RLS enabled but no policies exist (INFO). Confirm whether this is a disposable test table and whether it should be archived or retained.
 - Leaked password protection is disabled (WARN). This is an Auth hardening recommendation; it is not required for the ICHU LIVE preview shell. Review separately before changing sign-in behavior.
+
+
+## Fresh policy-definition recheck (2026-12-22)
+
+The full current definitions for the five affected tables were re-fetched from `pg_policies` on 2026-12-22. The same ten self-comparisons listed above remain present. The recheck also confirms that policy review must consider **all policies for each command**, not only the malformed expression.
+
+Important Postgres behavior: the affected policies are marked `PERMISSIVE`. Multiple permissive policies for the same role and command are combined with OR semantics; a separate permissive policy can therefore continue granting access even after one malformed policy is corrected. The remediation must inventory every policy on each affected table/action, then consolidate or deliberately constrain the complete authorization expression. Do not assume that fixing the ten predicates alone closes the access path.
+
+Specific additional observations from the re-fetched definitions:
+
+- `messages` has distinct SELECT, INSERT, UPDATE, and DELETE policies. Its SELECT policy intentionally includes sender-self and chat-owner paths as well as membership/audience paths; each path needs an explicit product decision and cross-community test.
+- The community moderation UPDATE policy has an owner path and a moderator path. The moderator path's chat comparison is uncorrelated. UPDATE must also preserve protected columns; row-level `USING` / `WITH CHECK` alone may not be enough to restrict which columns a client can change, so review grants and use a controlled server-side moderation operation or column-level privileges if needed.
+- The community report INSERT policy checks that the caller is a member of *some* chat because its membership subquery is self-correlated. It does not currently prove that the caller belongs to the report's target chat.
+- The join-request INSERT policy's approval-mode lookup is also self-correlated and does not prove that the request targets a chat configured for approval.
+- The open-community INSERT policy has the same problem: the open setting is not correlated to the target chat.
+
+These are authorization-logic findings from policy text, not evidence that unauthorized access was attempted or observed. Before a migration, re-read definitions again, inspect grants and constraints, and test via authenticated API sessions in an isolated database.
+
+## Release gate update
+
+A policy patch is not accepted merely because the self-comparisons disappear. It must also demonstrate that no other permissive policy, table grant, RPC, view, trigger, or server endpoint reopens the same cross-community path. The test matrix above is mandatory. Production remains unchanged.
