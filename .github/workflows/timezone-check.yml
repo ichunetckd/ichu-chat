@@ -21,6 +21,8 @@ jobs:
           node-version: 20
       - name: Check application JavaScript syntax
         run: node --check app.js
+      - name: Run app behavior and release-safety regression tests
+        run: node --test tests/app-regressions.test.js
       - name: Run full five-language UI translation regression checks
         run: node scripts/check-i18n.mjs
 
