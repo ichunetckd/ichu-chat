@@ -142,3 +142,20 @@ The review also confirmed:
 2. Verify whether the broad TRUNCATE ACLs are reachable from any client-facing or callable server route. Remove them from `anon` and `authenticated` if not required, only via a separately reviewed migration.
 3. Verify that authenticated DML grants are intentionally required on moderator/report/request tables; RLS must deny all unauthorized row paths and updates to privileged columns.
 4. Re-test effective privileges after any grant change. RLS tests alone do not validate SQL privileges.
+
+
+## API schema and function ACL recheck (2026-12-22)
+
+A further read-only catalog check examined schema USAGE and function EXECUTE privileges for the current `public` and `private` schemas.
+
+Observed results:
+- `authenticated` has USAGE on the `private` schema; `anon` does not.
+- `private.community_audience_visible(text,text)` is SECURITY DEFINER, has an empty search_path, and has EXECUTE privilege for both `anon` and `authenticated`. The lack of `anon` schema USAGE prevents direct name resolution through normal SQL/API access unless some other privileged wrapper is involved. Keep the function body and grants under review.
+- `private.is_chat_member(uuid)` is SECURITY DEFINER with an empty search_path; authenticated has EXECUTE, anon does not.
+- `private.validate_message_reply()` is a trigger function; neither anon nor authenticated has direct EXECUTE. It remains attached as a database trigger.
+- `public.is_chat_member(uuid)` is SECURITY DEFINER but neither anon nor authenticated has EXECUTE.
+- `public.set_community_message_moderation()` is a trigger function, not SECURITY DEFINER. Its catalog EXECUTE privilege is present for anon/authenticated, but trigger functions cannot be invoked as ordinary RPC functions.
+
+The database session returned NULL for the `pgrst.db_schemas` and related PostgREST runtime settings. Therefore this SQL inspection does **not** establish the configured Data API exposed-schema list. Do not conclude that `private` is or is not exposed based on these NULL settings. Verify the Data API exposed schemas in the Supabase project settings before any release decision.
+
+This check is catalog evidence only; it did not invoke any function through HTTP/PostgREST and did not change privileges, schema settings, functions, or data.
