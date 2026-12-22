@@ -30,42 +30,42 @@ jobs:
           const fs = require("node:fs");
           const app = fs.readFileSync("app.js", "utf8");
           const html = fs.readFileSync("index.html", "utf8");
-          const liveStart = app.indexOf("/* ICHU LIVE preview labels");
-          const liveEnd = app.indexOf("function applyLanguage", liveStart);
-          const liveSection = app.slice(liveStart, liveEnd);
           const locales = ["ml", "en", "ar", "hi", "ur"];
           const keys = [
-            "live", "liveEyebrow", "liveTitle", "liveIntro",
-            "livePreview", "liveExplore", "liveForYou", "liveForYouHelp",
-            "liveWorld", "liveWorldHelp", "liveRooms", "liveRoomsHelp",
-            "liveEvents", "liveEventsHelp", "liveComingSoon", "liveSafety",
-            "liveFeedEyebrow", "liveFeedTitle", "liveFeedOffline", "liveFeedForYou", "liveFeedWorld",
-            "liveFeedComposeTitle", "liveFeedComposeHelp", "liveFeedPost", "liveFeedEmptyTitle", "liveFeedEmptyHelp"
+            "live", "liveEyebrow", "liveTitle", "liveIntro", "livePreview",
+            "liveExplore", "liveForYou", "liveForYouHelp", "liveWorld",
+            "liveWorldHelp", "liveRooms", "liveRoomsHelp", "liveEvents",
+            "liveEventsHelp", "liveComingSoon", "liveSafety",
+            "liveFeedEyebrow", "liveFeedTitle", "liveFeedOffline",
+            "liveFeedForYou", "liveFeedWorld", "liveFeedComposeTitle",
+            "liveFeedComposeHelp", "liveFeedPost", "liveFeedEmptyTitle",
+            "liveFeedEmptyHelp"
           ];
           for (const locale of locales) {
-            const marker = `Object.assign(languageText.${locale},{`;
-            const blocks = liveSection.split("\\n").filter(line => line.startsWith(marker));
-            if (blocks.length === 0) throw new Error(`Missing LIVE translation block for ${locale}`);
-            const block = blocks.join("\\n");
             for (const key of keys) {
-              if (!new RegExp(`(?:^|[,\\s{])${key}:`).test(block)) {
-                throw new Error(`Missing ${key} translation for ${locale}`);
+              const pattern = new RegExp(
+                "Object\\.assign\\(languageText\\." + locale +
+                ",\\{[^}]*\\b" + key + ":"
+              );
+              if (!pattern.test(app)) {
+                throw new Error("Missing " + key + " translation for " + locale);
               }
             }
-            const localeStart = app.indexOf(`  ${locale}:{`);
+            const localeStart = app.indexOf("  " + locale + ":{");
+            if (localeStart < 0) throw new Error("Missing locale dictionary " + locale);
             const nextLocale = locales
-              .map(name => app.indexOf(`  ${name}:{`, localeStart + 1))
+              .map(name => app.indexOf("  " + name + ":{", localeStart + 1))
               .filter(index => index > localeStart)
-              .sort((a, b) => a - b)[0] ?? app.indexOf("const languageText = {", localeStart + 1);
-            const localeBlock = app.slice(localeStart, nextLocale > localeStart ? nextLocale : localeStart + 12000);
-            if (!new RegExp(`(?:^|[,\\s{])calls:`).test(localeBlock)) {
-              throw new Error(`Missing Calls navigation label for ${locale}`);
+              .sort((a, b) => a - b)[0];
+            const localeBlock = app.slice(localeStart, nextLocale > 0 ? nextLocale : localeStart + 12000);
+            if (!/\bcalls:/.test(localeBlock)) {
+              throw new Error("Missing Calls navigation label for " + locale);
             }
-            console.log(`PASS ${locale}: Calls + ${keys.length} ICHU LIVE labels`);
+            console.log("PASS " + locale + ": Calls + " + keys.length + " ICHU LIVE labels");
           }
           for (const key of ["liveTitle", "liveIntro", "liveForYou", "liveWorld", "liveRooms", "liveEvents", "liveSafety"]) {
-            if (!html.includes(`data-i18n="${key}"`)) {
-              throw new Error(`Missing HTML translation binding: ${key}`);
+            if (!html.includes('data-i18n="' + key + '"')) {
+              throw new Error("Missing HTML translation binding: " + key);
             }
           }
           console.log("PASS ICHU LIVE HTML translation bindings");
