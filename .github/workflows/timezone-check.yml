@@ -44,11 +44,9 @@ jobs:
           ];
           for (const locale of locales) {
             const marker = `Object.assign(languageText.${locale},{`;
-            const start = app.indexOf(marker);
-            if (start < 0) throw new Error(`Missing LIVE translation block for ${locale}`);
-            const end = liveSection.indexOf("});", start);
-            if (end < 0) throw new Error(`Unclosed LIVE translation block for ${locale}`);
-            const block = liveSection.slice(start, end);
+            const blocks = liveSection.split("\\n").filter(line => line.startsWith(marker));
+            if (blocks.length === 0) throw new Error(`Missing LIVE translation block for ${locale}`);
+            const block = blocks.join("\\n");
             for (const key of keys) {
               if (!new RegExp(`(?:^|[,\\s{])${key}:`).test(block)) {
                 throw new Error(`Missing ${key} translation for ${locale}`);
