@@ -1,0 +1,95 @@
+name: ICHU Android debug build validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "android-app/**"
+      - ".github/workflows/android-build-check.yml"
+      - ".github/workflows/android-apk.yml"
+      - "index.html"
+      - "app.js"
+      - "style.css"
+      - "sw.js"
+      - "ichu-live-state.js"
+      - "manifest.webmanifest"
+      - "icon.svg"
+      - "*.webp"
+      - "*.png"
+      - "*.jpg"
+      - "*.jpeg"
+      - "*.gif"
+      - "*.woff"
+      - "*.woff2"
+      - "*.mp3"
+      - "*.wav"
+      - "*.mp4"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ichu-android-debug-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  debug-build:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Set up Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          export ANDROID_HOME="$RUNNER_TEMP/android-sdk"
+          mkdir -p "$ANDROID_HOME/cmdline-tools"
+          curl -fsSL "https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip" -o "$RUNNER_TEMP/android-tools.zip"
+          unzip -q "$RUNNER_TEMP/android-tools.zip" -d "$ANDROID_HOME/cmdline-tools"
+          mv "$ANDROID_HOME/cmdline-tools/cmdline-tools" "$ANDROID_HOME/cmdline-tools/latest"
+          echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$ANDROID_HOME" >> "$GITHUB_ENV"
+          echo "$ANDROID_HOME/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --licenses || true
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$ANDROID_HOME" "platforms;android-36" "build-tools;36.0.0" "platform-tools"
+
+      - name: Check web runtime syntax and translations
+        run: |
+          node --check app.js
+          node --check sw.js
+          node scripts/check-i18n.mjs
+
+      - name: Package website runtime into Android assets
+        shell: bash
+        run: |
+          set -euo pipefail
+          PUBLIC_DIR="android-app/app/src/main/assets/public"
+          mkdir -p "$PUBLIC_DIR"
+          find . -maxdepth 1 -type f \( -name '*.html' -o -name '*.js' -o -name '*.css' -o -name '*.webmanifest' -o -name '*.svg' -o -name '*.webp' -o -name '*.png' -o -name '*.jpg' -o -name '*.jpeg' -o -name '*.gif' -o -name '*.woff' -o -name '*.woff2' -o -name '*.mp3' -o -name '*.wav' -o -name '*.mp4' \) -exec cp -f {} "$PUBLIC_DIR/" \;
+          for required in index.html app.js style.css manifest.webmanifest icon.svg; do
+            test -s "$PUBLIC_DIR/$required" || { echo "Missing website runtime asset: $required"; exit 1; }
+          done
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Build unsigned Android debug APK
+        run: gradle --no-daemon -p android-app :app:assembleDebug
+
+      - name: Upload debug APK for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ichu-chat-android-debug-apk
+          path: android-app/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14
