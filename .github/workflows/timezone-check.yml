@@ -40,7 +40,7 @@ jobs:
             "liveWorld", "liveWorldHelp", "liveRooms", "liveRoomsHelp",
             "liveEvents", "liveEventsHelp", "liveComingSoon", "liveSafety",
             "liveFeedEyebrow", "liveFeedTitle", "liveFeedOffline", "liveFeedForYou", "liveFeedWorld",
-            "liveFeedComposeTitle", "liveFeedComposeHelp", "liveFeedPost", "liveFeedEmptyTitle", "liveFeedEmptyHelp"]
+            "liveFeedComposeTitle", "liveFeedComposeHelp", "liveFeedPost", "liveFeedEmptyTitle", "liveFeedEmptyHelp"
           ];
           for (const locale of locales) {
             const marker = `Object.assign(languageText.${locale},{`;
