@@ -179,3 +179,30 @@ Interpretation and safe handling:
 - No DDL, grants, policies, rows, or Auth settings were changed.
 
 The leaked-password-protection advisor warning remains a separate Auth hardening decision. It was not changed because it may affect existing password sign-in behavior and requires explicit review.
+
+
+## Trace of `message_push_deliveries` server-side access (2026-12-22)
+
+A read-only inspection traced the INFO finding to the existing push-notification pipeline.
+
+### Confirmed path
+
+1. `public.messages` has an AFTER INSERT trigger named `message_insert_push_notification`.
+2. The trigger calls `supabase_functions.ichu_message_push_vault()`, a SECURITY DEFINER trigger function with an empty search_path.
+3. That function reads the `ichu_push_webhook_secret` from Vault and posts the inserted message event to the `message-push` Edge Function. The webhook secret is sent in the `x-ichu-webhook-secret` header.
+4. The active `message-push` Edge Function is version 8, has JWT verification disabled, but explicitly rejects requests without the configured webhook secret.
+5. The Edge Function reads chat/member/profile/push-subscription data and uses the server-side Supabase secret key (the `sb_secret_` key from `SUPABASE_SECRET_KEYS.default`) to reserve a delivery row with POST, mark it sent with PATCH, or remove a failed reservation with DELETE.
+6. The delivery table has columns `message_id`, `recipient_id`, `status`, `created_at`, and `delivered_at`. Its primary key is `(message_id, recipient_id)`; the status check permits `processing` and `sent`.
+
+A catalog search of ordinary SQL function/procedure bodies found no direct SQL function reference to `message_push_deliveries`. The table has no user-defined triggers attached. The inspected `message-push` Edge Function is therefore the identified application write path; this does not rule out other privileged paths not represented in the inspected catalog/code.
+
+### Security interpretation
+
+- Zero client-facing RLS policies and no ordinary SELECT/INSERT/UPDATE/DELETE grants for `anon` or `authenticated` are consistent with the design: the delivery ledger is server-managed, not a client-readable table.
+- Do **not** add client policies or DML grants to silence the Security Advisor. Doing so would unnecessarily expose notification-delivery metadata and could let clients interfere with deduplication.
+- The Edge Function's webhook secret check is essential because `verify_jwt=false`. Preserve that authentication gate; do not weaken it.
+- The server-side Supabase secret key must remain exclusively in Edge Function secrets and must never be exposed to browser/PWA code.
+- The earlier TRUNCATE ACL entries for client roles remain a separate hardening concern. This trace does not prove a client can invoke TRUNCATE through PostgREST. Inspect the actual Data API exposed schemas, RPCs, default privileges, and any alternate SQL execution routes before preparing a narrowly scoped grant-revocation migration.
+- `test_ichu` remains unexplained; its ownership, no-policy state, and client ACLs were observed, but its purpose and any trusted server-side use still need tracing.
+
+No function, trigger, secret, policy, grant, row, or Edge Function was changed. `clever-task` was not inspected or modified as part of this trace.
