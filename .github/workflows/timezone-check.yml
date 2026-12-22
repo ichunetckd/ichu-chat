@@ -22,6 +22,24 @@ jobs:
         run: node --check app.js
       - name: Check ICHU LIVE state helper syntax
         run: node --check ichu-live-state.js
+      - name: Verify ICHU LIVE helper is available offline
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const html = fs.readFileSync("index.html", "utf8");
+          const sw = fs.readFileSync("sw.js", "utf8");
+          if (!sw.includes('"./ichu-live-state.js"')) {
+            throw new Error("Service worker does not precache ICHU LIVE state helper");
+          }
+          if (html.indexOf("ichu-live-state.js") < 0 ||
+              html.indexOf("ichu-live-state.js") > html.indexOf("app.js?v=")) {
+            throw new Error("ICHU LIVE state helper must load before app.js");
+          }
+          if (!/const CACHE_NAME = "ichu-chat-shell-v(?:1[3-9]|[2-9][0-9]+)";/.test(sw)) {
+            throw new Error("Service worker shell cache version was not advanced");
+          }
+          console.log("PASS ICHU LIVE helper precache and script order");
+          NODE
       - name: Test ICHU LIVE feed state transitions
         run: node --test tests/ichu-live-state.test.js
       - name: Verify navigation and ICHU LIVE translations
