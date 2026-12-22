@@ -4,6 +4,8 @@ const fs = require("node:fs");
 
 const app = fs.readFileSync("app.js", "utf8");
 const apk = fs.readFileSync(".github/workflows/android-apk.yml", "utf8");
+const androidCheck = fs.readFileSync(".github/workflows/android-build-check.yml", "utf8");
+const androidGradle = fs.readFileSync("android-app/app/build.gradle.kts", "utf8");
 
 test("toast helper never stringifies a Promise into [object Promise]", () => {
   const start = app.indexOf("function note(message)");
@@ -42,4 +44,19 @@ test("Android APK signing and publishing are blocked outside main", () => {
   assert.ok(publish > guard, "publish step follows guard");
   assert.match(apk.slice(publish), /if: github\.ref == 'refs\/heads\/main'/,
     "GitHub Release publishing is main-only");
+});
+
+test("Android pull-request build needs no release signing secrets", () => {
+  assert.match(androidCheck, /pull_request:/);
+  assert.match(androidCheck, /contents: read/);
+  assert.match(androidCheck, /:app:assembleDebug/);
+  assert.match(androidCheck, /ichu-chat-android-debug-apk/);
+  assert.doesNotMatch(androidCheck, /ICHU_RELEASE_(?:KEYSTORE|STORE_PASSWORD|KEY_ALIAS|KEY_PASSWORD)/);
+  assert.match(androidGradle, /System\.getenv\("ICHU_RELEASE_STORE_FILE"\)/);
+  assert.doesNotMatch(androidGradle, /requireNotNull\(System\.getenv/);
+});
+
+test("signed Android release job is main-only and write permission is job-scoped", () => {
+  assert.match(apk, /permissions:\s*\n\s*contents: read/);
+  assert.match(apk, /jobs:\s*\n\s*build:\s*\n\s*if: github\.ref == 'refs\/heads\/main'\s*\n\s*permissions:\s*\n\s*contents: write/);
 });
