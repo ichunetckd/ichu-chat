@@ -64,6 +64,42 @@ jobs:
           }
           console.log("PASS ICHU LIVE HTML translation bindings");
           NODE
+      - name: Verify ICHU LIVE safety copy in all five locales
+        run: |
+          node <<'NODE'
+          const fs = require("node:fs");
+          const app = fs.readFileSync("app.js", "utf8");
+          const locales = ["ml", "en", "ar", "hi", "ur"];
+          const marker = "/* ICHU LIVE safety copy";
+          const start = app.indexOf(marker);
+          const end = app.indexOf("function applyLanguage", start);
+          if (start < 0 || end < 0) throw new Error("ICHU LIVE safety localization section not found");
+          const section = app.slice(start, end);
+          const dictionaries = {};
+          for (const locale of locales) {
+            const line = section.split("\n").find(value =>
+              value.startsWith(`Object.assign(languageText.${locale},{`)
+            );
+            if (!line) throw new Error(`Missing safety copy for ${locale}`);
+            const json = line.slice(line.indexOf("{"), line.lastIndexOf(");"));
+            dictionaries[locale] = JSON.parse(json);
+            for (const [key, value] of Object.entries(dictionaries[locale])) {
+              if (typeof value !== "string" || !value.trim()) {
+                throw new Error(`Empty or invalid ${locale} translation: ${key}`);
+              }
+            }
+          }
+          const expected = Object.keys(dictionaries.en).sort();
+          if (expected.length !== 35) throw new Error(`Expected 35 safety keys, found ${expected.length}`);
+          for (const locale of locales) {
+            const actual = Object.keys(dictionaries[locale]).sort();
+            if (JSON.stringify(actual) !== JSON.stringify(expected)) {
+              throw new Error(`Safety translation keys differ for ${locale}`);
+            }
+            console.log(`PASS ${locale}: ${actual.length} complete safety strings`);
+          }
+          console.log("PASS ICHU LIVE safety localization parity");
+          NODE
       - name: Verify viewer-local timezone formatting
         run: |
           node <<'NODE'
