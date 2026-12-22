@@ -44,7 +44,7 @@ jobs:
           ];
           for (const locale of locales) {
             const marker = `Object.assign(languageText.${locale},{`;
-            const start = liveSection.indexOf(marker);
+            const start = app.indexOf(marker);
             if (start < 0) throw new Error(`Missing LIVE translation block for ${locale}`);
             const end = liveSection.indexOf("});", start);
             if (end < 0) throw new Error(`Unclosed LIVE translation block for ${locale}`);
