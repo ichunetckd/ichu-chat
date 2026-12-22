@@ -6,6 +6,8 @@ on:
     paths:
       - "app.js"
       - "index.html"
+      - "ichu-live-state.js"
+      - "tests/ichu-live-state.test.js"
       - ".github/workflows/timezone-check.yml"
 
 jobs:
@@ -18,6 +20,10 @@ jobs:
           node-version: 20
       - name: Check application JavaScript syntax
         run: node --check app.js
+      - name: Check ICHU LIVE state helper syntax
+        run: node --check ichu-live-state.js
+      - name: Test ICHU LIVE feed state transitions
+        run: node --test tests/ichu-live-state.test.js
       - name: Verify navigation and ICHU LIVE translations
         run: |
           node <<'NODE'
