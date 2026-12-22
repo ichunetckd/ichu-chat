@@ -3038,8 +3038,11 @@ async function loadChats() {
     const unread = unreadByChat[c.id] || 0;
     return { chat: c, person, title, latest, preview, isOnline, unread };
   }).sort((a, b) => {
-    if (!!a.unread !== !!b.unread) return a.unread ? -1 : 1;
-    return new Date(b.latest?.created_at || 0) - new Date(a.latest?.created_at || 0);
+    // Keep the chat with the newest activity at the top, even when another
+    // chat has unread messages. Unread status remains visible as a badge.
+    const activityOrder = new Date(b.latest?.created_at || 0) - new Date(a.latest?.created_at || 0);
+    if (activityOrder) return activityOrder;
+    return Number(b.unread > 0) - Number(a.unread > 0);
   }).map(({chat:c,person,title,latest,preview,isOnline,unread}) =>
     `<button class="chat-list-row${unread ? ' has-unread' : ''}" data-open="${esc(c.id)}" data-title="${esc(title)}" data-type="private" data-member-id="${esc(person?.id || "")}">
       <span class="chat-avatar-wrap">${avatarMarkup(person?.avatar_url, title)}${isOnline ? '<i class="online-dot" aria-label="Online"></i>' : ''}</span>
