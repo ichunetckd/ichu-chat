@@ -206,3 +206,25 @@ A catalog search of ordinary SQL function/procedure bodies found no direct SQL f
 - `test_ichu` remains unexplained; its ownership, no-policy state, and client ACLs were observed, but its purpose and any trusted server-side use still need tracing.
 
 No function, trigger, secret, policy, grant, row, or Edge Function was changed. `clever-task` was not inspected or modified as part of this trace.
+
+
+## ACL provenance and default-privilege review (2026-12-22)
+
+A read-only catalog inspection identified a likely common source for the repeated client ACL entries.
+
+- All seven inspected public tables (`chat_members`, `community_join_requests`, `community_moderators`, `community_reports`, `messages`, `message_push_deliveries`, and `test_ichu`) are owned by `postgres`.
+- Their ACL entries for `anon` and `authenticated` were granted by `postgres`.
+- The current default table privileges for objects created by role `postgres` in schema `public` include `Dxtm` for `anon`, `authenticated`, and `service_role`. In PostgreSQL ACL notation these are TRUNCATE (`D`), REFERENCES (`x`), TRIGGER (`t`), and MAINTAIN (`m`); they do not include ordinary SELECT/INSERT/UPDATE/DELETE.
+- The current per-table ACLs also contain additional DML privileges on some Community tables, so the default ACL alone does not explain every privilege. The delivery table's service_role DML privileges are likewise broader than the default entry.
+
+This is strong evidence that at least the repeated TRUNCATE/REFERENCES/TRIGGER/MAINTAIN grants are inherited from the `postgres` role's public-schema default privileges, rather than being unique to one table. It is not a complete historical audit of who changed the default ACL or when.
+
+### Recommended hardening review (not applied)
+
+1. Confirm which deployment/migration role creates public tables and whether any application feature depends on client-side REFERENCES, TRIGGER, TRUNCATE, or MAINTAIN privileges. Ordinary browser/PWA clients should not need these privileges.
+2. Review the default privileges for both `postgres` and `supabase_admin` creation paths; do not change one role while overlooking the other.
+3. Prepare a reviewed migration to revoke unnecessary client default privileges and remove unnecessary existing per-table grants from `anon` and `authenticated`. Preserve the service-role/server path and table-owner rights.
+4. Recheck every affected table with `aclexplode` / effective privilege tests, then run authenticated and anonymous negative tests through the Data API.
+5. Verify that future tables created by the actual migration role no longer inherit unwanted client privileges.
+
+No default ACL, table ACL, grant, policy, or other production setting was changed. The authoritative migration workflow and exact deployment role still need confirmation before a migration can be safely prepared.
