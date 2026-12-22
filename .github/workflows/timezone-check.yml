@@ -20,6 +20,9 @@ jobs:
           node-version: 20
       - name: Check application JavaScript syntax
         run: node --check app.js
+      - name: Run full five-language UI translation regression checks
+        run: node scripts/check-i18n.mjs
+
       - name: Check ICHU LIVE state helper syntax
         run: node --check ichu-live-state.js
       - name: Verify ICHU LIVE helper is available offline
