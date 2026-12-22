@@ -228,3 +228,22 @@ This is strong evidence that at least the repeated TRUNCATE/REFERENCES/TRIGGER/M
 5. Verify that future tables created by the actual migration role no longer inherit unwanted client privileges.
 
 No default ACL, table ACL, grant, policy, or other production setting was changed. The authoritative migration workflow and exact deployment role still need confirmation before a migration can be safely prepared.
+
+
+## Historical webhook-secret literal and current runtime verification (2026-12-22)
+
+A deeper read-only review of the migration ledger found that migration `20261215152109_add_message_push_notifications` originally created the message INSERT webhook trigger with a literal value in the `x-ichu-webhook-secret` header. The literal is intentionally not reproduced in this report.
+
+Important qualification:
+- This is a historical value stored in `supabase_migrations.schema_migrations.statements`, not evidence by itself that an unauthenticated app user can retrieve it.
+- Catalog privilege checks show `anon` and `authenticated` have no USAGE on `supabase_migrations` and no SELECT privilege on `schema_migrations`. The ordinary client roles therefore cannot directly read this migration ledger through normal SQL privileges.
+- The current live trigger is no longer the original literal-header trigger. It calls `supabase_functions.ichu_message_push_vault()`, which retrieves the secret named `ichu_push_webhook_secret` from Vault at runtime and sends it in the request header.
+- The current Vault secret metadata shows that this named secret was created on 2026-12-18, after the original migration on 2026-12-15. The Edge Function is active at version 8 and validates the incoming header against its `CALL_PUSH_WEBHOOK_SECRET` environment variable. Secret values were not read, printed, or compared, so equality/current validity is not independently confirmed here.
+
+### Risk assessment and action
+
+This is a historical secret-retention finding, not a confirmed public disclosure or confirmed active-secret compromise. The later Vault-backed trigger is a safer runtime design, and the migration ledger is not readable by ordinary anon/authenticated roles according to the inspected grants.
+
+Recommended follow-up: verify through the Supabase dashboard's secret-management UI that the Vault value and Edge Function `CALL_PUSH_WEBHOOK_SECRET` are the same newly generated value, and that the old migration literal is no longer accepted. If that cannot be confirmed, rotate both sides together using a controlled change and test a real notification end-to-end. Do not paste either secret into chat, source control, or SQL migration text.
+
+No secret value was queried or displayed from Vault or Edge Function environment configuration. No secret, trigger, Edge Function, migration, grant, or production setting was changed.
