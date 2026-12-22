@@ -6,11 +6,12 @@ Status: **Not release-ready.** This report separates verified checks from blocke
 
 ## Verified in this audit
 
-- GitHub Actions workflow ICHU timezone validation, run 51002065636: **success**.
+- GitHub Actions workflow ICHU timezone validation, run 51002716723 (run #55): **success**.
 - Application JavaScript syntax: passed in CI.
 - ichu-live-state.js syntax: passed in CI.
 - ICHU LIVE state-transition tests: passed in CI.
 - Offline helper precache and script-order check: passed in CI.
+- Full HTML translation-key coverage and duplicate-ID regression check for ml, en, ar, hi, ur: passed in CI.
 - ICHU LIVE translation-key checks for ml, en, ar, hi, ur: passed in CI.
 - ICHU LIVE safety-copy checks for all five locales: passed in CI.
 - Viewer-local timezone formatting check: passed in CI.
@@ -26,8 +27,9 @@ Supabase project vgnxiqsyupcqdojbwrlq was inspected without making database chan
 1. Several Community RLS policies contain tautological comparisons such as cm.chat_id = cm.chat_id or s.chat_id = s.chat_id where the policy should correlate the subquery row with the target row. These comparisons do not enforce the intended community boundary.
 2. Affected policy areas include chat_members (moderator approval and open-community join), community_join_requests (moderator visibility/review), community_moderators (member visibility), community_reports (report insertion and moderator visibility/update), and messages (moderator update authorization).
 3. Multiple permissive policy warnings exist for chat_members INSERT and messages UPDATE. PostgreSQL combines permissive policies with OR semantics; fixing only one policy is not sufficient to prove the intended boundary.
-4. Supabase Security Advisor currently reports leaked-password protection disabled.
-5. Supabase reports RLS-enabled/no-policy on message_push_deliveries and test_ichu. Do not add broad client policies: message_push_deliveries is server-managed. Investigate the origin and purpose of test_ichu before any change.
+4. A read-only information_schema grant audit found TRUNCATE, TRIGGER, and REFERENCES privileges granted to anon on 18 public tables and authenticated on 19 public tables. These broad grants need least-privilege review; RLS does not constrain TRUNCATE. The audit did not attempt destructive operations.
+5. Supabase Security Advisor currently reports leaked-password protection disabled.
+6. Supabase reports RLS-enabled/no-policy on message_push_deliveries and test_ichu. Do not add broad client policies: message_push_deliveries is server-managed. Investigate the origin and purpose of test_ichu before any change.
 
 ### Required safe remediation sequence
 
