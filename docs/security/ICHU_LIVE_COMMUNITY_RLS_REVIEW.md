@@ -86,3 +86,11 @@ Prepare a migration proposal in the feature branch only after the full current p
 Supabase's current RLS guide states that authorization should be enforced in database policies for every client-accessible table, and its RLS examples use correlated row predicates. See:
 - https://supabase.com/docs/guides/database/postgres/row-level-security
 - https://supabase.com/docs/guides/getting-started/the-supabase-way-to-build
+
+
+## Additional Supabase security advisor observations
+
+The project's Supabase Security Advisor was also read on 2026-12-22:
+- `public.message_push_deliveries`: RLS enabled but no policies exist (INFO). This generally means client access is denied unless access is intentionally provided through a trusted server-side path; verify its intended use before changing it.
+- `public.test_ichu`: RLS enabled but no policies exist (INFO). Confirm whether this is a disposable test table and whether it should be archived or retained.
+- Leaked password protection is disabled (WARN). This is an Auth hardening recommendation; it is not required for the ICHU LIVE preview shell. Review separately before changing sign-in behavior.
