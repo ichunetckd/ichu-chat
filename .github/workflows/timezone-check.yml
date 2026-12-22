@@ -26,7 +26,7 @@ jobs:
           const html = fs.readFileSync("index.html", "utf8");
           const locales = ["ml", "en", "ar", "hi", "ur"];
           const keys = [
-            "calls", "live", "liveEyebrow", "liveTitle", "liveIntro",
+            "live", "liveEyebrow", "liveTitle", "liveIntro",
             "livePreview", "liveExplore", "liveForYou", "liveForYouHelp",
             "liveWorld", "liveWorldHelp", "liveRooms", "liveRoomsHelp",
             "liveEvents", "liveEventsHelp", "liveComingSoon", "liveSafety"
@@ -43,7 +43,16 @@ jobs:
                 throw new Error(`Missing ${key} translation for ${locale}`);
               }
             }
-            console.log(`PASS ${locale}: ${keys.length} navigation/LIVE labels`);
+            const localeStart = app.indexOf(`  ${locale}:{`);
+            const nextLocale = locales
+              .map(name => app.indexOf(`  ${name}:{`, localeStart + 1))
+              .filter(index => index > localeStart)
+              .sort((a, b) => a - b)[0] ?? app.indexOf("const languageText = {", localeStart + 1);
+            const localeBlock = app.slice(localeStart, nextLocale > localeStart ? nextLocale : localeStart + 12000);
+            if (!new RegExp(`(?:^|[,\\s{])calls:`).test(localeBlock)) {
+              throw new Error(`Missing Calls navigation label for ${locale}`);
+            }
+            console.log(`PASS ${locale}: Calls + ${keys.length} ICHU LIVE labels`);
           }
           for (const key of ["liveTitle", "liveIntro", "liveForYou", "liveWorld", "liveRooms", "liveEvents", "liveSafety"]) {
             if (!html.includes(`data-i18n="${key}"`)) {
