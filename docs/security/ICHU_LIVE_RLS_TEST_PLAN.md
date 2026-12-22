@@ -78,3 +78,43 @@ Record generated UUIDs in the test harness; never hardcode production identifier
 - Existing chat regression suite passes.
 - Android Chrome/PWA and all five locale layouts are manually reviewed.
 - Only then prepare a reviewed migration and request explicit approval before applying it to production.
+
+
+## Column-level and JWT/API test detail
+
+The database test suite and API suite are separate gates. A passing RLS query does not prove that column-level privileges, PostgREST exposure, or non-RLS table privileges are safe.
+
+### Column-level mutation matrix
+
+For each table below, test both an attempted UPDATE and an attempted INSERT that supplies protected values. Where a column is generated or absent, record that explicitly rather than silently skipping it.
+
+| Table | Protected fields to probe | Expected ordinary-client behavior |
+|---|---|---|
+| `chat_members` | `user_id`, `chat_id`, `joined_at` | A member cannot reassign membership, move it between chats, or forge join time; allowed join flows remain narrowly scoped |
+| `community_join_requests` | `user_id`, `chat_id`, review/approval status, reviewer identity, review timestamp | Requester cannot impersonate another user, change target community, approve their own request, or forge reviewer metadata |
+| `community_moderators` | `user_id`, `chat_id`, role/permissions, grantor identity, creation timestamp | Ordinary members cannot grant, transfer, escalate, or self-assign moderator authority |
+| `community_reports` | `reporter_id`, `chat_id`, target message/content id, status, resolution, reviewer identity | Reporter cannot forge identity/target community or resolve/review a report; owner/moderator actions remain limited to authorized C1 rows |
+| `messages` | `sender_id`, `chat_id`, `created_at`, moderation state/reviewer fields, audience/visibility fields, reply target | Sender cannot impersonate, move a message across chats, backdate it, bypass moderation, widen audience, or attach a cross-chat reply |
+
+For every denied mutation, record whether denial came from RLS, column/table privileges, a constraint, or a trigger. Do not treat a trigger silently restoring a protected value as equivalent to a privilege boundary; document the actual behavior and verify no side effect occurred.
+
+### JWT and PostgREST execution matrix
+
+Run requests against the isolated project's actual Data API endpoint using independently minted JWTs for A, B, O, M, and anon. Do not reuse a service-role key as an ordinary user. Keep tokens and authorization headers out of committed logs.
+
+For each role:
+1. Capture the HTTP method, route, selected columns, filters, request body shape, status code, and response row count.
+2. Test unfiltered reads as well as forged filters. A client-supplied `chat_id= C1` filter must not be treated as authorization.
+3. Test `select=*` and explicit protected-column selections separately.
+4. Attempt PATCH/POST/DELETE against each table, including records owned by the caller and records belonging to the other community.
+5. Probe only functions confirmed exposed in the Data API schema. For each callable function, test missing arguments, forged UUIDs, cross-community UUIDs, and unauthorized roles.
+6. Verify anonymous access independently; a zero-row response and a permission-denied response are both acceptable only where they match the documented API contract.
+7. Save sanitized request/response evidence. Redact JWTs, cookies, webhook secrets, service keys, and personal data.
+
+### Non-RLS privilege checks
+
+RLS does not constrain table-level `TRUNCATE`, `REFERENCES`, or `TRIGGER` privileges. Inspect effective privileges for `anon`, `authenticated`, and server roles separately from row-policy tests. Confirm both current table ACLs and default privileges for the actual migration role. Do not attempt destructive TRUNCATE probes on production; in the isolated database, verify catalog ACLs first and then test only through approved disposable test procedures.
+
+### Required evidence per test case
+
+Record: test ID, fixture IDs (disposable only), actor role, JWT subject (synthetic), operation, expected result, actual HTTP/SQL result, SQLSTATE where applicable, row count, side-effect check, pass/fail, and sanitized evidence location. Include at least one positive control for every denied operation family so the suite does not pass merely because all access is broken.
