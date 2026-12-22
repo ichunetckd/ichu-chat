@@ -9,7 +9,9 @@ on:
       - "ichu-live-state.js"
       - "tests/ichu-live-state.test.js"
       - "scripts/check-i18n.mjs"
-      - ".github/workflows/timezone-check.yml"\n      - ".github/workflows/android-apk.yml"\n      - "tests/app-regressions.test.js"
+      - ".github/workflows/timezone-check.yml"
+      - ".github/workflows/android-apk.yml"
+      - "tests/app-regressions.test.js"
 
 jobs:
   validate:
