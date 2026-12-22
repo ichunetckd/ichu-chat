@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - "app.js"
+      - "tests/**"
       - ".github/workflows/timezone-check.yml"
 
 jobs:
@@ -17,6 +18,8 @@ jobs:
           node-version: 20
       - name: Check application JavaScript syntax
         run: node --check app.js
+      - name: Run call media regression tests
+        run: node --test tests/call-media-regressions.test.js
       - name: Verify viewer-local timezone formatting
         run: |
           node <<'NODE'

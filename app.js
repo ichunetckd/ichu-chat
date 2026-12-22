@@ -4443,7 +4443,8 @@ async function setupCallPeer() {
     const remoteAudio = $("remoteCallAudio");
     if (remoteVideo) {
       remoteVideo.srcObject = callRemoteStream;
-      remoteVideo.muted = true;
+      remoteVideo.muted = false;
+      remoteVideo.volume = 1;
       remoteVideo.play().catch(error => {
         console.warn("Remote video autoplay:", error.message);
         setCallStatus("വീഡിയോ/ശബ്ദം തുടങ്ങാൻ സ്ക്രീനിൽ ഒരിക്കൽ തൊടുക");
