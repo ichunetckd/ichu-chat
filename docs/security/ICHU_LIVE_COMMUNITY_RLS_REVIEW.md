@@ -115,3 +115,30 @@ These are authorization-logic findings from policy text, not evidence that unaut
 ## Release gate update
 
 A policy patch is not accepted merely because the self-comparisons disappear. It must also demonstrate that no other permissive policy, table grant, RPC, view, trigger, or server endpoint reopens the same cross-community path. The test matrix above is mandatory. Production remains unchanged.
+
+
+## Effective table privilege review (2026-12-22)
+
+A read-only check of effective table privileges and the underlying ACLs found that the `anon`, `authenticated`, `postgres`, and `service_role` roles all have `TRUNCATE` on each of these tables: `chat_members`, `community_join_requests`, `community_moderators`, `community_reports`, and `messages`. The ACL entries are explicit for each listed role; this is not inferred from RLS.
+
+Additional effective privileges for `authenticated`:
+- `chat_members`: SELECT, INSERT, DELETE (no UPDATE).
+- `community_join_requests`: SELECT, INSERT, UPDATE, DELETE.
+- `community_moderators`: SELECT, INSERT, UPDATE, DELETE.
+- `community_reports`: SELECT, INSERT, UPDATE, DELETE.
+- `messages`: SELECT, INSERT, UPDATE, DELETE.
+
+For these five tables, `anon` has no effective SELECT/INSERT/UPDATE/DELETE privilege, but does have the TRUNCATE privilege shown above. PostgreSQL TRUNCATE is not governed by row-level security. The presence of the privilege is therefore a database-hardening issue that must be reviewed. This inspection did not demonstrate a way to invoke TRUNCATE through the app's exposed Data API; PostgREST's ordinary table endpoints do not provide a direct TRUNCATE operation. Before changing grants, inspect exposed schemas, every executable RPC, and any server-side SQL execution path. Remove unnecessary TRUNCATE grants from client-facing roles in a reviewed migration, then verify effective privileges again.
+
+The review also confirmed:
+- `private.is_chat_member(uuid)` and `private.community_audience_visible(text,text)` are SECURITY DEFINER functions with empty search_path and are executable by authenticated users; their inspected bodies are scoped to the supplied chat / caller's own preference.
+- `private.validate_message_reply()` is a SECURITY DEFINER trigger function with empty search_path; it rejects a reply target from another chat.
+- `public.set_community_message_moderation()` is a non-SECURITY-DEFINER trigger function. It resets community content edits to pending review and checks moderator/owner identity before accepting moderation-field-only changes.
+- The `messages` table has three non-internal triggers: moderation guard, push notification trigger, and same-chat reply validation. Do not modify these casually; the push trigger targets the existing message-push Edge Function, not `clever-task`.
+
+## Additional release gates
+
+1. Inspect all explicit and inherited ACLs (including PUBLIC), default privileges, exposed schemas, RPC execute grants, and any server-side SQL execution route.
+2. Verify whether the broad TRUNCATE ACLs are reachable from any client-facing or callable server route. Remove them from `anon` and `authenticated` if not required, only via a separately reviewed migration.
+3. Verify that authenticated DML grants are intentionally required on moderator/report/request tables; RLS must deny all unauthorized row paths and updates to privileged columns.
+4. Re-test effective privileges after any grant change. RLS tests alone do not validate SQL privileges.
