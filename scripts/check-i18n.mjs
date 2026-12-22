@@ -44,11 +44,9 @@ const languages = ["ml", "en", "ar", "hi", "ur"];
 
 function assignedLocaleKeys(language) {
   const keys = new Set();
-  const pattern = new RegExp(
-    "Object\\\\.assign\\\\(languageText\\\\." + language + "\\\\s*,\\\\s*\\\\{",
-    "g"
-  );
+  const pattern = /Object\\.assign\\(languageText\\.(ml|en|ar|hi|ur)\\s*,\\s*\\{/g;
   for (const match of app.matchAll(pattern)) {
+    if (match[1] !== language) continue;
     const open = app.indexOf("{", match.index);
     const close = matchingBrace(app, open);
     assert.ok(close > open, "Unclosed supplemental translation object for " + language);
