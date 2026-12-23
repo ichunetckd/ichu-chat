@@ -6,6 +6,7 @@ on:
     paths:
       - "app.js"
       - "tests/**"
+      - "supabase/migrations/**"
       - ".github/workflows/timezone-check.yml"
 
 jobs:
@@ -20,6 +21,8 @@ jobs:
         run: node --check app.js
       - name: Run call media regression tests
         run: node --test tests/call-media-regressions.test.js
+      - name: Run community policy scope regression tests
+        run: node --test tests/community-policy-scope.test.js
       - name: Verify viewer-local timezone formatting
         run: |
           node <<'NODE'
