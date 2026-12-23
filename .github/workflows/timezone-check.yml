@@ -8,6 +8,7 @@ on:
       - "tests/**"
       - "supabase/migrations/**"
       - "supabase/migrations/**"
+      - "supabase/migrations/**"
       - ".github/workflows/timezone-check.yml"
 
 jobs:
@@ -26,6 +27,8 @@ jobs:
         run: node --test tests/community-policy-scope.test.js
       - name: Run all community RLS scope regression tests
         run: node --test tests/community-rls-all-scopes.test.js
+      - name: Run message reaction RLS regression tests
+        run: node --test tests/message-reactions-rls.test.js
       - name: Verify viewer-local timezone formatting
         run: |
           node <<'NODE'
