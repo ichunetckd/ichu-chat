@@ -2,6 +2,7 @@ package com.ichunetckd.ichuchat
 
 import android.Manifest
 import android.media.AudioDeviceInfo
+import android.media.AudioAttributes
 import android.media.AudioManager
 import android.media.Ringtone
 import android.media.RingtoneManager
@@ -334,13 +335,21 @@ class MainActivity : AppCompatActivity() {
     private fun createNotificationChannel() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val manager = getSystemService(NotificationManager::class.java)
+            val ringtoneUri = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+                ?: RingtoneManager.getDefaultUri(RingtoneManager.TYPE_NOTIFICATION)
+            val callAudioAttributes = AudioAttributes.Builder()
+                .setUsage(AudioAttributes.USAGE_NOTIFICATION_RINGTONE)
+                .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+                .build()
             val calls = NotificationChannel(
-                "ichu_calls",
-                "ICHU CHAT Calls",
+                "ichu_calls_ringtone",
+                "ICHU CHAT Incoming Calls",
                 NotificationManager.IMPORTANCE_HIGH
             ).apply {
-                description = "Incoming voice and video calls"
+                description = "Incoming voice and video calls · ringtone and vibration"
+                setSound(ringtoneUri, callAudioAttributes)
                 enableVibration(true)
+                vibrationPattern = longArrayOf(0, 500, 250, 500)
                 lockscreenVisibility = android.app.Notification.VISIBILITY_PUBLIC
             }
             val messages = NotificationChannel(
