@@ -2,6 +2,7 @@ package com.ichunetckd.ichuchat
 
 import android.app.PendingIntent
 import android.content.Intent
+import android.media.RingtoneManager
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import com.google.firebase.messaging.FirebaseMessagingService
@@ -41,7 +42,7 @@ class IchuFirebaseMessagingService : FirebaseMessagingService() {
             this, pendingRequestCode, openIntent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
-        val notification = NotificationCompat.Builder(this, if (isIncomingCall) "ichu_calls" else "ichu_messages")
+        val notification = NotificationCompat.Builder(this, if (isIncomingCall) "ichu_calls_ringtone" else "ichu_messages")
             .setSmallIcon(if (isIncomingCall) android.R.drawable.sym_action_call else android.R.drawable.sym_action_chat)
             .setContentTitle(title)
             .setContentText(body)
@@ -53,6 +54,9 @@ class IchuFirebaseMessagingService : FirebaseMessagingService() {
             .setContentIntent(pending)
             .setVibrate(longArrayOf(0, 500, 250, 500))
             .build()
+        if (android.os.Build.VERSION.SDK_INT < android.os.Build.VERSION_CODES.O && isIncomingCall) {
+            notification.sound = RingtoneManager.getDefaultUri(RingtoneManager.TYPE_RINGTONE)
+        }
         try {
             NotificationManagerCompat.from(this).notify(
                 (System.currentTimeMillis() % Int.MAX_VALUE).toInt(),
