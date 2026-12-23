@@ -4335,7 +4335,9 @@ document.addEventListener("click", event => {
       } else {
         // Standard browsers cannot select the phone loudspeaker route, but can
         // reliably mute/unmute the received call audio without requiring an APK.
-        const audio = $("remoteCallAudio");
+        // Video calls route received sound through the remote video element;
+        // voice calls use the dedicated remote audio element.
+        const audio = currentCall.mode === "video" ? $("remoteCallVideo") : $("remoteCallAudio");
         if (!audio || !audio.srcObject) {
           return note("മറുവശത്തെ കോൾ ശബ്ദം ഇതുവരെ ലഭിച്ചിട്ടില്ല");
         }

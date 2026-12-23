@@ -38,3 +38,10 @@ test("video call UI hides the voice-only audio element, so video itself must not
   const setup = functionSource("async function setupCallPeer()", "/* CALL HISTORY */");
   assert.doesNotMatch(setup, /remoteVideo\.muted = true/);
 });
+
+
+test("speaker toggle controls the media element that carries the active call audio", () => {
+  const handler = functionSource('document.addEventListener("click", event => {\n  const target = event.target.closest("#callSpeakerBtn', "async function sendCallSignal");
+  assert.match(handler, /currentCall\.mode === "video" \? \$\("remoteCallVideo"\) : \$\("remoteCallAudio"\)/);
+  assert.match(handler, /audio\.muted = !enabled/);
+});
