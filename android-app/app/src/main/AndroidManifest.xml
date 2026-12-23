@@ -28,7 +28,7 @@
         </service>
         <meta-data
             android:name="com.google.firebase.messaging.default_notification_channel_id"
-            android:value="ichu_calls" />
+            android:value="ichu_calls_ringtone" />
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTop"
