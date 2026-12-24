@@ -788,6 +788,44 @@ function openChatModuleMenu() {
   setActiveModuleMenu("chat");
 }
 
+/* Swipe between independent top-level module pages on touch devices. */
+(function bindModulePageSwipes(){
+  const root=$("mainScreen");
+  if(!root || root.dataset.moduleSwipeBound==="true") return;
+  root.dataset.moduleSwipeBound="true";
+  let startX=0,startY=0,startAt=0;
+  const activeModule=()=>{
+    if($("ichuMeetScreen")&&!$("ichuMeetScreen").classList.contains("hidden")) return "meet";
+    if($("communityScreen")&&!$("communityScreen").classList.contains("hidden")) return "community";
+    if($("homeScreen")&&!$("homeScreen").classList.contains("hidden")) return "chat";
+    return "";
+  };
+  root.addEventListener("touchstart",event=>{
+    if(event.touches.length!==1) { startAt=0; return; }
+    const target=event.target;
+    if(target.closest("input,textarea,select,button,a,[contenteditable=true],iframe,video,.chat-screen,.ichu-meet-room-panel")) { startAt=0; return; }
+    startX=event.touches[0].clientX;
+    startY=event.touches[0].clientY;
+    startAt=Date.now();
+  },{passive:true});
+  root.addEventListener("touchend",event=>{
+    if(!startAt || event.changedTouches.length!==1) return;
+    const dx=event.changedTouches[0].clientX-startX;
+    const dy=event.changedTouches[0].clientY-startY;
+    const elapsed=Date.now()-startAt;
+    startAt=0;
+    if(Math.abs(dx)<65 || Math.abs(dx)<Math.abs(dy)*1.25 || elapsed>900) return;
+    const current=activeModule();
+    if(dx<0){
+      if(current==="chat") openIchuMeetPage();
+      else if(current==="meet") openCommunityPage();
+    }else{
+      if(current==="community") closeCommunityPage();
+      else if(current==="meet") closeIchuMeetPage();
+    }
+  },{passive:true});
+})();
+
 
 /* ICHU MEET - hosted Jitsi trial integration. Existing 1:1 calls remain untouched. */
 let ichuMeetApi = null;
