@@ -77,6 +77,23 @@
     <section id="mainScreen" class="hidden">
 
       <div id="homeScreen">
+        <nav id="moduleMainMenu" class="module-main-menu" aria-label="ICHU module main menus">
+          <button type="button" class="module-menu-item active" data-module="chat" aria-current="page">
+            <span class="module-menu-icon" aria-hidden="true">💬</span>
+            <span class="module-menu-copy"><strong>ICHU CHAT</strong><small>Chats · Groups · Status · Calls</small></span>
+            <span class="module-menu-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="module-menu-item" data-module="meet">
+            <span class="module-menu-icon" aria-hidden="true">▣</span>
+            <span class="module-menu-copy"><strong>ICHU MEET</strong><small>Video meetings · Create or join</small></span>
+            <span class="module-menu-arrow" aria-hidden="true">›</span>
+          </button>
+          <button type="button" class="module-menu-item" data-module="community">
+            <span class="module-menu-icon" aria-hidden="true">🌍</span>
+            <span class="module-menu-copy"><strong>ICHU COMMUNITY</strong><small>Global public discussions</small></span>
+            <span class="module-menu-arrow" aria-hidden="true">›</span>
+          </button>
+        </nav>
         <a id="chatgptSideButton" class="chatgpt-side-button" href="https://chatgpt.com/" target="_blank" rel="noopener noreferrer" aria-label="Open ChatGPT" title="ChatGPT">
           <span class="chatgpt-side-mark" aria-hidden="true">✳</span>
           <span>ChatGPT</span>
@@ -89,19 +106,10 @@
         </nav>
 
         <div id="chatsTab" class="tab-content">
-          <button id="ichuMeetOpenBtn" class="ichu-meet-launch-card" type="button">
-            <span class="ichu-meet-launch-icon" aria-hidden="true">▣</span>
-            <span class="ichu-meet-launch-copy"><strong>ICHU MEET</strong><small>Video meetings · Create or join a meeting</small></span>
-            <span class="ichu-meet-launch-arrow" aria-hidden="true">→</span>
-          </button>
           <section id="homeStatusSection" class="home-status-section" aria-label="Status updates">
             <div class="home-status-heading"><b data-i18n="statusHeading">സ്റ്റാറ്റസുകൾ</b><button type="button" id="homeAddStatusBtn" aria-label="Add status">＋</button></div>
             <div id="homeStatusStrip" class="home-status-strip"></div>
           </section>
-                    <button id="publicChatBtn" class="public-card">
-            🌍 ICHU COMMUNITY
-            <span data-i18n="communityCardHelp">പ്രത്യേക പൊതുചർച്ചാ വേദി · അറിയാൻ ഇവിടെ അമർത്തുക →</span>
-          </button>
 
           <div class="private-chats-heading"><div class="section-heading" data-i18n="privateChats">Private Chats</div><button id="pickContactBtn" type="button" class="contact-add-btn" aria-label="Find ICHU CHAT members in phone contacts" title="ഫോണിൽ സേവ് ചെയ്ത ICHU CHAT അംഗങ്ങളെ കണ്ടെത്തുക">＋</button></div><div id="contactsMenu" class="contacts-menu hidden"><button id="findSavedContactsBtn" type="button">📇 <span data-i18n="pickContact">കോൺടാക്ട്</span> വഴി അംഗങ്ങളെ കണ്ടെത്തുക</button><button id="refreshContactsBtn" type="button">↻ <span data-i18n="search">തിരയുക</span> / പുതുക്കുക</button></div>
           <!-- ICHU CHAT private member search -->

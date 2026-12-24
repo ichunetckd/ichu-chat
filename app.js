@@ -769,6 +769,26 @@ function showTab(tab) {
   );
 }
 
+/* Top-level ICHU module navigation: Chat, Meet and Community stay separate. */
+function setActiveModuleMenu(moduleName) {
+  document.querySelectorAll("[data-module]").forEach(button => {
+    const active = button.dataset.module === moduleName;
+    button.classList.toggle("active", active);
+    if (active) button.setAttribute("aria-current", "page");
+    else button.removeAttribute("aria-current");
+  });
+}
+function openChatModuleMenu() {
+  if (ichuMeetApi || $("ichuMeetScreen") && !$("ichuMeetScreen").classList.contains("hidden")) closeIchuMeetPage();
+  if ($("communityScreen") && !$("communityScreen").classList.contains("hidden")) closeCommunityPage();
+  visible("settingsScreen", false);
+  visible("chatScreen", false);
+  visible("homeScreen", true);
+  visible("bottomNav", true);
+  setActiveModuleMenu("chat");
+}
+
+
 /* ICHU MEET - hosted Jitsi trial integration. Existing 1:1 calls remain untouched. */
 let ichuMeetApi = null;
 let ichuMeetRoomName = "";
@@ -792,11 +812,13 @@ function renderIchuMeetLanguage(){
 }
 function openIchuMeetPage(){
   if(!me)return note("ICHU MEET ഉപയോഗിക്കാൻ ആദ്യം ലോഗിൻ ചെയ്യുക.");
+  setActiveModuleMenu("meet");
   visible("homeScreen",false);visible("settingsScreen",false);visible("communityScreen",false);
   visible("chatScreen",false);visible("bottomNav",false);visible("ichuMeetScreen",true);
   visible("ichuMeetLobby",true);visible("ichuMeetRoomPanel",false);renderIchuMeetLanguage();
 }
 function closeIchuMeetPage(){
+  setActiveModuleMenu("chat");
   if(ichuMeetApi){try{ichuMeetApi.dispose();}catch(error){console.warn("ICHU MEET dispose:",error);}ichuMeetApi=null;}
   const frame=$("ichuMeetFrame");if(frame)frame.replaceChildren();
   visible("ichuMeetScreen",false);visible("ichuMeetRoomPanel",false);visible("ichuMeetLobby",true);
@@ -1458,6 +1480,7 @@ async function findCommunityMembers() {
 }
 
 async function openCommunityPage() {
+  setActiveModuleMenu("community");
   visible("homeScreen", false);
   visible("settingsScreen", false);
   visible("communityScreen", true);
@@ -1484,6 +1507,7 @@ async function openCommunityPage() {
 }
 
 function closeCommunityPage() {
+  setActiveModuleMenu("chat");
   visible("communityScreen", false);
   visible("homeScreen", true);
   visible("bottomNav", true);
@@ -4923,6 +4947,13 @@ document.addEventListener("click", async e => {
 });
 
 /* BUTTONS */
+$("moduleMainMenu")?.addEventListener("click", event => {
+  const button = event.target?.closest?.("[data-module]");
+  if (!button) return;
+  if (button.dataset.module === "chat") openChatModuleMenu();
+  else if (button.dataset.module === "meet") openIchuMeetPage();
+  else if (button.dataset.module === "community") openCommunityPage();
+});
 $("ichuMeetOpenBtn")?.addEventListener("click",openIchuMeetPage);
 $("ichuMeetBackBtn")?.addEventListener("click",closeIchuMeetPage);
 $("ichuMeetCreateBtn")?.addEventListener("click",createIchuMeeting);
