@@ -32,6 +32,8 @@ jobs:
         run: node --test tests/message-reactions-rls.test.js
       - name: Run Android call notification regression tests
         run: node --test tests/android-call-notification.test.js
+      - name: Run swipeable module navigation regression tests
+        run: node --test tests/module-navigation.test.js
       - name: Verify viewer-local timezone formatting
         run: |
           node <<'NODE'
