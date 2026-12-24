@@ -811,8 +811,8 @@ function renderIchuMeetLanguage(){
   const screen=$("ichuMeetScreen");if(screen)screen.dir=appLanguage==="ar"||appLanguage==="ur"?"rtl":"ltr";
 }
 function openIchuMeetPage(){
-  setActiveModuleMenu("meet");
   if(!me)return note("ICHU MEET ഉപയോഗിക്കാൻ ആദ്യം ലോഗിൻ ചെയ്യുക.");
+  setActiveModuleMenu("meet");
   visible("homeScreen",false);visible("settingsScreen",false);visible("communityScreen",false);
   visible("chatScreen",false);visible("bottomNav",false);visible("ichuMeetScreen",true);
   visible("ichuMeetLobby",true);visible("ichuMeetRoomPanel",false);renderIchuMeetLanguage();
