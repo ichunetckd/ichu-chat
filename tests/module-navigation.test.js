@@ -31,3 +31,19 @@ test("duplicate Meet and Community launch cards are removed from the Chat feed",
   assert.doesNotMatch(html, /id="ichuMeetOpenBtn"/);
   assert.doesNotMatch(html, /id="publicChatBtn"/);
 });
+
+
+test("only the bottom navigation is shown for Chats, Groups, Status and Calls", () => {
+  assert.doesNotMatch(html, /class="quick-actions whatsapp-tabs"/);
+  assert.match(html, /id="bottomNav"/);
+  for (const name of ["chats", "groups", "status", "calls"]) {
+    assert.match(html, new RegExp('data-tab="' + name + '"'));
+  }
+});
+
+test("service worker refreshes executable assets instead of pinning stale cached code", () => {
+  const worker = fs.readFileSync("sw.js", "utf8");
+  assert.match(worker, /ichu-chat-shell-v12/);
+  assert.match(worker, /fetch\(request, \{ cache: "no-cache" \}\)/);
+  assert.match(worker, /request\.destination === "script" \|\| request\.destination === "style"/);
+});
