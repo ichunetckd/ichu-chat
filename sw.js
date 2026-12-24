@@ -1,4 +1,4 @@
-const CACHE_NAME = "ichu-chat-shell-v11";
+const CACHE_NAME = "ichu-chat-shell-v12";
 const SHELL_FILES = [
   "./", "./index.html", "./app.js", "./style.css",
   "./manifest.webmanifest", "./icon.svg", "./samastha-banner.webp"
@@ -44,8 +44,22 @@ self.addEventListener("fetch", event => {
       })());
       return;
     }
-    if (request.destination === "script" || request.destination === "style" ||
-        request.destination === "image" || url.pathname.endsWith(".webmanifest")) {
+    if (request.destination === "script" || request.destination === "style") {
+      // Always check the network for executable assets so query-string cache
+      // busting and normal deployments cannot leave clients on stale app code.
+      event.respondWith((async () => {
+        const cache = await caches.open(CACHE_NAME);
+        try {
+          const response = await fetch(request, { cache: "no-cache" });
+          if (response && response.ok) cache.put(request, response.clone()).catch(() => {});
+          return response;
+        } catch (_) {
+          return (await caches.match(request, { ignoreSearch: true })) || Response.error();
+        }
+      })());
+      return;
+    }
+    if (request.destination === "image" || url.pathname.endsWith(".webmanifest")) {
       event.respondWith((async () => {
         const cached = await caches.match(request, { ignoreSearch: true });
         if (cached) return cached;

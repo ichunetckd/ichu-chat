@@ -760,7 +760,10 @@ function note(message) {
   }
 }
 
+let currentHomeTab = "chats";
+const swipeHomeTabs = ["chats", "groups", "status", "calls"];
 function showTab(tab) {
+  if (swipeHomeTabs.includes(tab)) currentHomeTab = tab;
   ["chats", "groups", "status", "calls", "profile"].forEach(name =>
     visible(name + "Tab", name === tab)
   );
@@ -798,7 +801,7 @@ function openChatModuleMenu() {
   const activeModule=()=>{
     if($("ichuMeetScreen")&&!$("ichuMeetScreen").classList.contains("hidden")) return "meet";
     if($("communityScreen")&&!$("communityScreen").classList.contains("hidden")) return "community";
-    if($("homeScreen")&&!$("homeScreen").classList.contains("hidden")) return "chat";
+    if($("homeScreen")&&!$("homeScreen").classList.contains("hidden")) return "home:"+currentHomeTab;
     return "";
   };
   root.addEventListener("touchstart",event=>{
@@ -819,11 +822,18 @@ function openChatModuleMenu() {
     suppressModuleSwipeClickUntil=Date.now()+650;
     const current=activeModule();
     if(dx<0){
-      if(current==="chat") openIchuMeetPage();
-      else if(current==="meet") openCommunityPage();
+      if(current.startsWith("home:")){
+        const tab=current.slice(5), index=swipeHomeTabs.indexOf(tab);
+        if(index>=0 && index<swipeHomeTabs.length-1) showTab(swipeHomeTabs[index+1]);
+        else if(tab==="calls") openIchuMeetPage();
+      }else if(current==="meet") openCommunityPage();
     }else{
       if(current==="community"){ closeCommunityPage(); openIchuMeetPage(); }
-      else if(current==="meet") closeIchuMeetPage();
+      else if(current==="meet"){ closeIchuMeetPage(); showTab("calls"); }
+      else if(current.startsWith("home:")){
+        const tab=current.slice(5), index=swipeHomeTabs.indexOf(tab);
+        if(index>0) showTab(swipeHomeTabs[index-1]);
+      }
     }
   },{passive:true});
 })();
