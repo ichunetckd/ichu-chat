@@ -820,7 +820,7 @@ function openChatModuleMenu() {
       if(current==="chat") openIchuMeetPage();
       else if(current==="meet") openCommunityPage();
     }else{
-      if(current==="community") closeCommunityPage();
+      if(current==="community"){ closeCommunityPage(); openIchuMeetPage(); }
       else if(current==="meet") closeIchuMeetPage();
     }
   },{passive:true});
