@@ -4494,14 +4494,15 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 
 /* Swipeable top-level module menus */
 .module-main-menu{
-  display:flex;gap:10px;overflow-x:auto;overscroll-behavior-x:contain;
-  scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch;
+  display:flex;flex-flow:row nowrap;gap:10px;overflow-x:scroll;overflow-y:hidden;
+  overscroll-behavior-x:contain;scroll-snap-type:x mandatory;scroll-padding-inline:13px;
+  -webkit-overflow-scrolling:touch; scrollbar-width:none;
   padding:12px 15px 10px;margin:0 0 5px;
-  scrollbar-width:none;touch-action:pan-x;
+  touch-action:pan-x pan-y; -ms-overflow-style:none;
 }
 .module-main-menu::-webkit-scrollbar{display:none}
 .module-menu-item{
-  display:flex;align-items:center;gap:10px;flex:0 0 31%;min-width:0;
+  display:flex;align-items:center;gap:10px;flex:0 0 31%;flex-shrink:0;min-width:0;
   min-height:68px;padding:10px 12px;text-align:left;
   border:1px solid #dfe7e5;border-radius:15px;background:#fff;color:#23443e;
   box-shadow:0 3px 12px rgba(18,54,47,.06);scroll-snap-align:start;
@@ -4523,9 +4524,9 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 .module-menu-item.active .module-menu-arrow{color:#087c6b}
 @media(max-width:700px){
   .module-main-menu{padding:10px 13px 9px;gap:9px}
-  .module-menu-item{flex-basis:72%;min-height:66px}
+  .module-menu-item{flex:0 0 82vw;width:82vw;min-width:82vw;max-width:82vw;min-height:66px}
 }
 @media(min-width:701px){
   .module-main-menu{overflow-x:auto}
-  .module-menu-item{flex-basis:31%}
+  .module-menu-item{flex:0 0 31%;min-width:0}
 }
