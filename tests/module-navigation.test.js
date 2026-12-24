@@ -22,7 +22,9 @@ test("module menu supports horizontal swipe and snap on mobile", () => {
   assert.match(css, /\.module-main-menu[\s\S]*?overflow-x:auto/);
   assert.match(css, /scroll-snap-type:x mandatory/);
   assert.match(css, /-webkit-overflow-scrolling:touch/);
-  assert.match(css, /\.module-menu-item\{flex-basis:72%/);
+  assert.match(css, /\.module-menu-item\{flex:0 0 82vw;width:82vw;min-width:82vw/);
+  assert.match(css, /flex-flow:row nowrap/);
+  assert.match(html, /style\.css\?v=20261224-module-swipe2/);
 });
 
 test("duplicate Meet and Community launch cards are removed from the Chat feed", () => {
