@@ -793,7 +793,8 @@ function openChatModuleMenu() {
   const root=$("mainScreen");
   if(!root || root.dataset.moduleSwipeBound==="true") return;
   root.dataset.moduleSwipeBound="true";
-  let startX=0,startY=0,startAt=0;
+  let startX=0,startY=0,startAt=0,suppressModuleSwipeClickUntil=0;
+  root.addEventListener("click",event=>{if(Date.now()<suppressModuleSwipeClickUntil&&event.target.closest("[data-module]")){event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
   const activeModule=()=>{
     if($("ichuMeetScreen")&&!$("ichuMeetScreen").classList.contains("hidden")) return "meet";
     if($("communityScreen")&&!$("communityScreen").classList.contains("hidden")) return "community";
@@ -803,7 +804,7 @@ function openChatModuleMenu() {
   root.addEventListener("touchstart",event=>{
     if(event.touches.length!==1) { startAt=0; return; }
     const target=event.target;
-    if(target.closest("input,textarea,select,button,a,[contenteditable=true],iframe,video,.chat-screen,.ichu-meet-room-panel")) { startAt=0; return; }
+    if(target.closest("input,textarea,select,button:not([data-module]),a,[contenteditable=true],iframe,video,.chat-screen,.ichu-meet-room-panel")) { startAt=0; return; }
     startX=event.touches[0].clientX;
     startY=event.touches[0].clientY;
     startAt=Date.now();
@@ -815,6 +816,7 @@ function openChatModuleMenu() {
     const elapsed=Date.now()-startAt;
     startAt=0;
     if(Math.abs(dx)<65 || Math.abs(dx)<Math.abs(dy)*1.25 || elapsed>900) return;
+    suppressModuleSwipeClickUntil=Date.now()+650;
     const current=activeModule();
     if(dx<0){
       if(current==="chat") openIchuMeetPage();

@@ -4530,3 +4530,8 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
   .module-main-menu{overflow-x:auto}
   .module-menu-item{flex:0 0 31%;min-width:0}
 }
+
+
+/* Show only the current module tile; other modules open as separate swipe pages. */
+#moduleMainMenu [data-module]:not(.active){display:none!important;}
+#moduleMainMenu [data-module].active{width:100%;}
