@@ -4532,9 +4532,13 @@ button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-vis
 }
 
 
-/* Show only the current module tile; other modules open as separate swipe pages. */
-#moduleMainMenu [data-module]:not(.active){display:none!important;}
-#moduleMainMenu [data-module].active{width:100%;}
+/* Keep all three module shortcuts visible and tappable on every page. */
+#moduleMainMenu{display:flex;flex-flow:row wrap;overflow:visible;gap:9px;padding:10px 13px 9px;}
+#moduleMainMenu [data-module]{display:flex!important;flex:1 1 190px;width:auto;min-width:0;max-width:none;}
+#moduleMainMenu [data-module].active{border-color:#0a806f;background:linear-gradient(135deg,#eaf7f3,#fff);}
+@media(max-width:700px){
+  #moduleMainMenu [data-module]{flex:1 1 100%;width:100%;min-width:100%;max-width:100%;min-height:58px;}
+}
 
 
 /* ICHU LIVE standalone module page */
