@@ -780,6 +780,12 @@ function setActiveModuleMenu(moduleName) {
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
+  const titles = {chat:"ICHU CHAT",meet:"ICHU MEET",live:"ICHU LIVE"};
+  const title = titles[moduleName] || "ICHU CHAT";
+  const heading = $("moduleBrandTitle");
+  if (heading) heading.textContent = title;
+  const brand = $("shareSiteBtn");
+  if (brand) { brand.setAttribute("aria-label", "Share " + title); brand.setAttribute("title", "Share " + title); }
 }
 function openChatModuleMenu() {
   if (ichuMeetApi || $("ichuMeetScreen") && !$("ichuMeetScreen").classList.contains("hidden")) closeIchuMeetPage();
