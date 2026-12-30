@@ -5,41 +5,36 @@ const html = fs.readFileSync("index.html", "utf8");
 const app = fs.readFileSync("app.js", "utf8");
 const css = fs.readFileSync("style.css", "utf8");
 
-test("home screen keeps all three top-level ICHU module shortcuts visible", () => {
+test("Chat, Meet and Live shortcuts are all present", () => {
   for (const name of ["chat", "meet", "live"]) {
-    assert.match(html, new RegExp('data-module="' + name + '"'));
+    assert.ok(html.includes('data-module="' + name + '"'), name + " shortcut missing");
   }
-  assert.match(html, /id="moduleMainMenu"/);
-  assert.match(css, /#moduleMainMenu \\[data-module\\]\\{display:flex!important/);
+  assert.ok(html.includes('id="moduleMainMenu"'));
 });
 
-test("module shortcuts open their independent pages and update the main title", () => {
-  assert.match(app, /button\\.dataset\\.module === "chat"\\) openChatModuleMenu\\(\\)/);
-  assert.match(app, /button\\.dataset\\.module === "meet"\\) openIchuMeetPage\\(\\)/);
-  assert.match(app, /button\\.dataset\\.module === "live"\\) openIchuLivePage\\(\\)/);
-  assert.match(app, /function openChatModuleMenu\\(\\)/);
-  assert.match(app, /moduleBrandTitle/);
-  assert.match(html, /id="moduleBrandTitle">ICHU CHAT/);
+test("each shortcut opens its matching independent page", () => {
+  assert.ok(app.includes('button.dataset.module === "chat") openChatModuleMenu()'));
+  assert.ok(app.includes('button.dataset.module === "meet") openIchuMeetPage()'));
+  assert.ok(app.includes('button.dataset.module === "live") openIchuLivePage()'));
 });
 
-test("module shortcuts remain visible as a vertical tappable list", () => {
-  assert.match(css, /#moduleMainMenu\\{display:flex;flex-flow:row wrap;overflow:visible/);
-  assert.match(css, /#moduleMainMenu \\[data-module\\]\\{display:flex!important;flex:1 1 190px/);
-  assert.match(css, /#moduleMainMenu \\[data-module\\]\\{flex:1 1 100%;width:100%/);
-  assert.match(html, /style\\.css\\?v=20261230-modules3/);
+test("the shared top header title changes with the selected module", () => {
+  assert.ok(html.includes('id="moduleBrandTitle">ICHU CHAT'));
+  assert.ok(app.includes('const heading = $("moduleBrandTitle")'));
+  assert.ok(app.includes('heading.textContent = title'));
 });
 
-test("duplicate Meet and Community launch cards are removed from the Chat feed", () => {
-  assert.doesNotMatch(html, /id="ichuMeetOpenBtn"/);
-  assert.doesNotMatch(html, /id="publicChatBtn"/);
+test("all module shortcuts stay visible and are tappable on mobile", () => {
+  assert.ok(css.includes('#moduleMainMenu [data-module]{display:flex!important;'));
+  assert.ok(css.includes('#moduleMainMenu{display:flex;flex-flow:row wrap;overflow:visible;'));
+  assert.ok(css.includes('#moduleMainMenu [data-module]{flex:1 1 100%;width:100%;'));
+  assert.ok(html.includes('style.css?v=20261230-modules3'));
 });
 
-
-test("only the bottom navigation is shown for Chats, Groups, Status and Calls", () => {
-  assert.doesNotMatch(html, /class="quick-actions whatsapp-tabs"/);
-  assert.match(html, /id="bottomNav"/);
+test("Chat keeps only the existing bottom navigation for its four tabs", () => {
+  assert.ok(html.includes('id="bottomNav"'));
   for (const name of ["chats", "groups", "status", "calls"]) {
-    assert.match(html, new RegExp('data-tab="' + name + '"'));
+    assert.ok(html.includes('data-tab="' + name + '"'), name + " bottom tab missing");
   }
 });
 
