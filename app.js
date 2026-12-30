@@ -780,15 +780,45 @@ function setActiveModuleMenu(moduleName) {
     if (active) button.setAttribute("aria-current", "page");
     else button.removeAttribute("aria-current");
   });
+  const titles = {chat:"ICHU CHAT",meet:"ICHU MEET",live:"ICHU LIVE"};
+  const title = titles[moduleName] || "ICHU CHAT";
+  const heading = $("moduleBrandTitle");
+  if (heading) heading.textContent = title;
+  const brand = $("shareSiteBtn");
+  if (brand) { brand.setAttribute("aria-label", "Share " + title); brand.setAttribute("title", "Share " + title); }
 }
 function openChatModuleMenu() {
   if (ichuMeetApi || $("ichuMeetScreen") && !$("ichuMeetScreen").classList.contains("hidden")) closeIchuMeetPage();
+  if ($("ichuLiveScreen") && !$("ichuLiveScreen").classList.contains("hidden")) closeIchuLivePage();
   if ($("communityScreen") && !$("communityScreen").classList.contains("hidden")) closeCommunityPage();
   visible("settingsScreen", false);
   visible("chatScreen", false);
   visible("homeScreen", true);
   visible("bottomNav", true);
   setActiveModuleMenu("chat");
+}
+
+let returnToLiveAfterCommunity = false;
+function openIchuLivePage() {
+  if (!me) return note("ICHU LIVE ഉപയോഗിക്കാൻ ആദ്യം ലോഗിൻ ചെയ്യുക.");
+  setActiveModuleMenu("live");
+  visible("homeScreen", false);
+  visible("settingsScreen", false);
+  visible("ichuMeetScreen", false);
+  visible("communityScreen", false);
+  visible("chatScreen", false);
+  visible("bottomNav", false);
+  visible("ichuLiveScreen", true);
+}
+function closeIchuLivePage() {
+  visible("ichuLiveScreen", false);
+  visible("homeScreen", true);
+  visible("bottomNav", true);
+  setActiveModuleMenu("chat");
+}
+function openCommunityFromLive() {
+  returnToLiveAfterCommunity = true;
+  openCommunityPage();
 }
 
 /* Swipe between independent top-level module pages on touch devices. */
@@ -800,6 +830,7 @@ function openChatModuleMenu() {
   root.addEventListener("click",event=>{if(Date.now()<suppressModuleSwipeClickUntil&&event.target.closest("[data-module]")){event.preventDefault();event.stopImmediatePropagation();}},{capture:true});
   const activeModule=()=>{
     if($("ichuMeetScreen")&&!$("ichuMeetScreen").classList.contains("hidden")) return "meet";
+    if($("ichuLiveScreen")&&!$("ichuLiveScreen").classList.contains("hidden")) return "live";
     if($("communityScreen")&&!$("communityScreen").classList.contains("hidden")) return "community";
     if($("homeScreen")&&!$("homeScreen").classList.contains("hidden")) return "home:"+currentHomeTab;
     return "";
@@ -826,9 +857,10 @@ function openChatModuleMenu() {
         const tab=current.slice(5), index=swipeHomeTabs.indexOf(tab);
         if(index>=0 && index<swipeHomeTabs.length-1) showTab(swipeHomeTabs[index+1]);
         else if(tab==="calls") openIchuMeetPage();
-      }else if(current==="meet") openCommunityPage();
+      }else if(current==="meet") openIchuLivePage();
     }else{
-      if(current==="community"){ closeCommunityPage(); openIchuMeetPage(); }
+      if(current==="community"){ closeCommunityPage(); openIchuLivePage(); }
+      else if(current==="live"){ closeIchuLivePage(); openIchuMeetPage(); }
       else if(current==="meet"){ closeIchuMeetPage(); showTab("calls"); }
       else if(current.startsWith("home:")){
         const tab=current.slice(5), index=swipeHomeTabs.indexOf(tab);
@@ -1557,8 +1589,16 @@ async function openCommunityPage() {
 }
 
 function closeCommunityPage() {
-  setActiveModuleMenu("chat");
   visible("communityScreen", false);
+  if (returnToLiveAfterCommunity) {
+    returnToLiveAfterCommunity = false;
+    setActiveModuleMenu("live");
+    visible("ichuLiveScreen", true);
+    visible("homeScreen", false);
+    visible("bottomNav", false);
+    return;
+  }
+  setActiveModuleMenu("chat");
   visible("homeScreen", true);
   visible("bottomNav", true);
 }
@@ -1586,7 +1626,9 @@ async function publicChat() {
     if (joinError) return note("Community-യിൽ ചേരാനായില്ല: " + joinError.message);
   }
 
+  returnToLiveAfterCommunity = false;
   visible("communityScreen", false);
+  visible("ichuLiveScreen", false);
   await openChat(community.id, community.title || "ICHU COMMUNITY", "public");
 }
 
@@ -5002,7 +5044,7 @@ $("moduleMainMenu")?.addEventListener("click", event => {
   if (!button) return;
   if (button.dataset.module === "chat") openChatModuleMenu();
   else if (button.dataset.module === "meet") openIchuMeetPage();
-  else if (button.dataset.module === "community") openCommunityPage();
+  else if (button.dataset.module === "live") openIchuLivePage();
 });
 $("ichuMeetOpenBtn")?.addEventListener("click",openIchuMeetPage);
 $("ichuMeetBackBtn")?.addEventListener("click",closeIchuMeetPage);
@@ -5059,6 +5101,8 @@ document.addEventListener("keydown", e => { if (e.key === "Escape") closePhoto()
 $("publicChatBtn")?.addEventListener("click", openCommunityPage);
 $("communityBackBtn")?.addEventListener("click", closeCommunityPage);
 $("communityLaterBtn")?.addEventListener("click", closeCommunityPage);
+$("ichuLiveBackBtn")?.addEventListener("click", closeIchuLivePage);
+$("liveCommunityBtn")?.addEventListener("click", openCommunityFromLive);
 $("joinCommunityBtn")?.addEventListener("click", publicChat);
 $("findCommunityMembersBtn")?.addEventListener("click", findCommunityMembers);
 $("searchBtn")?.addEventListener("click", () => searchMember());

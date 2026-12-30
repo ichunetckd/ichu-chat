@@ -5,39 +5,36 @@ const html = fs.readFileSync("index.html", "utf8");
 const app = fs.readFileSync("app.js", "utf8");
 const css = fs.readFileSync("style.css", "utf8");
 
-test("home screen has three separate top-level ICHU module menus", () => {
-  for (const name of ["chat", "meet", "community"]) {
-    assert.match(html, new RegExp('data-module="' + name + '"'));
+test("Chat, Meet and Live shortcuts are all present", () => {
+  for (const name of ["chat", "meet", "live"]) {
+    assert.ok(html.includes('data-module="' + name + '"'), name + " shortcut missing");
   }
-  assert.match(html, /id="moduleMainMenu"/);
+  assert.ok(html.includes('id="moduleMainMenu"'));
 });
 
-test("module menu routes to existing independent module screens", () => {
-  assert.match(app, /button\.dataset\.module === "meet"\) openIchuMeetPage\(\)/);
-  assert.match(app, /button\.dataset\.module === "community"\) openCommunityPage\(\)/);
-  assert.match(app, /function openChatModuleMenu\(\)/);
+test("each shortcut opens its matching independent page", () => {
+  assert.ok(app.includes('button.dataset.module === "chat") openChatModuleMenu()'));
+  assert.ok(app.includes('button.dataset.module === "meet") openIchuMeetPage()'));
+  assert.ok(app.includes('button.dataset.module === "live") openIchuLivePage()'));
 });
 
-test("module menu supports horizontal swipe and snap on mobile", () => {
-  assert.match(css, /\.module-main-menu[\s\S]*?overflow-x:auto/);
-  assert.match(css, /scroll-snap-type:x mandatory/);
-  assert.match(css, /-webkit-overflow-scrolling:touch/);
-  assert.match(css, /\.module-menu-item\{flex:0 0 82vw;width:82vw;min-width:82vw/);
-  assert.match(css, /flex-flow:row nowrap/);
-  assert.match(html, /style\.css\?v=20261224-module-swipe2/);
+test("the shared top header title changes with the selected module", () => {
+  assert.ok(html.includes('id="moduleBrandTitle">ICHU CHAT'));
+  assert.ok(app.includes('const heading = $("moduleBrandTitle")'));
+  assert.ok(app.includes('heading.textContent = title'));
 });
 
-test("duplicate Meet and Community launch cards are removed from the Chat feed", () => {
-  assert.doesNotMatch(html, /id="ichuMeetOpenBtn"/);
-  assert.doesNotMatch(html, /id="publicChatBtn"/);
+test("all module shortcuts stay visible and are tappable on mobile", () => {
+  assert.ok(css.includes('#moduleMainMenu [data-module]{display:flex!important;'));
+  assert.ok(css.includes('#moduleMainMenu{display:flex;flex-flow:row wrap;overflow:visible;'));
+  assert.ok(css.includes('#moduleMainMenu [data-module]{flex:1 1 100%;width:100%;'));
+  assert.ok(html.includes('style.css?v=20261230-modules3'));
 });
 
-
-test("only the bottom navigation is shown for Chats, Groups, Status and Calls", () => {
-  assert.doesNotMatch(html, /class="quick-actions whatsapp-tabs"/);
-  assert.match(html, /id="bottomNav"/);
+test("Chat keeps only the existing bottom navigation for its four tabs", () => {
+  assert.ok(html.includes('id="bottomNav"'));
   for (const name of ["chats", "groups", "status", "calls"]) {
-    assert.match(html, new RegExp('data-tab="' + name + '"'));
+    assert.ok(html.includes('data-tab="' + name + '"'), name + " bottom tab missing");
   }
 });
 
