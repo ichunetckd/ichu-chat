@@ -5039,13 +5039,6 @@ document.addEventListener("click", async e => {
 });
 
 /* BUTTONS */
-$("moduleMainMenu")?.addEventListener("click", event => {
-  const button = event.target?.closest?.("[data-module]");
-  if (!button) return;
-  if (button.dataset.module === "chat") openChatModuleMenu();
-  else if (button.dataset.module === "meet") openIchuMeetPage();
-  else if (button.dataset.module === "live") openIchuLivePage();
-});
 $("ichuMeetOpenBtn")?.addEventListener("click",openIchuMeetPage);
 $("ichuMeetBackBtn")?.addEventListener("click",closeIchuMeetPage);
 $("ichuMeetCreateBtn")?.addEventListener("click",createIchuMeeting);
