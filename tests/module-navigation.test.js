@@ -10,7 +10,7 @@ test("home screen keeps all three top-level ICHU module shortcuts visible", () =
     assert.match(html, new RegExp('data-module="' + name + '"'));
   }
   assert.match(html, /id="moduleMainMenu"/);
-  assert.match(css, /#moduleMainMenu \\[data-module\\]:not\\(\\.active\\)\\{display:flex!important/);
+  assert.match(css, /#moduleMainMenu \\[data-module\\]\\{display:flex!important/);
 });
 
 test("module shortcuts open their independent pages and update the main title", () => {
